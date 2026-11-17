@@ -1,0 +1,72 @@
+<!-- autoware_launch launch/components/component_control.launch.xml (2.1.0), AutoSDV: longitudinal controller file an argument; every parameter file from this package; vehicle_id from the including scope -->
+<!--
+  The Autoware 2.1.0 counterpart of launch/components/tier4_control_component.launch.xml,
+  installed over it by a 2.1.0 build, with the same arguments. autoware_control_launch
+  takes every parameter path as an argument that defaults to autoware_control_config;
+  all of them are passed here, so a file edited in this package's config/control/
+  takes effect on either version. As on 1.5.0, the longitudinal controller's file is an
+  argument, defaulting to config/control/trajectory_follower/longitudinal/pid.param.yaml
+  (enable_keep_stopped_until_steer_convergence off; the file says why).
+-->
+<launch>
+  <arg name="module_preset" default="default"/>
+  <!-- AutoSDV: this package's module preset. control.launch.xml includes
+       autoware_control_config's as well, whose argument defaults do not override these. -->
+  <include file="$(find-pkg-share autosdv_launch)/config/control/preset/$(var module_preset)_preset.yaml"/>
+
+  <arg name="lateral_controller_mode" default="mpc"/>
+  <arg name="longitudinal_controller_mode" default="pid"/>
+  <arg name="use_individual_control_param" default="false" description="read the lateral controller params from the trajectory_follower/VEHICLE_ID subtree"/>
+  <arg name="lon_controller_param_path"
+       default="$(find-pkg-share autosdv_launch)/config/control/trajectory_follower/longitudinal/$(var longitudinal_controller_mode).param.yaml"/>
+  <arg name="use_aeb_autoware_state_check" default="true"/>
+  <arg name="use_sim_time" default="false"/>
+  <arg name="vehicle_model" default="sample_vehicle"/>
+
+  <!-- External interfaces -->
+  <arg name="control_input_objects_topic_name" default="/perception/object_recognition/objects"/>
+  <arg name="control_input_pointcloud_topic_name" default="/perception/obstacle_segmentation/pointcloud"/>
+
+  <!-- Global parameters -->
+  <group scoped="false">
+    <include file="$(find-pkg-share autoware_global_parameter_loader)/launch/global_params.launch.py">
+      <arg name="use_sim_time" value="$(var use_sim_time)"/>
+      <arg name="vehicle_model" value="$(var vehicle_model)"/>
+    </include>
+  </group>
+
+  <let name="control_config" value="$(find-pkg-share autosdv_launch)/config/control"/>
+  <let name="latlon_controller_config_dir" value="$(var control_config)/trajectory_follower/$(var vehicle_id)" if="$(var use_individual_control_param)"/>
+  <let name="latlon_controller_config_dir" value="$(var control_config)/trajectory_follower" unless="$(var use_individual_control_param)"/>
+  <let name="lat_controller_param_path" value="$(var latlon_controller_config_dir)/lateral/$(var lateral_controller_mode).param.yaml"/>
+
+  <include file="$(find-pkg-share autoware_control_launch)/launch/control.launch.xml">
+    <arg name="module_preset" value="$(var module_preset)"/>
+    <arg name="lateral_controller_mode" value="$(var lateral_controller_mode)"/>
+    <arg name="longitudinal_controller_mode" value="$(var longitudinal_controller_mode)"/>
+    <arg name="use_aeb_autoware_state_check" value="$(var use_aeb_autoware_state_check)"/>
+    <arg name="check_external_emergency_heartbeat" value="$(var check_external_emergency_heartbeat)"/>
+    <arg name="vehicle_model" value="$(var vehicle_model)"/>
+
+    <!-- Input topic parameters -->
+    <arg name="input_objects_topic_name" value="$(var control_input_objects_topic_name)"/>
+    <arg name="input_pointcloud_topic_name" value="$(var control_input_pointcloud_topic_name)"/>
+
+    <!-- Parameter files -->
+    <arg name="nearest_search_param_path" value="$(var control_config)/common/nearest_search.param.yaml"/>
+    <arg name="trajectory_follower_node_param_path" value="$(var control_config)/trajectory_follower/trajectory_follower_node.param.yaml"/>
+    <arg name="lat_controller_param_path" value="$(var lat_controller_param_path)"/>
+    <arg name="lon_controller_param_path" value="$(var lon_controller_param_path)"/>
+    <arg name="vehicle_cmd_gate_param_path" value="$(var control_config)/vehicle_cmd_gate/vehicle_cmd_gate.param.yaml"/>
+    <arg name="control_command_gate_param_path" value="$(var control_config)/control_command_gate/control_command_gate.param.yaml"/>
+    <arg name="operation_mode_transition_manager_param_path" value="$(var control_config)/operation_mode_transition_manager/operation_mode_transition_manager.param.yaml"/>
+    <arg name="shift_decider_param_path" value="$(var control_config)/shift_decider/shift_decider.param.yaml"/>
+    <arg name="external_cmd_selector_param_path" value="$(var control_config)/external_cmd_selector/external_cmd_selector.param.yaml"/>
+    <arg name="lane_departure_checker_param_path" value="$(var control_config)/lane_departure_checker/lane_departure_checker.param.yaml"/>
+    <arg name="control_validator_param_path" value="$(var control_config)/control_validator/control_validator.param.yaml"/>
+    <arg name="aeb_param_path" value="$(var control_config)/autoware_autonomous_emergency_braking/autonomous_emergency_braking.param.yaml"/>
+    <arg name="collision_detector_param_path" value="$(var control_config)/autoware_collision_detector/collision_detector.param.yaml"/>
+    <arg name="obstacle_collision_checker_param_path" value="$(var control_config)/obstacle_collision_checker/obstacle_collision_checker.param.yaml"/>
+    <arg name="predicted_path_checker_param_path" value="$(var control_config)/predicted_path_checker/predicted_path_checker.param.yaml"/>
+  </include>
+</launch>

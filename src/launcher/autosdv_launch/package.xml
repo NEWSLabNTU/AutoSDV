@@ -9,6 +9,7 @@
 
   <buildtool_depend>ament_cmake_auto</buildtool_depend>
   <buildtool_depend>ament_cmake_python</buildtool_depend>
+  <build_depend>autosdv_cmake</build_depend>
 
   <exec_depend>ament_index_python</exec_depend>
 
@@ -19,14 +20,19 @@
   <exec_depend>autoware_global_parameter_loader</exec_depend>
   <exec_depend>rviz2</exec_depend>
   <exec_depend>tier4_autoware_api_launch</exec_depend>
-  <exec_depend>tier4_control_launch</exec_depend>
+  <exec_depend condition="$AUTOWARE_VERSION != '2.1.0'">tier4_control_launch</exec_depend>
   <exec_depend>tier4_localization_launch</exec_depend>
-  <exec_depend>tier4_perception_launch</exec_depend>
-  <exec_depend>tier4_planning_launch</exec_depend>
-  <exec_depend>tier4_sensing_launch</exec_depend>
+  <exec_depend condition="$AUTOWARE_VERSION != '2.1.0'">tier4_perception_launch</exec_depend>
+  <exec_depend condition="$AUTOWARE_VERSION != '2.1.0'">tier4_planning_launch</exec_depend>
+  <exec_depend condition="$AUTOWARE_VERSION != '2.1.0'">tier4_sensing_launch</exec_depend>
   <exec_depend>tier4_simulator_launch</exec_depend>
   <exec_depend>tier4_system_launch</exec_depend>
   <exec_depend>tier4_vehicle_launch</exec_depend>
+  <!-- Autoware 2.1.0 split tier4_*_launch into these (autoware/2.1.0/launch/components/) -->
+  <exec_depend condition="$AUTOWARE_VERSION == '2.1.0'">autoware_control_launch</exec_depend>
+  <exec_depend condition="$AUTOWARE_VERSION == '2.1.0'">autoware_perception_config</exec_depend>
+  <exec_depend condition="$AUTOWARE_VERSION == '2.1.0'">autoware_perception_launch</exec_depend>
+  <exec_depend condition="$AUTOWARE_VERSION == '2.1.0'">autoware_planning_launch</exec_depend>
 
   <!-- 2D-LiDAR variant: scan synthesis, occupancy grid serving, and the
        AMCL cross-check used by the localization evaluation scripts. -->

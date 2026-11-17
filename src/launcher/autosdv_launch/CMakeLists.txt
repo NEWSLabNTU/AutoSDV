@@ -22,3 +22,7 @@ ament_auto_package(
   rviz
   scripts
 )
+
+# config/ and launch/ are the fork of autoware_launch 1.5.0. Files that differ on another
+# Autoware version live at the same path under autoware/<version>/ (autosdv_cmake).
+autosdv_install_autoware_overlay()

@@ -4,7 +4,7 @@
 [submodule "src/sensor_kit/autosdv_sensor_kit_launch"]
 	path = src/sensor_kit/autosdv_sensor_kit_launch
 	url = https://github.com/NEWSLabNTU/autosdv_sensor_kit_launch.git
-	branch = main
+	branch = autoware-2.1.0-r2
 [submodule "src/vehicle/autosdv_vehicle_launch"]
 	path = src/vehicle/autosdv_vehicle_launch
 	url = https://github.com/NEWSLabNTU/autosdv_vehicle_launch.git
@@ -84,4 +84,4 @@
 [submodule "src/localization/tier4_localization_launch"]
 	path = src/localization/tier4_localization_launch
 	url = https://github.com/NEWSLabNTU/tier4_localization_launch.git
-	branch = autosdv-1.5.0
+	branch = autoware-2.1.0-r2
