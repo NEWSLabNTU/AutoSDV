@@ -29,10 +29,7 @@ BAG_IN="$REPO/data/rosbags/outdoor_20251226_153115"
 MAP="$REPO/data/COSS-map-planning"
 BAG_DURATION=157
 
-set +u
-source /opt/ros/humble/setup.bash
-source "$REPO/install/setup.bash"
-set -u
+source "$REPO/scripts/env.sh"   # the selected Autoware and its workspace
 
 # Per-run debug JSONL (only produced if the node was built --features debug-output)
 export NDT_DEBUG=1

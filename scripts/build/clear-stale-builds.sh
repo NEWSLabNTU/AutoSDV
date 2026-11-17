@@ -10,12 +10,15 @@
 # before `just build`, for exactly the packages that need it.
 set -euo pipefail
 root=${1:-.}
-[ -d "$root/build" ] || exit 0
-for dir in "$root"/build/*/; do
+# The workspace's suffix (versions.yaml autoware.workspace_suffix): "" for
+# build/ and install/, "-2.1.0" for build-2.1.0/ and install-2.1.0/.
+suffix=${2:-}
+[ -d "$root/build$suffix" ] || exit 0
+for dir in "$root"/build"$suffix"/*/; do
     pkg=$(basename "$dir")
     if [ -n "$(find "$dir" -maxdepth 4 -xtype l -print -quit 2>/dev/null)" ]; then
-        echo "clearing build/$pkg and install/$pkg: a file it symlinked has moved or gone"
-        rm -rf "$root/build/$pkg" "$root/install/$pkg"
+        echo "clearing build$suffix/$pkg and install$suffix/$pkg: a file it symlinked has moved or gone"
+        rm -rf "$root/build$suffix/$pkg" "$root/install$suffix/$pkg"
     fi
 done
 
@@ -26,14 +29,14 @@ done
 # rejects outright when it is 52. Clear exactly those packages.
 if [ -n "${CUDACXX:-}" ] && [ -x "$CUDACXX" ]; then
     want=$(readlink -f "$CUDACXX")
-    for cache in "$root"/build/*/CMakeCache.txt; do
+    for cache in "$root"/build"$suffix"/*/CMakeCache.txt; do
         [ -f "$cache" ] || continue
         have=$(sed -n 's/^CMAKE_CUDA_COMPILER:[A-Z]*=//p' "$cache")
         [ -n "$have" ] || continue
         if [ "$(readlink -f "$have")" != "$want" ]; then
             pkg=$(basename "$(dirname "$cache")")
-            echo "clearing build/$pkg and install/$pkg: configured with $have, building with $CUDACXX"
-            rm -rf "$root/build/$pkg" "$root/install/$pkg"
+            echo "clearing build$suffix/$pkg and install$suffix/$pkg: configured with $have, building with $CUDACXX"
+            rm -rf "$root/build$suffix/$pkg" "$root/install$suffix/$pkg"
         fi
     done
 fi

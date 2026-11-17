@@ -27,12 +27,13 @@ ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
 HERE=$ROOT/scripts/testing/speed_control
 cd "$ROOT"
 OUT=tmp/speed_control/$VEHICLE_ID; mkdir -p "$OUT"
-set +u; source /opt/autoware/1.5.0/setup.bash; source install/setup.bash; set -u
+source scripts/env.sh   # the selected Autoware and its workspace
+WS=$AUTOSDV_WS_INSTALL
 
-L=install/autosdv_vehicle_interface/lib/autosdv_vehicle_interface
-VI=install/autosdv_vehicle_interface/share/autosdv_vehicle_interface/params
-IP=install/individual_params/share/individual_params/config/$VEHICLE_ID/autosdv_vehicle/actuator.param.yaml
-VINFO=install/autosdv_vehicle_description/share/autosdv_vehicle_description/config/vehicle_info.param.yaml
+L=$WS/autosdv_vehicle_interface/lib/autosdv_vehicle_interface
+VI=$WS/autosdv_vehicle_interface/share/autosdv_vehicle_interface/params
+IP=$WS/individual_params/share/individual_params/config/$VEHICLE_ID/autosdv_vehicle/actuator.param.yaml
+VINFO=$WS/autosdv_vehicle_description/share/autosdv_vehicle_description/config/vehicle_info.param.yaml
 if [ ! -f "$IP" ]; then echo "no profile for vehicle_id '$VEHICLE_ID': $IP"; exit 2; fi
 # The car's speed-controller tuning, loaded after the PWM profile as the launch does
 TUNING=${IP%/actuator.param.yaml}/speed_controller.param.yaml
