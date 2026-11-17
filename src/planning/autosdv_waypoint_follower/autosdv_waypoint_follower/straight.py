@@ -236,7 +236,7 @@ def files(lay: Layout, directory: str) -> Dict[str, str]:
     c = to_route(lay, directory)
     texts['lanelet2_map.osm'] = route_mod.make_osm(c)
     texts['ar_tag.param.yaml'] = route_mod.make_ar_tag_params(c)
-    texts['map_projector_info.yaml'] = 'projector_type: local\n'
+    texts['map_projector_info.yaml'] = 'projector_type: Local\n'
     return texts
 
 
