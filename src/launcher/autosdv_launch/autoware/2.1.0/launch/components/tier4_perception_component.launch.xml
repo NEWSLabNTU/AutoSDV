@@ -1,4 +1,4 @@
-<!-- autoware_launch launch/components/component_perception.launch.xml (2.1.0), AutoSDV: use_mapless_mode, the 0.26 m tall car's ground and height limits, the tiny CenterPoint; refuses what 2.1.0 has no LiDAR-only pipeline for -->
+<!-- autoware_launch launch/components/component_perception.launch.xml (2.1.0), AutoSDV: use_mapless_mode, the 0.26 m tall car's ground and height limits, the tiny CenterPoint; ground_segmentation_backend; refuses what 2.1.0 has no LiDAR-only pipeline for -->
 <!--
   The Autoware 2.1.0 counterpart of launch/components/tier4_perception_component.launch.xml,
   installed over it by a 2.1.0 build. A LiDAR-only pipeline, whose nested launches read every
@@ -12,6 +12,19 @@
                                         stay; the ceiling indoors does not
     scan_ground_filter_node_param_path  ours: non_ground_height_threshold 0.10
     centerpoint_common_param_path       use_mapless_mode: densification in base_link
+    cuda_scan_ground_segmentation_filter_node_param_path
+                                        ground_segmentation_backend:=cuda: the same 0.10 m
+                                        threshold and 1.262 m ceiling, in the one CUDA node
+                                        that replaces crop box + scan ground filter
+
+  ground_segmentation_backend:=cuda (experimental) loads autoware_ground_segmentation_cuda into
+  the pointcloud container, in place of the crop box and the scan ground filter. It needs
+  pointcloud_backend:=cuda (PointXYZIRC input). Measured on the COSS bag (2026-11-18, both
+  with pointcloud_backend:=cuda): the CPU filter leaves ~1600 obstacle points per frame at
+  9.6 Hz, the CUDA filter ~20600 with upstream's parameters (~23700 with ours), so on this
+  car's data it removes far less ground. Its output cloud also carries a row_step larger than
+  width * point_step (upstream; downstream filters warn). docs/roadmap/17-autoware-2.1.0/
+  3-perception-and-models.md.
 
   Not carried: the camera and fusion modes, detection by tracker, traffic lights and the
   image-segmentation filter (no 2.1.0 pipeline here; each stops the launch by name), and
@@ -39,7 +52,7 @@
   <arg name="use_sim_time" default="false"/>
   <arg name="vehicle_model" default="sample_vehicle"/>
   <arg name="use_semantic_segmentation_ptv3" default="false" description="use semantic segmentation ptv3 for ground segmentation"/>
-  <arg name="use_cuda_ground_segmentation" default="false" description="use cuda ground segmentation filter at the ground segmentation"/>
+  <!-- AutoSDV: use_cuda_ground_segmentation is set from ground_segmentation_backend below -->
   <arg name="use_pointcloud_map" default="true" description="use pointcloud map in detection"/>
   <arg name="use_low_height_cropbox" default="false" description="use low height crop filter in clustering"/>
   <arg name="use_object_filter" default="true" description="launch object filter to filter-out detected object"/>
@@ -81,6 +94,19 @@
     <arg name="reason" value="use_multi_channel_tracker_merger:=true has no Autoware 2.1.0 pipeline here; use Autoware 1.5.0"/>
   </include>
 
+  <!-- AutoSDV: the CUDA filter reads PointXYZIRC (16-byte points) only and skips anything else
+       with an error on every frame; the CPU sensing chain publishes PointXYZIRCAEDT (32 bytes),
+       the CUDA one PointXYZIRC. -->
+  <arg name="ground_segmentation_backend" default="cpu" description="cpu or cuda (experimental; needs pointcloud_backend:=cuda): obstacle segmentation's ground removal"/>
+  <arg name="pointcloud_backend" default="cpu"/>
+  <include file="$(var refuse)" if="$(eval &quot;'$(var ground_segmentation_backend)' not in ('cpu', 'cuda')&quot;)">
+    <arg name="reason" value="ground_segmentation_backend:=$(var ground_segmentation_backend) is not one of cpu, cuda"/>
+  </include>
+  <include file="$(var refuse)" if="$(eval &quot;'$(var ground_segmentation_backend)' == 'cuda' and '$(var pointcloud_backend)' != 'cuda'&quot;)">
+    <arg name="reason" value="ground_segmentation_backend:=cuda needs pointcloud_backend:=cuda: the CUDA ground filter reads PointXYZIRC only, and the CPU sensing chain publishes PointXYZIRCAEDT"/>
+  </include>
+  <let name="use_cuda_ground_segmentation" value="$(eval &quot;'$(var ground_segmentation_backend)' == 'cuda'&quot;)"/>
+
   <!-- AutoSDV: every node in this scope, as in the 1.5.0 component -->
   <set_parameter name="use_sim_time" value="$(var use_sim_time)"/>
 
@@ -88,6 +114,8 @@
   <let name="crop_box_margin_max_z" value="1.0"/>
   <let name="scan_ground_filter_node_param_path"
        value="$(find-pkg-share autosdv_launch)/config/perception/obstacle_segmentation/ground_segmentation/scan_ground_filter.param.yaml"/>
+  <let name="cuda_scan_ground_segmentation_filter_node_param_path"
+       value="$(find-pkg-share autosdv_launch)/config/perception/obstacle_segmentation/ground_segmentation/cuda_scan_ground_segmentation_filter.param.yaml"/>
   <let name="centerpoint_common_param_path" if="$(var use_mapless_mode)"
        value="$(find-pkg-share autosdv_launch)/config/perception/object_recognition/detection/lidar_model_mapless/centerpoint_common.param.yaml"/>
 
@@ -103,10 +131,10 @@
   <arg name="input/pointcloud" default="/sensing/lidar/concatenated/pointcloud" description="input pointcloud topic of the perception pipeline"/>
 
   <!-- Internal interfaces -->
-  <!-- Ground removal backend; every backend publishes the obstacle cloud directly -->
-  <let name="ground_segmentation_backend" value="rule_based"/>
-  <let name="ground_segmentation_backend" value="ml" if="$(var use_semantic_segmentation_ptv3)"/>
-  <let name="ground_segmentation_backend" value="rule_based_cuda" if="$(var use_cuda_ground_segmentation)"/>
+  <!-- Ground removal backend (AutoSDV: upstream calls it ground_segmentation_backend, our argument); every backend publishes the obstacle cloud directly -->
+  <let name="ground_removal_backend" value="rule_based"/>
+  <let name="ground_removal_backend" value="ml" if="$(var use_semantic_segmentation_ptv3)"/>
+  <let name="ground_removal_backend" value="rule_based_cuda" if="$(var use_cuda_ground_segmentation)"/>
   <let name="occupancy_grid_map_method_full" value="$(var occupancy_grid_map_method)_occupancy_grid_map"/>
 
   <let name="downsampled_pointcloud" value="/perception/common/pointcloud"/>
@@ -155,14 +183,14 @@
     <!-- Object segmentation module -->
     <group>
       <push-ros-namespace namespace="obstacle_segmentation"/>
-      <group if="$(eval &quot;'$(var ground_segmentation_backend)' == 'rule_based_cuda'&quot;)">
+      <group if="$(eval &quot;'$(var ground_removal_backend)' == 'rule_based_cuda'&quot;)">
         <include file="$(find-pkg-share autoware_perception_launch)/launch/obstacle_segmentation/ground_segmentation_rule_based_cuda.launch.xml">
           <arg name="target_container" value="$(var pointcloud_container_name)"/>
           <arg name="input/pointcloud" value="$(var perception_pointcloud)"/>
           <arg name="output/pointcloud" value="$(var obstacle_segmentation_pointcloud)"/>
         </include>
       </group>
-      <group if="$(eval &quot;'$(var ground_segmentation_backend)' == 'ml'&quot;)">
+      <group if="$(eval &quot;'$(var ground_removal_backend)' == 'ml'&quot;)">
         <include file="$(find-pkg-share autoware_perception_launch)/launch/obstacle_segmentation/ground_segmentation_ml.launch.xml">
           <arg name="pointcloud_container_name" value="$(var pointcloud_container_name)"/>
           <arg name="input/pointcloud" value="$(var perception_pointcloud)"/>
@@ -172,7 +200,7 @@
           <arg name="model_path" value="$(var ptv3_model_path)"/>
         </include>
       </group>
-      <group if="$(eval &quot;'$(var ground_segmentation_backend)' == 'rule_based'&quot;)">
+      <group if="$(eval &quot;'$(var ground_removal_backend)' == 'rule_based'&quot;)">
         <include file="$(find-pkg-share autoware_perception_launch)/launch/obstacle_segmentation/ground_segmentation_rule_based.launch.xml">
           <arg name="target_container" value="$(var pointcloud_container_name)"/>
           <arg name="base_frame" value="base_link"/>

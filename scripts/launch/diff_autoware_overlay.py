@@ -25,8 +25,12 @@ import yaml
 NOT_LOADED = ('config/perception/', 'config/simulator/carla/',
               'config/system/diagnostics/autoware-carla.yaml')
 # AutoSDV paths whose upstream is another package's file
+G = 'config/perception/obstacle_segmentation/ground_segmentation/'
 ELSEWHERE = {'config/system/adapi/default_adapi.param.yaml':
-             ('autoware_default_adapi_universe', 'config/default_adapi.param.yaml')}
+             ('autoware_default_adapi_universe', 'config/default_adapi.param.yaml'),
+             G + 'cuda_scan_ground_segmentation_filter.param.yaml':
+             ('autoware_ground_segmentation_cuda',
+              'config/cuda_scan_ground_segmentation_filter.param.yaml')}
 
 
 def upstream(share: Path, rel: str):
