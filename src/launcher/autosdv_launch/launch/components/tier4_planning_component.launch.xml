@@ -22,6 +22,11 @@
   <arg name="is_simulation" default="false"/>
   <arg name="use_sim_time" default="false"/>
   <arg name="vehicle_model" default="sample_vehicle"/>
+  <!-- AutoSDV: autoware/2.1.0/'s copy takes it too; 1.5.0 has no such module -->
+  <arg name="use_direction_change_module" default="false" description="true: the behavior path direction change module (Autoware 2.1.0 only)"/>
+  <include file="$(find-pkg-share autosdv_launch)/launch/util/refuse.launch.py" if="$(var use_direction_change_module)">
+    <arg name="reason" value="use_direction_change_module:=true needs Autoware 2.1.0: the behavior path direction change module (autoware_behavior_path_direction_change_module) is not in Autoware 1.5.0"/>
+  </include>
 
   <!-- Input topic parameters for planning modules -->
   <arg name="planning_input_objects_topic_name" default="/perception/object_recognition/objects"/>

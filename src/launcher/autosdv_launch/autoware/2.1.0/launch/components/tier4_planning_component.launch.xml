@@ -1,4 +1,4 @@
-<!-- autoware_launch launch/components/component_planning.launch.xml (2.1.0), AutoSDV: common_param_path an argument; every parameter file from this package, the vehicle description's winning (vehicle_param.py); no start planner with an RC file -->
+<!-- autoware_launch launch/components/component_planning.launch.xml (2.1.0), AutoSDV: common_param_path an argument; every parameter file from this package, the vehicle description's winning (vehicle_param.py); no start planner with an RC file; use_direction_change_module -->
 <launch>
   <!-- The Autoware 2.1.0 counterpart of launch/components/tier4_planning_component.launch.xml,
        installed over it by a 2.1.0 build, with the same arguments. 2.1.0's
@@ -12,6 +12,10 @@
   <arg name="is_simulation" default="false"/>
   <arg name="use_sim_time" default="false"/>
   <arg name="vehicle_model" default="sample_vehicle"/>
+  <!-- AutoSDV: false: upstream's preset (module off). true: the behavior path direction change
+       module, which reverses on route lanelets tagged direction_change=yes; autosdv_vehicle's
+       direction_change.param.yaml has the stop threshold sized for the car. -->
+  <arg name="use_direction_change_module" default="false" description="true: the behavior path direction change module (lanelets tagged direction_change=yes)"/>
 
   <!-- External interfaces -->
   <arg name="planning_input_objects_topic_name" default="/perception/object_recognition/objects"/>
@@ -26,6 +30,8 @@
     </include>
   </group>
 
+  <!-- AutoSDV: before the presets, whose argument default (false) does not override it -->
+  <let name="launch_direction_change_module" value="true" if="$(var use_direction_change_module)"/>
   <!-- AutoSDV: this package's module preset. planning.launch.xml includes
        autoware_planning_config's as well, whose argument defaults do not override these. -->
   <include file="$(find-pkg-share autosdv_launch)/config/planning/preset/$(var module_preset)_preset.yaml"/>
