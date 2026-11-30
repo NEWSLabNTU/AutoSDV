@@ -72,7 +72,7 @@ SPEEDING_HOLD_S = 0.3    # one bad hall-sensor edge must not cancel a lap
 # ---- the lap's score (course spec, Part 2): a complete lap scores 60, and the average
 # speed, travel distance over travel time with every stop counted, raises it linearly
 # between these levels (km/h, points); 100 at the top level or faster
-SCORE_LEVELS = ((1.0, 60.0), (3.0, 80.0), (5.0, 90.0), (8.0, 100.0))
+SCORE_LEVELS = ((1.0, 60.0), (3.0, 80.0), (5.0, 100.0))
 
 
 

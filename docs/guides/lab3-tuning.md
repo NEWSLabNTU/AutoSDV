@@ -6,9 +6,14 @@ stop, and the file that sets each. Gathered from `lab3/run.sh`'s launch
 
 `/opt/...` below is `/opt/autoware/1.5.0/share/autoware_launch/config`, root-owned.
 
-**The copies a team edits.** With `planning_profile:=rc` (`lab3/run.sh`) the stack reads
-seven of these files from this repository instead, copied unchanged from Autoware 1.5.0
-(values not pre-tuned):
+**What a team may edit** (from 2026-11-30, lab3-v3): any file of this repository except
+the grading and recording tools (`lab3/record_lap.sh`, `grade.sh`, `pack.sh`,
+`check_bag.sh`, the code of `src/lab/autosdv_lab3` and its `config/record/`), with the
+speed limits at most 10 km/h and the submodules unchanged. That includes `lab3/run.sh`'s
+settings, the NDT files in `src/lab/autosdv_lab3/config/`, and everything under
+`src/launcher/autosdv_launch/config/`. The `/opt` files below are root-owned; the
+easiest to tune are the seven that `planning_profile:=rc` (`lab3/run.sh`) reads from this
+repository instead, copied unchanged from Autoware 1.5.0 (values not pre-tuned):
 
 | copy (under `src/launcher/autosdv_launch/config/`) | upstream |
 |---|---|

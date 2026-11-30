@@ -110,8 +110,8 @@ def test_still_moving_when_the_recording_stopped():
 
 
 @pytest.mark.parametrize('kmh,points', [
-    (0.5, 60.0), (1.0, 60.0), (2.0, 70.0), (3.0, 80.0), (4.0, 85.0),
-    (5.0, 90.0), (6.5, 95.0), (8.0, 100.0), (9.5, 100.0)])
+    (0.5, 60.0), (1.0, 60.0), (2.0, 70.0), (3.0, 80.0), (4.0, 90.0),
+    (4.5, 95.0), (5.0, 100.0), (6.5, 100.0), (9.5, 100.0)])
 def test_lap_score_levels(kmh, points):
     assert grade.lap_score(kmh) == pytest.approx(points)
 

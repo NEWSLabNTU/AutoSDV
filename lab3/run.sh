@@ -1,6 +1,7 @@
 #!/bin/bash
 # Part 2: Autoware on your map, on the car, one setting per line. Set vehicle_id to your
-# car (teams 4-6: car_c), commit and push; the other lines are the lab's settings. RViz
+# car (teams 4-6: car_c), commit and push; the other lines are the lab's starting settings,
+# and a team may change any of them (the spec, Part 2, "What your team may change"). RViz
 # opens, and reopens if closed, when this terminal has a display (the car's VNC desktop).
 cd "$(git rev-parse --show-toplevel)"
 cfg=$PWD/src/lab/autosdv_lab3/config

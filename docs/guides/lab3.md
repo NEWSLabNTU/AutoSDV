@@ -254,8 +254,8 @@ added to the distance. The lap must end no more than 2 m behind the start, or pa
 **The score** (`grade.py`, `SCORE_LEVELS`; the spec's Part 2 rubric). A complete lap
 (every lanelet driven, ended within 2 m of the start or past it, autonomous, not speeding)
 scores 60. The average speed, travel distance over travel time with every stop counted
-(`avg_speed_kmh`), raises it linearly between the levels 1 km/h 60, 3 km/h 80, 5 km/h 90
-and 8 km/h 100; below 1 km/h a complete lap still scores 60, above 8 km/h 100. An
+(`avg_speed_kmh`), raises it linearly between the levels 1 km/h 60, 3 km/h 80 and 5 km/h 100
+(10 points per km/h); below 1 km/h a complete lap still scores 60, above 5 km/h 100. An
 incomplete lap scores 0, and so does a collision, which the TA checks on the spot (the
 bag cannot show it). The report prints `avg_speed_kmh` and a `SCORE` line.
 
