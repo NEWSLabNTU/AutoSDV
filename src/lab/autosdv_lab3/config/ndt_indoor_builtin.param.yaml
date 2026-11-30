@@ -1,5 +1,7 @@
-# Lab 3, built-in NDT (pose_source:=ndt): Autoware's default ndt_scan_matcher.param.yaml
-# (config/localization/ndt_scan_matcher/) with ONE change, required_distance 10 -> 3.
+# Lab 3, either matcher (run.sh passes it as ndt_param_file:= and cuda_ndt_param_file:=):
+# autosdv_launch's ndt_scan_matcher.param.yaml (config/localization/ndt_scan_matcher/;
+# Autoware's defaults but for the NVTL gate, 2.0 against 2.3) with ONE change,
+# required_distance 10 -> 3.
 # Run of 2026-11-26 11:12 (bag rosbag2_2026_11_26-11_12_23): the defaults matched at 10 Hz
 # in 1-5 iterations, but near the end wall the farthest return fell below 10 m and NDT
 # stopped matching (latched emergency stop). ndt_indoor_robin_w.param.yaml with built-in
