@@ -208,6 +208,21 @@ grep -ri "invalid\|error\|ERROR" play_log/latest/node/planning_validator/err | t
 grep -ri "error\|warn" play_log/latest/node/autoware_ekf_localizer_node-*/err | tail -20
 ```
 
+## One-Shot Preflight: `just tool preflight`
+
+Before reading logs, run `just tool preflight` beside the running stack (the
+car, `just sim rc`, or a logging simulation). In under ten seconds, and reading
+only, it walks the won't-engage ladder in the order Autoware needs it:
+required nodes, localization initialized, pose rate and NDT quality, route
+set, autonomous mode available (with the diagnostic-graph units that block
+it), MRM state, `/autoware/state`, trajectory rate and top speed, the speed
+limits (`max_velocity_default`, `max_velocity`, the smoother's
+`current_max_velocity`), `control_cmd` rate, and AEB / control_validator /
+planning_validator diagnostics. Each line is PASS, WARN or FAIL with a hint;
+the exit status is 1 on any FAIL, and the summary names the first FAIL, which
+is the rung to fix first: the ones below it are usually its consequences.
+Source: `scripts/testing/drive/preflight.py`.
+
 ## Real-Time Monitoring
 
 During operation, monitor these topics for issues:

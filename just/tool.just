@@ -33,6 +33,12 @@ tui:
     source scripts/env.sh && \
     python3 ./scripts/testing/drive/run.py
 
+# Why won't the car engage or move? Checks the running stack, ladder order (read-only; --window N)
+preflight *ARGS:
+    #!/usr/bin/env bash
+    source scripts/env.sh && \
+    python3 ./scripts/testing/drive/preflight.py {{ ARGS }}
+
 # Launch only the ZED camera node, for testing the camera alone
 zed:
     #!/usr/bin/env bash

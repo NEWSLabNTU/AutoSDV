@@ -57,8 +57,17 @@ from autoware_adapi_v1_msgs.srv import (
 from autoware_vehicle_msgs.msg import VelocityReport
 from nav_msgs.msg import Odometry
 from sensor_msgs.msg import PointCloud2
-from tier4_debug_msgs.msg import Float32Stamped, Int32Stamped
-from tier4_planning_msgs.msg import VelocityLimit
+# Autoware 1.5.0 moved these from tier4_* to autoware_internal_*; a subscription of the
+# old type never matches the new publisher (silently: no data). Prefer the new package,
+# keep the old one for older Autoware releases.
+try:
+    from autoware_internal_debug_msgs.msg import Float32Stamped, Int32Stamped
+except ImportError:
+    from tier4_debug_msgs.msg import Float32Stamped, Int32Stamped
+try:
+    from autoware_internal_planning_msgs.msg import VelocityLimit
+except ImportError:
+    from tier4_planning_msgs.msg import VelocityLimit
 
 
 # Route state constants (from RouteState message)
@@ -172,6 +181,9 @@ class AutowareDriveNode(Node):
         self.ndt_initial_to_result_distance = None
         self.ndt_map_point_count = 0  # Keep 0, shows "(loading...)"
 
+        # The limit the velocity smoother obeys (None = not heard)
+        self.speed_limit = None
+
         # TUI log buffer
         self.log_buffer = deque(maxlen=Config.LOG_MAX_LINES)
 
@@ -284,6 +296,15 @@ class AutowareDriveNode(Node):
             qos_transient_map,
         )
 
+        # The effective speed limit: velocity_smoother's latched current_max_velocity
+        # (max_velocity itself is volatile and published only on change)
+        self.speed_limit_sub = self.create_subscription(
+            VelocityLimit,
+            "/planning/scenario_planning/current_max_velocity",
+            self.speed_limit_callback,
+            qos_transient_local,
+        )
+
         # Velocity limit publisher (TRANSIENT_LOCAL for latched behavior)
         self.velocity_limit_pub = self.create_publisher(
             VelocityLimit,
@@ -359,6 +380,11 @@ class AutowareDriveNode(Node):
         with self.lock:
             self.ndt_initial_to_result_distance = msg.data
 
+    def speed_limit_callback(self, msg):
+        """Update the speed limit the velocity smoother applies."""
+        with self.lock:
+            self.speed_limit = msg.max_velocity
+
     def ndt_map_points_callback(self, msg):
         """Update NDT map point count (published once at startup)."""
         with self.lock:
@@ -370,6 +396,7 @@ class AutowareDriveNode(Node):
             return {
                 'position': self.current_position.copy() if self.current_position else None,
                 'velocity': self.current_velocity,
+                'speed_limit': self.speed_limit,
                 'route_state': self.route_state,
                 'operation_mode': self.operation_mode,
                 'localization_state': self.localization_state,
@@ -967,6 +994,8 @@ class AutowareTUI:
             # Velocity
             if y < height:
                 line = f"{vel_label}{state['velocity']:.1f}m/s"
+                if state['speed_limit'] is not None:
+                    line += f" (limit {state['speed_limit']:.2f})"
                 if len(line) > width - 2:
                     line = line[:width - 2]
                 self.stdscr.addstr(y, 2, line)
