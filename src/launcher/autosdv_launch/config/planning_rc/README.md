@@ -16,10 +16,12 @@ Each file here is a copy of upstream's (Autoware 1.5.0) with the changed lines m
 | `behavior_path_planner.param.yaml` | `backward_path_length` 5.0 -> 0.2 m | the path behind the car reached the goal lanelet behind it and was cut at the goal, so the car never left |
 | `path_optimizer.param.yaml` | `enable_outside_drivable_area_stop` true -> false | a lap's path wraps round the loop; the drivable-area check misjudges it and holds the car at 0 m/s at the start. The lanes, the speed limit and the transmitter remain |
 | `trajectory_checker.param.yaml` | curvature 1.0 -> 1.2 | the car turns at 0.88 m radius (curvature 1.14); 1.0 rejects curves it can drive |
+| `velocity_smoother.param.yaml` | `sparse_min_interval_distance` 4.0 -> 0.5 | far ahead of the car the smoother resamples the path every 4 m; on a 0.9 m-radius U-turn the chords meet at a corner the planning validator rejects (relative angle > 2.0 rad), and the MRM stops the car before the turn. 0.5 drives it (RC planning sim, final-project example map, 2026-12-08) |
 
-**Copies to tune, unchanged.** `obstacle_stop.param.yaml`, `obstacle_slow_down.param.yaml`
-and `velocity_smoother.param.yaml` are byte-for-byte copies of upstream's (Autoware 1.5.0,
-2026-11-23), here so a Lab 3 team can tune them in its fork; the stack reads `/opt`
+**Copies to tune.** `obstacle_stop.param.yaml` and `obstacle_slow_down.param.yaml`
+are byte-for-byte copies of upstream's (Autoware 1.5.0, 2026-11-23), and
+`velocity_smoother.param.yaml` is too apart from the one defect fix in the table above;
+they are here so a team can tune them in its fork, since the stack reads `/opt`
 otherwise, which is root-owned. Their values are upstream's on purpose: nothing was
 pre-tuned. `docs/guides/lab3-tuning.md` says what each parameter does. Control's four
 are in `../control_rc/`.
