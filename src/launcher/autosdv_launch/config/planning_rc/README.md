@@ -23,7 +23,14 @@ are byte-for-byte copies of upstream's (Autoware 1.5.0, 2026-11-23), and
 `velocity_smoother.param.yaml` is too apart from the one defect fix in the table above;
 they are here so a team can tune them in its fork, since the stack reads `/opt`
 otherwise, which is root-owned. Their values are upstream's on purpose: nothing was
-pre-tuned. `docs/guides/lab3-tuning.md` says what each parameter does. Control's four
+pre-tuned.
+
+**Autoware 2.1.0** (`.autoware-version`) reads the same files from here, except
+`obstacle_stop.param.yaml`, which gained keys in 2.1.0 (`detection_height`,
+`min_object_length`): its 2.1.0 copy is `autoware/2.1.0/config/planning_rc/2.1.0/` in
+the source, installed as `config/planning_rc/2.1.0/`, byte for byte 2.1.0's. The
+velocity smoother's and obstacle slow-down's keys are the same in both versions, so
+the `sparse_min_interval_distance` fix above applies under 2.1.0 too. `docs/guides/lab3-tuning.md` says what each parameter does. Control's four
 are in `../control_rc/`.
 
 Used by Lab 3 (`lab3/run.sh`, `lab3_sim_lap`).

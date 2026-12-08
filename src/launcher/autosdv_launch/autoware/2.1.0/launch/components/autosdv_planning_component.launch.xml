@@ -10,7 +10,9 @@
          common_param_path   an argument (the RC simulator raises the speed caps with it)
          planning_profile    stock (default): upstream's files, unchanged.
                              rc: config/planning_rc/ for the files the RC car needs
-                             changed, and no start planner module (README.md there)
+                             changed, and no start planner module (README.md there),
+                             and the copies Lab 3 teams tune (obstacle stop and
+                             slow-down, the velocity smoother)
          use_direction_change_module
                              false (default): upstream's preset (module off).
                              true: the behavior path direction change module, with
@@ -66,5 +68,12 @@
     <arg name="behavior_path_planner_direction_change_module_param_path" value="$(eval &quot;'$(find-pkg-share autosdv_launch)/config/planning/direction_change.param.yaml' if $(var is_dc) else '$(var bpp)/autoware_behavior_path_direction_change_module/direction_change.param.yaml'&quot;)"/>
     <arg name="path_optimizer_param_path" value="$(eval &quot;'$(var rc)/path_optimizer.param.yaml' if $(var is_rc) else '$(var stock_config)/scenario_planning/lane_driving/motion_planning/autoware_path_optimizer/path_optimizer.param.yaml'&quot;)"/>
     <arg name="planning_validator_trajectory_checker_param_path" value="$(eval &quot;'$(var rc)/trajectory_checker.param.yaml' if $(var is_rc) else '$(var stock_config)/scenario_planning/common/planning_validator/trajectory_checker.param.yaml'&quot;)"/>
+    <!-- AutoSDV rc: the copies Lab 3 teams tune (config/planning_rc/README.md). The velocity
+         smoother and obstacle slow-down have the same keys in 1.5.0 and 2.1.0, so they share
+         planning_rc/'s copy (and with it the 0.5 m sparse resampling a U-turn needs);
+         obstacle stop gained keys in 2.1.0, so its copy is planning_rc/2.1.0/'s. -->
+    <arg name="motion_velocity_planner_obstacle_stop_module_param_path" value="$(eval &quot;'$(var rc)/2.1.0/obstacle_stop.param.yaml' if $(var is_rc) else '$(var stock_config)/scenario_planning/lane_driving/motion_planning/motion_velocity_planner/obstacle_stop.param.yaml'&quot;)"/>
+    <arg name="motion_velocity_planner_obstacle_slow_down_module_param_path" value="$(eval &quot;'$(var rc)/obstacle_slow_down.param.yaml' if $(var is_rc) else '$(var stock_config)/scenario_planning/lane_driving/motion_planning/motion_velocity_planner/obstacle_slow_down.param.yaml'&quot;)"/>
+    <arg name="velocity_smoother_param_path" value="$(eval &quot;'$(var rc)/velocity_smoother.param.yaml' if $(var is_rc) else '$(var stock_config)/scenario_planning/common/autoware_velocity_smoother/velocity_smoother.param.yaml'&quot;)"/>
   </include>
 </launch>
