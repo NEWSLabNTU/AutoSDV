@@ -370,13 +370,16 @@ export-engines:
 # Build this project
 build:
     #!/usr/bin/env bash
-    # No CUDA PATH setup needed: cuda_ffi discovers the toolkit by the
-    # ecosystem convention (CUDA_PATH/CUDA_HOME, then /usr/local/cuda-*,
-    # then the /usr/local/cuda symlink), and ndt_cuda pins cudarc's version
-    # features so nothing runs `nvcc --version`. Verified by building with
-    # nvcc absent from PATH.
+    # ndt_cuda pins cudarc's version features so nothing runs `nvcc --version`;
+    # the toolkit is chosen once, below, and handed to every package.
     set -e
     {{justfile_directory()}}/scripts/build/check-python-env.sh
+    # A toolkit the driver can run and that knows this GPU (scripts/cuda-home.sh);
+    # CMake and cuda_ffi both read these, so one choice covers every package.
+    if CUDA_HOME="$({{justfile_directory()}}/scripts/cuda-home.sh)"; then
+        export CUDA_HOME CUDA_PATH="$CUDA_HOME" CUDACXX="$CUDA_HOME/bin/nvcc"
+        export PATH="$CUDA_HOME/bin:$PATH"
+    fi
     {{justfile_directory()}}/scripts/build/clear-stale-builds.sh {{justfile_directory()}}
     source /opt/ros/humble/setup.bash && \
     colcon build \

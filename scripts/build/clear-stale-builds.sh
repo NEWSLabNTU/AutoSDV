@@ -18,3 +18,22 @@ for dir in "$root"/build/*/; do
         rm -rf "$root/build/$pkg" "$root/install/$pkg"
     fi
 done
+
+# A CMake package configured with another nvcc keeps it: CMAKE_CUDA_COMPILER is
+# cached on the first configure, and CUDACXX is read only then. When the chosen
+# toolkit changes (scripts/cuda-home.sh), such a package would go on building
+# with the old one -- and with its cached CMAKE_CUDA_ARCHITECTURES, which CUDA 13
+# rejects outright when it is 52. Clear exactly those packages.
+if [ -n "${CUDACXX:-}" ] && [ -x "$CUDACXX" ]; then
+    want=$(readlink -f "$CUDACXX")
+    for cache in "$root"/build/*/CMakeCache.txt; do
+        [ -f "$cache" ] || continue
+        have=$(sed -n 's/^CMAKE_CUDA_COMPILER:[A-Z]*=//p' "$cache")
+        [ -n "$have" ] || continue
+        if [ "$(readlink -f "$have")" != "$want" ]; then
+            pkg=$(basename "$(dirname "$cache")")
+            echo "clearing build/$pkg and install/$pkg: configured with $have, building with $CUDACXX"
+            rm -rf "$root/build/$pkg" "$root/install/$pkg"
+        fi
+    done
+fi

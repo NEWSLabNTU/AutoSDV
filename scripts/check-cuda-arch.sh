@@ -27,9 +27,9 @@ if [[ -z "$cc" ]]; then
     exit 0
 fi
 
-# The ecosystem convention, and the same order .envrc uses: an explicit choice
-# first, the administrator's symlink last.
-cuda_home="${CUDA_HOME:-${CUDA_PATH:-/usr/local/cuda}}"
+# The toolkit .envrc and `just build` use: an explicit choice first, then the
+# administrator's symlink if the driver can run it, else the newest that works.
+cuda_home="$("$(dirname "$0")/cuda-home.sh" 2>/dev/null || echo /usr/local/cuda)"
 nvcc="$cuda_home/bin/nvcc"
 if [[ ! -x "$nvcc" ]]; then
     nvcc="$(command -v nvcc 2>/dev/null || true)"

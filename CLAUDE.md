@@ -612,6 +612,12 @@ Write temp files to `./tmp/` (gitignored). Do NOT use system `/tmp/`.
 ### Build Notes
 - With `--symlink-install`, edits to yaml/xml/py apply immediately (no rebuild needed)
 - New files require rebuild to create symlinks
+- `just build` and `.envrc` choose the CUDA toolkit with `scripts/cuda-home.sh`:
+  `CUDA_HOME`/`CUDA_PATH` if set, else `/usr/local/cuda` if the driver can run
+  it and it knows the GPU, else the newest `/usr/local/cuda-*` that can. A
+  toolkit newer than the driver (13.4 on a 13.1 driver) builds but fails at run
+  time with `cudaErrorUnsupportedPtxVersion`; a package configured with another
+  nvcc is cleared and reconfigured.
 - First launch compiles TensorRT models (10-30 min) unless `just build-engines`
   was run first
 
