@@ -12,6 +12,7 @@ if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   ament_lint_auto_find_test_dependencies()
   find_package(ament_cmake_pytest REQUIRED)
+  ament_add_pytest_test(test_field_rviz test/test_field_rviz.py)
   ament_add_pytest_test(test_vehicle_param test/test_vehicle_param.py)
 endif()
 
