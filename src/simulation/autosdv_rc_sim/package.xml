@@ -28,9 +28,7 @@
   <exec_depend>autosdv_vehicle_launch</exec_depend>
   <exec_depend>autosdv_vehicle_description</exec_depend>
   <depend>autosdv_vehicle_bench</depend>                <!-- bench_plant (quaternions), sim_pose_init -->
-  <!-- autosdv_launch (autoware.launch.xml and its components) is needed at run time but
-       not declared: autosdv_launch already exec_depends on this package, and colcon
-       refuses the cycle -->
+  <exec_depend>autosdv_launch</exec_depend>          <!-- autoware.launch.xml and its components -->
   <exec_depend>autoware_imu_corrector</exec_depend>
   <exec_depend>individual_params</exec_depend>
 
