@@ -601,8 +601,8 @@ STEPS: list[Step] = [
     ),
     Step(
         id="glim",
-        label="GLIM (LiDAR-IMU mapping, for Lab 3)",
-        why="`just lab3 map` builds the classroom point cloud map with it. "
+        label="GLIM (LiDAR-IMU mapping)",
+        why="`just bag map` builds a point cloud map from a recording with it. "
             "Not a rosdep key: it comes from koide3's PPA, as the CUDA "
             "build matching the installed CUDA toolkit (12.2, 12.6 or 13.1) where "
             "there is an NVIDIA GPU, and the CPU build elsewhere.",

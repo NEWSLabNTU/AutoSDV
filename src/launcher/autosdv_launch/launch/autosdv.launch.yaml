@@ -266,7 +266,7 @@ launch:
 
 # Health-check configuration. Empty resolves both from pose_source inside
 # autosdv_autoware.launch.xml; a lab launch that runs a different module set
-# names its own (coach_pursuit.launch.xml does).
+# names its own.
 - arg:
     name: diagnostic_graph_aggregator_graph_path
     default: ""

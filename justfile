@@ -27,14 +27,9 @@ mod map 'just/map.just'
 mod sim 'just/sim.just'
 # Development and monitoring tools: RViz, PlotJuggler, TUI, manual control
 mod tool 'just/tool.just'
-# Lab 2, ArUco localization and waypoint following: bench, vehicle, grading
-mod lab2 'just/lab2.just'
-# Lab 3, indoor map building and NDT localization: GLIM, board anchor, lanelet loop, laps
-mod lab3 'just/lab3.just'
 # ArUco map: survey the boards into a marker map, check the ArUco localization on it
 mod aruco-map 'just/aruco_map.just'
-# The coach-board pursuit stack (Lab 2 before 2026-10-13), and the field
-# calibration recipes (speed steps, motor fit, braking) that both labs use
+# Field calibration: speed steps, motor fit, braking and detector reports
 mod coach 'just/coach.just'
 # RC override arbiter firmware (XIAO RP2350): host tests, build, flash
 mod arbiter 'just/arbiter.just'

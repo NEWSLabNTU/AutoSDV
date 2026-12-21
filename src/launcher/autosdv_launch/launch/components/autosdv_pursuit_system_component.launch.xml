@@ -1,9 +1,9 @@
 <?xml version="1.0"?>
 <!--
   System for the coach-pursuit lab (Lab 2): the MRM path and the health checks
-  that gate autonomous, and nothing else. Shared by coach_pursuit.launch.xml
-  and coach_pursuit_sim.launch.xml, which set launch_system:=false so the
-  stock autosdv_system_component does not run beside it.
+  that gate autonomous, and nothing else. Used by waypoint_follow.launch.xml
+  (the coach-pursuit launches that also shared it moved to the course
+  repository), which runs it in place of the stock autosdv_system_component.
 
   Kept, each because something in the lab reads it:
 
@@ -48,9 +48,9 @@
   <arg name="use_sim_time" default="false"/>
   <arg name="run_mode" default="online" description="online, logging_simulation or planning_simulation; selects rows of the topic list"/>
   <arg name="diagnostic_graph_aggregator_graph_path"
-       default="$(find-pkg-share autosdv_launch)/config/system/diagnostics/autosdv-pursuit-main.yaml"/>
+       default="$(find-pkg-share autosdv_launch)/config/system/diagnostics/autosdv-waypoint-main.yaml"/>
   <arg name="component_state_monitor_topic_path"
-       default="$(find-pkg-share autosdv_launch)/config/system/component_state_monitor/topics-pursuit.yaml"/>
+       default="$(find-pkg-share autosdv_launch)/config/system/component_state_monitor/topics-waypoint.yaml"/>
   <arg name="diagnostic_graph_aggregator_param_path"
        default="$(find-pkg-share autoware_diagnostic_graph_aggregator)/config/default.param.yaml"/>
   <arg name="launch_logging_diag_graph" default="true"/>

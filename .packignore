@@ -11,7 +11,6 @@ AutoSDV/data/coss-isaac
 AutoSDV/scripts/map/_projector_cpp/build
 AutoSDV/scripts/map/_projector_cpp/install
 AutoSDV/scripts/map/_projector_cpp/log
-AutoSDV/src/lab2_vehicles
 AutoSDV/.venv-race
 AutoSDV/setup/.state.json
 */__pycache__
@@ -23,6 +22,3 @@ AutoSDV/src/localization/cuda_ndt_matcher/tests/comparison
 AutoSDV/data/COSS-map-planning/pointcloud_map.pcd
 AutoSDV/data/sample-map-planning/pointcloud_map.pcd
 AutoSDV/docs/reports/assets
-AutoSDV/lab3/bags
-AutoSDV/lab3/glim
-AutoSDV/lab3/*.ply

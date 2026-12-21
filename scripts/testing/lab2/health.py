@@ -720,14 +720,8 @@ def newest_bag_since(bag_dir, since_epoch):
 
 
 def config_bag_dir():
-    """bag_dir from the Lab 2 settings (~/lab2/lab2.yaml over the defaults), else rosbags."""
-    try:
-        sys.path.insert(0, str(HERE))
-        import lab2_config
-        args = lab2_config.plan('record', [])
-        return args[args.index('--out-dir') + 1]
-    except Exception:
-        return 'rosbags'
+    """The default bag directory (the Lab 2 settings lookup moved to the course repository)."""
+    return 'rosbags'
 
 
 # ------------------------------------------------------------------ main

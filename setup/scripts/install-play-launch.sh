@@ -14,9 +14,8 @@
 #           a way to be initialised.
 #   0.15.0  passes arguments from an XML include into a YAML launch file, as
 #           ros2 launch does (d6aa9d0e), plus the other ros2-launch parity
-#           fixes. Lab 2's coach_pursuit.launch.xml relies on it: under 0.14
-#           its switches are dropped and map, NDT, perception, planning and
-#           stock control start alongside the lab stack.
+#           fixes. waypoint_follow.launch.xml relies on it: under 0.14 its
+#           switches are dropped and stock modules start alongside it.
 #
 # This is deliberately NOT a marker-gated step, and not part of python-deps:
 # a machine set up before the floor carries a python-deps marker and would

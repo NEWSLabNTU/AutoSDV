@@ -30,15 +30,10 @@
   <exec_depend>autosdv_mcl_launch</exec_depend>
   <exec_depend>autoware_twist2accel</exec_depend>
 
-  <!-- Lab 2 coach pursuit (coach_pursuit*.launch.xml): tracker, pursuit
-       planner and the simulator stand-ins. The board detector
-       (reflective_pose_ros) is deliberately not listed: it is a submodule
-       built only where the vehicle launch runs, and the sim launch never
-       needs it. -->
+  <!-- The lab packages; reworked when they are split (platform tidy). -->
   <exec_depend>autosdv_coach_lab</exec_depend>
   <exec_depend>autosdv_lab_msgs</exec_depend>
-  <!-- lab2_part1_sim.launch.xml, waypoint_follow*.launch.xml, the bench of
-       aruco_survey_align.launch.xml -->
+  <!-- waypoint_follow*.launch.xml, the bench of aruco_survey_align.launch.xml -->
   <exec_depend>autosdv_waypoint_lab</exec_depend>
   <!-- aruco_loc_check.launch.xml, aruco_survey_align.launch.xml, waypoint_follow*.launch.xml -->
   <exec_depend>autosdv_aruco_localization</exec_depend>

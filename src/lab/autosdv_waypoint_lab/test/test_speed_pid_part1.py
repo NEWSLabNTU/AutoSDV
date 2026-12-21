@@ -39,6 +39,8 @@ def pid(cls=Stub, **over):
 
 
 def submission_module():
+    if not (REPO / 'scripts/testing/lab2/submission.py').exists():
+        pytest.skip('submission.py moved to the ntu-sdv-course repository')
     sys.path.insert(0, str(REPO / 'scripts/testing/lab2'))
     try:
         return importlib.import_module('submission')

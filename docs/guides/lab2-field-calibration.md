@@ -15,7 +15,7 @@ recipe each, plus a speed step test that feeds the motor fit:
 | Braking and reaction | `record` or `record-cal` around stops | `braking-report` | `envelope_decel` and `reaction_time` in `board_pursuit_planner.param.yaml` |
 | Detector | `record-board` with the board held still | `detector-report` | the `autosdv_vlp16` / `autosdv_robin_w` profiles in `reflector_pose_init` |
 
-Every recipe lives in `just/lab2.just`; `just coach` lists them. Bags go to
+Every recipe lives in `just/coach.just`; `just coach` lists them. Bags go to
 `rosbags/`. Field safety comes first: the protocol in the course repository
 applies (spotter with the kill switch, 1.5 m/s cap, cones), and before any of
 this you need the actuator watchdog in place and a straight, clear run of at

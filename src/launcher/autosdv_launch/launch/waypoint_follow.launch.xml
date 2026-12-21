@@ -153,7 +153,10 @@
   <arg name="component_state_monitor_topic_path"
        default="$(find-pkg-share autosdv_launch)/config/system/component_state_monitor/topics-waypoint.yaml"/>
 
-  <!-- see coach_pursuit.launch.xml for why these four are lets -->
+  <!-- lets: neither autosdv.launch.yaml nor the stock sensing component
+       declares these switches, so they reach the stock vehicle interface and
+       the sensor kit only as launch configurations; these lets switch those
+       off, and the includes below run this stack's own. -->
   <let name="launch_vehicle_interface" value="false"/>
   <let name="launch_pointcloud_preprocessor" value="false"/>
   <!-- aruco_localization.launch.xml runs its own, under localization -->

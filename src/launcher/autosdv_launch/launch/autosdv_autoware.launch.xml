@@ -138,8 +138,7 @@
        value="$(eval &quot;'$(find-pkg-share autosdv_launch)/config/system/diagnostics/autosdv-mcl-main.yaml' if '$(var pose_source)' == 'mcl' else '$(find-pkg-share autoware_launch)/config/system/diagnostics/autoware-main.yaml'&quot;)"/>
   <!-- AutoSDV: an empty value means "resolve from pose_source", so a parent
        launch can forward the argument unconditionally (autosdv.launch.yaml
-       does, defaulting to empty) and a lab launch can name its own graph
-       (coach_pursuit.launch.xml, autosdv-pursuit-main.yaml). -->
+       does, defaulting to empty) and a lab launch can name its own graph. -->
   <arg name="diagnostic_graph_aggregator_graph_path" default="" description="diagnostic graph config; empty resolves it from pose_source"/>
   <let name="resolved_diagnostic_graph_path" value="$(eval &quot;'$(var diagnostic_graph_aggregator_graph_path)' or '$(var diagnostic_graph_default)'&quot;)"/>
   <let name="component_state_monitor_topic_default"

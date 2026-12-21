@@ -249,7 +249,7 @@ just --list             # Show all available commands
 ```
 
 Grouped commands live in justfile modules under `just/`, so the top-level list
-stays short: `arbiter`, `aruco-map`, `bag`, `coach`, `control`, `coss`, `lab2`, `lab3`, `map`,
+stays short: `arbiter`, `aruco-map`, `bag`, `coach`, `control`, `coss`, `map`,
 `sim`, `tool`, `twin`, plus `demo` in `demo/`.
 `just <module>` lists that module's recipes, and both spellings work —
 `just bag play` and `just bag::play`.
@@ -332,9 +332,8 @@ just aruco-map solve [DIR] [--origin ID]             # re-solve the recording, n
 A survey's map is in the **origin board's frame**: origin on the floor below
 that board, x the way it faces, z up, y = z × x. Lab-independent (settings on
 the command line only, default `vehicle_id:=sim`; nothing drives). Packages:
-`src/localization/autosdv_marker_survey`, `src/localization/autosdv_aruco_localization`;
-Lab 2 depends on them (`just lab2 survey|survey-align|loc-check` are wrappers),
-never the reverse. Guide: `docs/guides/aruco-map.md`.
+`src/localization/autosdv_marker_survey`, `src/localization/autosdv_aruco_localization`.
+Guide: `docs/guides/aruco-map.md`.
 
 ### Rosbag
 ```bash
@@ -352,23 +351,10 @@ just bag download       # Download test rosbag (~2.8 GB)
 ```
 ```bash
 just sim rc             # RC car simulator: Autoware + the real vehicle interface (hardware:=sim) + plant
-just sim grade DIR      # Lab 2 Part 1 grade: headless, deterministic (--view replays it in RViz)
-just sim make-track     # size the graded straight from the speed profile
-just lab2 sim                             # Lab 2 Part 1: lab2_sim_vehicle (its SpeedPID + config/sim tuning) on 3 RC-sim cars, mark / 25
-just lab2 run team:=3                     # Lab 2 Part 2: ~/lab2/team3 on the car, or the vehicle bench + gate elsewhere
-just lab2 stack car_b                     # the Lab 2 stack (waypoints + ArUco) on car B, no lab settings; car_a sensor_suite:=vlp16_zed ...
 ```
-The RC simulator's vehicle model, grader and limits: `docs/guides/rc-sim.md`.
-Lab 2 Part 1 (the course, the 9 checks, the controller and its physics): `docs/guides/lab2-part1-sim.md`.
-Lab 3 (indoor GLIM map, anchor to the reflective board, lanelet2 loop, NDT laps):
-`docs/guides/lab3.md`; package `src/lab/autosdv_lab3`, recipes `just lab3`.
-Part 1 runs ONE simulation model for everyone, `lab2_sim_vehicle`
-(`vehicle_model:=lab2_sim_vehicle vehicle_id:=sim`; the car models `teamN_vehicle` are Part
-2's), resolved from this repository's install: the handout's `lab2_sim_vehicle_launch/`
-copied into `src/lab2_vehicles/` (gitignored) and built with `colcon build ... --symlink-install
---packages-up-to lab2_sim_vehicle_launch`; no `team:=`. It is checked first (`scripts/testing/lab2/submission.py --part1
-DIR`). TA: `submission:=DIR` (a `<id>_lab_2_1/` holding the model) builds it into the run's
-own `ws/`; `--class ... --params ...` runs a class on `autosdv_vehicle`.
+The RC simulator's vehicle model and limits: `docs/guides/rc-sim.md`.
+The course labs (Lab 2, Lab 3) and their grading live in the `ntu-sdv-course`
+repository, which builds against a pinned AutoSDV.
 See `docs/guides/simulation_testing.md` for the full simulation guide
 (planning sim, rosbag replay, CARLA integration).
 
@@ -954,7 +940,7 @@ measured), `car_b` (Robin-W + ZED), `car_c` (a copy of B until measured), and
 `sim`, the simulated nominal car (`actuator.yaml`'s values restated, Robin-W +
 ZED preset; never a physical car). The launch argument `vehicle_id:=<car>` selects one, and it is
 **required** on every launch that runs on a car (`just launch vehicle_id:=car_b`,
-`just lab2 stack car_b`, `just control basic vehicle_id:=car_b`); there is no
+`just control basic vehicle_id:=car_b`); there is no
 default and no environment variable (`$(env VEHICLE_ID default)` is gone),
 because the cars differ in their stop PWM (A 380, B 390) and the wrong one drives
 instead of stopping. The preset is included before the arguments it defaults, so
@@ -963,8 +949,7 @@ file loads last into the actuator and gear manager. The simulators (`just sim
 rc`, Lab 2 Part 1, the coach sim) pin `sim`, because their plant models
 `actuator.yaml`; the vehicle benches (dry runs, no motor) default to `sim`;
 the logging simulation defaults to `default` (it also carries
-`sample_sensor_kit`). The lab2 `car:=A|B|C` config key maps to
-`vehicle_id:=car_a|car_b|car_c` (never `sim`). Tools take `--vehicle-id`. A team adds its cars
+`sample_sensor_kit`). Tools take `--vehicle-id`. A team adds its cars
 in its own `individual_params`, never in ours. Design:
 `docs/design/vehicle-variants-and-instances.md`.
 

@@ -1,9 +1,9 @@
 <?xml version="1.0"?>
 <!--
   AD API for the coach-pursuit lab (Lab 2): the adapters engage, disengage and
-  the MRM path go through, and no others. Shared by coach_pursuit.launch.xml
-  and coach_pursuit_sim.launch.xml, which set launch_api:=false so the stock
-  tier4_autoware_api_component does not run beside it.
+  the MRM path go through, and no others. Used by waypoint_follow.launch.xml
+  (the coach-pursuit launches that also shared it moved to the course
+  repository), which runs it in place of the stock tier4_autoware_api_component.
 
   Kept:
 
