@@ -12,7 +12,9 @@ launch:
   #                                        small map)
   # Alternatives in the same folder: ndt_scan_matcher.param.yaml (1 m resolution, NVTL
   # gate 1.3) and ndt_scan_matcher_robin_w.param.yaml (that, with Laplace covariance).
-  # Indoors there is no GNSS: pass use_gnss:=false (the car's preset decides otherwise).
+  # Neither pose_source nor use_gnss can be set here (both are declared first). The car:
+  #   just launch vehicle_id:=car_b map_path:=MAP_DIR localization_preset:=indoor pose_source:=ndt use_ntrip:=false
+  # and pass use_gnss:=false where the car's preset enables GNSS.
 
   - arg:
       name: twist_source

@@ -32,20 +32,7 @@ download-rosbag:
 
 # The planning component alone: no sensors, no localization, no GPU, no rosbag.
 planning-sim:
-    #!/usr/bin/env bash
-    # Without a display, say so: play_launch supervises rviz2, so a crash on
-    # startup is not one crash but a restart loop -- 58 of them in a minute the
-    # first time this ran headless.
-    args=()
-    [ -n "${DISPLAY:-}" ] || args+=(rviz:=false)
-    cmd=(play_launch launch --web-addr 0.0.0.0:8081
-         autoware_launch planning_simulator.launch.xml
-         map_path:="$PWD/{{ map }}"
-         vehicle_model:=autosdv_vehicle
-         sensor_model:=autosdv_sensor_kit "${args[@]}")
-    printf '\033[2m%s\033[0m\n' "${cmd[*]}"
-    source scripts/env.sh
-    exec "${cmd[@]}"
+    just sim planning "map_path:={{ map }}"
 
 # `gpu` selects cuda_ndt and perception; the default runs on any laptop.
 # just --list shows only the LAST comment line, so the description goes here.

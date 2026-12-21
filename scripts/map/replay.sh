@@ -2,14 +2,15 @@
 # `just map replay VEHICLE_ID MAP_DIR BAG [KEY:=VALUE ...]`: a recorded drive against a map.
 #
 # Brings up the logging simulation (no drivers, no vehicle interface, the bag's clock) on
-# MAP_DIR with localization_preset:=indoor and the car's sensor suite, seeds the initial
+# MAP_DIR with localization_preset:=indoor, pose_source:=ndt (what the car runs indoors)
+# and the car's sensor suite, seeds the initial
 # pose, plays BAG's sensor inputs (autosdv_map_tools config/record/replay_topics.txt, the
 # LiDAR topic swapped for the car's), records the localization output
 # (localization_topics.txt) beside BAG, stops the stack and writes the localization
 # report (localization_report) into that recording.
 #
 # KEY:=VALUE arguments go to the launch and win over the settings here (e.g.
-# pose_source:=ndt, localization_preset:=default).
+# pose_source:=cuda_ndt, localization_preset:=default).
 #
 # Environment:
 #   SEED_POSE  "x y yaw" in the map frame (default "0 0 0": a GLIM map's origin is the
@@ -82,7 +83,7 @@ done < "$RECORD_CFG/replay_topics.txt"
 printf '%s\n' "${topics[@]}" | grep -qx "$lidar" || die "$BAG has no $lidar, the LiDAR of $VID"
 mapfile -t rec_topics < "$RECORD_CFG/localization_topics.txt"
 
-pose_source=cuda_ndt
+pose_source=ndt
 for a in "$@"; do
     case "$a" in pose_source:=*) pose_source=${a#pose_source:=} ;; esac
 done
@@ -90,7 +91,8 @@ done
 OUT="${BAG%/}_replay_$(date +%Y%m%d_%H%M%S)"
 # the settings here, each dropped when an argument names the same key
 defaults=("vehicle_id:=$VID" "map_path:=$MAP" "sensor_suite:=$suite"
-          localization_preset:=indoor use_gnss:=false planning_profile:=rc "rviz:=$RVIZ")
+          localization_preset:=indoor pose_source:=ndt use_gnss:=false planning_profile:=rc
+          "rviz:=$RVIZ")
 launch=(play_launch launch --web-addr "${REPLAY_WEB_ADDR:-0.0.0.0:8081}"
         autosdv_launch logging_simulation.launch.yaml)
 for d in "${defaults[@]}"; do

@@ -1,17 +1,21 @@
 """`just map check-lanelet MAP_DIR`: is the lanelet2 loop drivable?
 
-    check_lanelet MAP_DIR [--goal-behind 1.0]
+    check_lanelet MAP_DIR [--direction any|cw|ccw] [--start-boundary [MIN,MAX]]
+                  [--goal-behind 1.0]
 
-Four requirements, each PASS or FAIL:
+The requirements, each PASS or FAIL:
 
   loop          the road lanelets form one closed chain by successor relations
                 (the next lanelet starts on the same two nodes the previous ends on)
-  clockwise     the loop's centreline, seen from above (z up), has negative signed area
+  direction     the loop's turning sense seen from above (z up): reported always,
+                required only with --direction cw or ccw (default any)
   speed limits  every lanelet has speed_limit set, above 0 and at most 10 km/h
-  start boundary  a lanelet boundary BOUNDARY_MIN..BOUNDARY_MAX m behind the map origin
-                (the start mark: the mapping recording began there), along the loop
+  start boundary  opt-in (--start-boundary, default 0.4,0.6 when given without a
+                value): a lanelet boundary MIN..MAX m behind the map origin (where the
+                mapping recording began), along the loop
 
-The run's single goal, about 1.0 m behind the start, must fall in the lanelet BEFORE the
+Without --start-boundary the same measurement is printed as a hint. The single-goal
+lap it is about: the goal, about 1.0 m behind the start, must fall in the lanelet BEFORE the
 start's: with goal and start in one lanelet Autoware routes the 1 m behind the car, and
 with the boundary too close behind the car the planner's look-behind finds the goal and
 cuts the path there (the TA simulation: 0.14 and 0.25 m past did not move, 0.62 m did).
@@ -21,8 +25,9 @@ boundary and the goal fall, and which way the loop leaves the start mark (the di
 to drag for 2D Pose Estimate).
 
 Exit 0 only when every requirement passes. The result is recorded in the map folder's
-map_tools.yaml (lanelet_check). To drive the loop, run the planning simulator on the
-map: `just sim planning map_path:=MAP_DIR`.
+map_tools.yaml (lanelet_check). To drive the loop in simulation, run the RC simulator
+on the map with the RC planning files:
+`just sim rc map:=MAP_DIR planning_profile:=rc`.
 """
 
 import argparse
@@ -56,8 +61,14 @@ class Result:
 
 # ------------------------------------------------------------------ the checks
 
-def checks(map_dir: str):
-    """([Result], Loop or None)."""
+DIRECTIONS = ('any', 'cw', 'ccw')
+DEFAULT_BOUNDARY = (BOUNDARY_MIN, BOUNDARY_MAX)
+
+
+def checks(map_dir: str, direction: str = 'any', boundary=None):
+    """([Result], Loop or None). boundary: (min, max) m to require a start boundary."""
+    if direction not in DIRECTIONS:
+        raise ValueError(f'direction {direction!r}: one of {", ".join(DIRECTIONS)}')
     try:
         lanelets = read_lanelets(os.path.join(map_dir, mapdir.LANELET))
     except MapError as e:
@@ -68,50 +79,55 @@ def checks(map_dir: str):
             msg = (f'no {mapdir.LANELET}, but {", ".join(others)}: rename it to {mapdir.LANELET} '
                    '(Autoware loads that name only)')
         return [Result('loop', False, '', msg),
-                Result('clockwise', None, '', 'needs a readable map'),
+                Result('direction', None, '', 'needs a readable map'),
                 Result('speed limits', None, '', 'needs a readable map')], None
     if not lanelets:
         return [Result('loop', False, '', 'no road lanelets in the file'),
-                Result('clockwise', None, '', 'needs the closed loop'),
+                Result('direction', None, '', 'needs the closed loop'),
                 Result('speed limits', None, '', 'needs lanelets')], None
     res = []
     order, problem = find_chain(lanelets)
     loop = None
     if problem:
         res.append(Result('loop', False, f'{len(order)} of {len(lanelets)} chained', problem))
-        res.append(Result('clockwise', None, '', 'needs the closed loop'))
+        res.append(Result('direction', None, '', 'needs the closed loop'))
     else:
         loop = Loop.from_chain(lanelets, order)
         res.append(Result('loop', True, f'{len(order)} lanelets, {loop.length:.1f} m'))
         area = loop.signed_area()
-        res.append(Result('clockwise', area < 0, f'signed area {area:+.1f} m^2',
-                          '' if area < 0 else 'the loop runs counter-clockwise seen from above: '
-                          'redraw it the other way round (lanelets point the way the car drives)'))
+        sense = 'cw' if area < 0 else 'ccw'
+        ok = direction in ('any', sense)
+        res.append(Result('direction', ok, f'{sense}, signed area {area:+.1f} m^2',
+                          '' if ok else f'the loop runs {sense} seen from above, {direction} '
+                          'required: redraw it the other way round (lanelets point the way the '
+                          'car drives)'))
     ok, value, reason = lanelet_speed.check(lanelets)
     res.append(Result('speed limits', ok, value,
                       reason + ('; set each lanelet\'s speed limit in Vector Map Builder'
                                 if reason else '')))
-    res.append(boundary_check(loop))
+    if boundary is not None:
+        res.append(boundary_check(loop, window=boundary))
     return res, loop
 
 
-def boundary_check(loop: Optional[Loop], origin=(0.0, 0.0)) -> Result:
-    """The start boundary: a lanelet boundary BOUNDARY_MIN..BOUNDARY_MAX m behind the origin."""
+def boundary_check(loop: Optional[Loop], origin=(0.0, 0.0), window=DEFAULT_BOUNDARY) -> Result:
+    """The start boundary: a lanelet boundary window[0]..window[1] m behind the origin."""
+    lo, hi = window
     if loop is None:
         return Result('start boundary', None, '', 'needs the closed loop')
-    h = start_hint(loop, origin)
+    h = start_hint(loop, origin, window=window)
     if h.off_loop > ORIGIN_OFF_LOOP:
         return Result('start boundary', False, f'origin {h.off_loop:.1f} m off the loop',
                       'the map origin is the start mark: the mapping recording must start with '
                       'the car on the start mark, on the loop')
-    ok = BOUNDARY_MIN <= h.behind <= BOUNDARY_MAX
+    ok = lo <= h.behind <= hi
     return Result('start boundary', ok, f'{h.behind:.2f} m behind the origin',
-                  '' if ok else f'split the lanelet so that one begins about 0.5 m behind the '
-                  f'start mark (the map origin), {BOUNDARY_MIN:g}-{BOUNDARY_MAX:g} m')
+                  '' if ok else f'split the lanelet so that one begins {lo:g}-{hi:g} m behind '
+                  'the start mark (the map origin)')
 
 
-def static_checks(map_dir: str) -> List[Result]:
-    return checks(map_dir)[0]
+def static_checks(map_dir: str, direction: str = 'any', boundary=None) -> List[Result]:
+    return checks(map_dir, direction, boundary)[0]
 
 
 @dataclass
@@ -121,11 +137,12 @@ class StartHint:
     lanelet: int             # the lanelet the origin projects into
     behind: float            # m from the nearest boundary behind the origin, along the loop
     previous: int            # the lanelet before it
-    near: bool               # BOUNDARY_MIN <= behind <= BOUNDARY_MAX
+    near: bool               # window[0] <= behind <= window[1]
     goal_lanelet: int        # where a goal goal_behind m behind the start falls
     goal_behind: float
     heading_deg: float = 0.0  # the loop's direction at the origin, from +x, counter-clockwise
     axis: str = '+x'         # the map axis nearest that direction
+    window: tuple = DEFAULT_BOUNDARY   # the start-boundary window the hint judges against
 
     @property
     def goal_in_previous(self) -> bool:
@@ -141,7 +158,7 @@ class StartHint:
                      f'(heading {self.heading_deg:.0f} deg): drag that way for 2D Pose Estimate')
         lines.append(('good, the start lanelet begins ' if self.near else
                       'NOT good: split the lanelet so that one begins ')
-                     + f'{BOUNDARY_MIN:g}-{BOUNDARY_MAX:g} m behind the start mark')
+                     + f'{self.window[0]:g}-{self.window[1]:g} m behind the start mark')
         least = self.behind + GOAL_CLEAR
         if self.goal_in_previous and self.goal_behind >= least:
             lines.append(f'a goal {self.goal_behind:g} m behind the start falls in lanelet '
@@ -158,10 +175,12 @@ class StartHint:
 
     def as_dict(self) -> dict:
         d = asdict(self)
+        d['window'] = list(self.window)
         return {k: (round(v, 3) if isinstance(v, float) else v) for k, v in d.items()}
 
 
-def start_hint(loop: Loop, origin=(0.0, 0.0), goal_behind: float = GOAL_BEHIND) -> StartHint:
+def start_hint(loop: Loop, origin=(0.0, 0.0), goal_behind: float = GOAL_BEHIND,
+               window=DEFAULT_BOUNDARY) -> StartHint:
     s0 = loop.project(*origin)
     x, y, _ = loop.pose_at(s0)
     lid = loop.lane_at(s0)
@@ -172,9 +191,9 @@ def start_hint(loop: Loop, origin=(0.0, 0.0), goal_behind: float = GOAL_BEHIND) 
     heading = math.degrees(math.atan2(dy, dx))
     axis = ('+x' if dx > 0 else '-x') if abs(dx) >= abs(dy) else ('+y' if dy > 0 else '-y')
     return StartHint(s_origin=s0, off_loop=float(((x - origin[0]) ** 2 + (y - origin[1]) ** 2) ** 0.5),
-                     lanelet=lid, behind=behind, previous=previous, near=BOUNDARY_MIN <= behind <= BOUNDARY_MAX,
+                     lanelet=lid, behind=behind, previous=previous, near=window[0] <= behind <= window[1],
                      goal_lanelet=loop.lane_at(s0 - goal_behind), goal_behind=goal_behind,
-                     heading_deg=heading, axis=axis)
+                     heading_deg=heading, axis=axis, window=tuple(window))
 
 
 def table(results: List[Result]) -> str:
@@ -185,9 +204,25 @@ def table(results: List[Result]) -> str:
     return '\n'.join(f'  {a:<{w[0]}}  {b:<{w[1]}}  {c:<{w[2]}}  {d}'.rstrip() for a, b, c, d in rows)
 
 
+def _window(text: str):
+    try:
+        lo, hi = (float(v) for v in text.split(','))
+    except ValueError:
+        raise argparse.ArgumentTypeError(f'{text!r}: MIN,MAX in metres, e.g. 0.4,0.6')
+    if not 0 <= lo <= hi:
+        raise argparse.ArgumentTypeError(f'{text!r}: needs 0 <= MIN <= MAX')
+    return (lo, hi)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog='check_lanelet', description='Check a lanelet2 loop.')
     ap.add_argument('map_dir')
+    ap.add_argument('--direction', choices=DIRECTIONS, default='any',
+                    help='require a clockwise (cw) or counter-clockwise (ccw) loop (default any)')
+    ap.add_argument('--start-boundary', nargs='?', type=_window, const=DEFAULT_BOUNDARY,
+                    default=None, metavar='MIN,MAX',
+                    help='require a lanelet boundary MIN..MAX m behind the map origin '
+                    f'(default {BOUNDARY_MIN:g},{BOUNDARY_MAX:g} when given without a value)')
     ap.add_argument('--goal-behind', type=float, default=GOAL_BEHIND,
                     help=f'm from the start back to the one goal (default {GOAL_BEHIND:g})')
     args = ap.parse_args(argv)
@@ -195,8 +230,9 @@ def main(argv=None) -> int:
         print(f'error: {args.map_dir} is not a directory', file=sys.stderr)
         return 2
 
-    results, loop = checks(args.map_dir)
-    hint = start_hint(loop, goal_behind=args.goal_behind) if loop is not None else None
+    results, loop = checks(args.map_dir, args.direction, args.start_boundary)
+    window = args.start_boundary or DEFAULT_BOUNDARY
+    hint = start_hint(loop, goal_behind=args.goal_behind, window=window) if loop is not None else None
     print(table(results))
     if hint is not None:
         print(hint.text())
@@ -204,6 +240,8 @@ def main(argv=None) -> int:
     data = {
         'passed': bool(passed),
         'goal_behind': args.goal_behind,
+        'direction': args.direction,
+        'start_boundary': list(args.start_boundary) if args.start_boundary else None,
         'lanelet_sha256': mapdir.sha256(os.path.join(args.map_dir, mapdir.LANELET))
         if os.path.isfile(os.path.join(args.map_dir, mapdir.LANELET)) else None,
         'results': [asdict(r) for r in results],

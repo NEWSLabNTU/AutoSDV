@@ -322,9 +322,11 @@ just map record --vehicle-id car_b       # mapping bag (topics: config/record/),
 just map check-bag <bag>                 # can GLIM use it?
 just map glim <bag>                      # GLIM headless -> <bag>_glim/raw_map.pcd
 just map downsample <cloud> <map_dir> --voxel 0.1
-just map check-lanelet <map_dir>         # lanelet2 loop, direction, speed limits
+just map check-lanelet <map_dir>         # lanelet2 loop, speed limits (--direction, --start-boundary opt-in)
 just map lanelet-speed <map_dir>         # list/set per-lanelet speed limits
-just map replay car_b <map_dir> <bag>    # logging sim + localization_preset:=indoor, then localization_report
+just map replay car_b <map_dir> <bag>    # logging sim + localization_preset:=indoor pose_source:=ndt, then localization_report
+just sim rc map:=<map_dir> planning_profile:=rc   # drive the map's loop in the RC simulator
+just launch vehicle_id:=car_b map_path:=<map_dir> localization_preset:=indoor pose_source:=ndt use_ntrip:=false
 ```
 Package `src/map/autosdv_map_tools`; the indoor NDT and filter files are
 `autosdv_launch/config/localization/indoor/`, selected by `localization_preset:=indoor`.

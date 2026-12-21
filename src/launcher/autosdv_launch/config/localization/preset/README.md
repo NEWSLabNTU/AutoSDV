@@ -63,10 +63,15 @@ The preset is included before `autosdv.launch.yaml` declares the NDT file argume
 its defaults win over theirs and the command line still wins over both. It cannot turn
 GNSS off (the car's preset is included first), so pass `use_gnss:=false`.
 
+The preset cannot set `pose_source` either (it is declared before the preset is
+included). The indoor files were measured with the built-in NDT, so the car launch
+names it:
+
 **Launch**:
 ```bash
-just launch "vehicle_id:=car_b localization_preset:=indoor use_gnss:=false map_path:=MAP_DIR"
-just map replay car_b MAP_DIR BAG     # a recorded drive against the map, then the report
+just launch vehicle_id:=car_b map_path:=MAP_DIR localization_preset:=indoor pose_source:=ndt use_ntrip:=false
+just map replay car_b MAP_DIR BAG     # the same pose_source:=ndt, on a recorded drive, then the report
+just sim rc map:=MAP_DIR planning_profile:=rc   # drive the map's loop in the RC simulator
 ```
 
 ## Usage

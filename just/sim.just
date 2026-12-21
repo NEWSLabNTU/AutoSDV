@@ -8,8 +8,10 @@ set working-directory := '..'
 default:
     @just --list sim
 
-# The planning simulator: no sensors, no localization, no GPU, no rosbag. The map
-# defaults to COSS Park (`just coss planning-sim`); name another with map_path:=DIR.
+# The planning simulator (autoware_launch's, stock planning files): no sensors, no
+# localization, no GPU, no rosbag. The map defaults to COSS Park; name another with
+# map_path:=DIR. To drive a small loop with the RC car's planning files use
+# `just sim rc map:=DIR planning_profile:=rc` instead.
 # Further KEY:=VALUE arguments go to autoware_launch's planning_simulator.launch.xml.
 #
 #   just sim planning

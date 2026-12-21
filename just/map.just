@@ -76,8 +76,11 @@ grid-from-bag BAG MAP_DIR *FLAGS:
 #   just map glim BAG                            GLIM headless -> BAG_glim/raw_map.pcd
 #   just map downsample BAG_glim/raw_map.pcd MAP_DIR --voxel 0.1
 #   just map check-lanelet MAP_DIR               loop, direction, speed limits
-#   just sim planning map_path:=MAP_DIR          drive the loop in the planning simulator
+#   just sim rc map:=MAP_DIR planning_profile:=rc    drive the loop in the RC simulator
 #   just map replay car_b MAP_DIR BAG            the bag against the map, then the report
+#
+# On the car, the indoor stack (archived lab3/run.sh's settings):
+#   just launch vehicle_id:=car_b map_path:=MAP_DIR localization_preset:=indoor pose_source:=ndt use_ntrip:=false
 
 map_web_addr := env_var_or_default('MAP_WEB_ADDR', '0.0.0.0:8081')
 
@@ -133,7 +136,8 @@ downsample CLOUD MAP_DIR *ARGS:
     exec ros2 run autosdv_map_tools downsample "$@"
 
 #   just map check-lanelet MAP_DIR
-# Check the lanelet2 loop: closed, clockwise, speed limits, start boundary
+#   just map check-lanelet MAP_DIR --direction cw --start-boundary 0.4,0.6
+# Check the lanelet2 loop: closed, speed limits; direction and start boundary on request
 [positional-arguments]
 check-lanelet MAP_DIR *ARGS:
     #!/usr/bin/env bash
@@ -149,8 +153,8 @@ lanelet-speed MAP_DIR *ARGS:
     source scripts/env.sh
     exec ros2 run autosdv_map_tools lanelet_speed "$@"
 
-#   just map replay car_b MAP_DIR BAG                    seeds the pose at the map origin
-#   SEED_POSE="1.0 -0.5 3.14" just map replay car_b MAP_DIR BAG pose_source:=ndt
+#   just map replay car_b MAP_DIR BAG                    pose_source:=ndt, pose seeded at the map origin
+#   SEED_POSE="1.0 -0.5 3.14" just map replay car_b MAP_DIR BAG pose_source:=cuda_ndt
 #   DRY_RUN=1 just map replay car_b MAP_DIR BAG          print the commands only
 # Replay a bag on the logging simulator with the indoor localization preset, then report
 [positional-arguments]

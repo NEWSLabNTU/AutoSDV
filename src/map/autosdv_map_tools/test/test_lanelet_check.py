@@ -11,8 +11,9 @@ from autosdv_map_tools.lanelet_map import MapError, find_chain, load_loop, read_
 from synthetic_map import make_map
 
 
-def rows(map_dir):
-    return {r.requirement: r for r in lanelet_check.static_checks(map_dir)}
+def rows(map_dir, direction='cw', boundary=lanelet_check.DEFAULT_BOUNDARY):
+    """The course-strict checks (cw, start boundary) unless told otherwise."""
+    return {r.requirement: r for r in lanelet_check.static_checks(map_dir, direction, boundary)}
 
 
 @pytest.fixture(scope='module')
@@ -22,7 +23,25 @@ def maps(tmp_path_factory):
 
 
 def test_exactly_four_requirements(maps):
-    assert list(rows(maps['good'])) == ['loop', 'clockwise', 'speed limits', 'start boundary']
+    assert list(rows(maps['good'])) == ['loop', 'direction', 'speed limits', 'start boundary']
+
+
+def test_defaults_are_loop_direction_and_speed_only(maps):
+    r = rows(maps['good'], 'any', None)
+    assert list(r) == ['loop', 'direction', 'speed limits']
+    # either sense passes by default, and the sense is reported
+    ccw = rows(maps['ccw'], 'any', None)
+    assert ccw['direction'].ok and ccw['direction'].value.startswith('ccw')
+    assert r['direction'].value.startswith('cw')
+    # the far origin fails only when the start boundary is asked for
+    assert all(x.ok for x in rows(maps['far'], 'any', None).values())
+
+
+def test_direction_option(maps):
+    assert rows(maps['ccw'], 'ccw', None)['direction'].ok
+    assert rows(maps['good'], 'ccw', None)['direction'].ok is False
+    with pytest.raises(ValueError):
+        lanelet_check.static_checks(maps['good'], 'up')
 
 
 def test_good_passes_every_check(maps):
@@ -30,7 +49,7 @@ def test_good_passes_every_check(maps):
     assert all(x.ok for x in r.values()), lanelet_check.table(list(r.values()))
 
 
-@pytest.mark.parametrize('variant, failing', [('ccw', 'clockwise'), ('gap', 'loop')])
+@pytest.mark.parametrize('variant, failing', [('ccw', 'direction'), ('gap', 'loop')])
 def test_each_variant_fails_its_requirement_only(maps, variant, failing):
     r = rows(maps[variant])
     assert r[failing].ok is False, lanelet_check.table(list(r.values()))
@@ -51,7 +70,7 @@ def test_speed_limit_row(tmp_path, bad):
     new = '' if bad is None else f'\n    <tag k="speed_limit" v="{bad}"/>'
     open(p, 'w').write(text[:tag.start()] + new + text[tag.end():])
     r = rows(d)
-    assert r['speed limits'].ok is False and r['loop'].ok and r['clockwise'].ok
+    assert r['speed limits'].ok is False and r['loop'].ok and r['direction'].ok
 
 
 def test_width_corners_and_clearance_are_not_checked(tmp_path):
@@ -65,19 +84,23 @@ def test_width_corners_and_clearance_are_not_checked(tmp_path):
 
 
 def test_main_records_and_exits(maps):
-    assert lanelet_check.main([maps['good']]) == 0
+    assert lanelet_check.main([maps['good'], '--direction', 'cw', '--start-boundary']) == 0
     meta = mapdir.load_meta(maps['good'])['lanelet_check']
     assert meta['passed'] is True
     assert meta['start_hint']['near'] is True
-    assert lanelet_check.main([maps['ccw']]) == 1
-    assert mapdir.load_meta(maps['ccw'])['lanelet_check']['passed'] is False
+    assert lanelet_check.main([maps['ccw'], '--direction', 'cw']) == 1
+    meta = mapdir.load_meta(maps['ccw'])['lanelet_check']
+    assert meta['passed'] is False and meta['direction'] == 'cw'
+    assert lanelet_check.main([maps['ccw']]) == 0      # any direction by default
+    assert mapdir.load_meta(maps['ccw'])['lanelet_check']['start_boundary'] is None
 
 
 def test_start_boundary_too_far_fails(maps, capsys):
     r = rows(maps['far'])
     assert r['start boundary'].ok is False and '2.00 m behind' in r['start boundary'].value
     assert all(x.ok for k, x in r.items() if k != 'start boundary')
-    assert lanelet_check.main([maps['far']]) == 1
+    assert lanelet_check.main([maps['far'], '--start-boundary']) == 1
+    assert lanelet_check.main([maps['far']]) == 0      # off by default: a hint only
     assert "the start's own" in capsys.readouterr().out
 
 
@@ -138,3 +161,11 @@ def test_misnamed_lanelet_file_names_the_rename(maps, tmp_path):
     assert loop is None
     assert results[0].ok is False
     assert 'lanelet2_maps.osm' in results[0].reason and mapdir.LANELET in results[0].reason
+
+
+def test_start_boundary_custom_window(maps):
+    r = rows(maps['far'], 'any', (1.5, 2.5))
+    assert r['start boundary'].ok
+    assert lanelet_check.main([maps['far'], '--start-boundary', '1.5,2.5']) == 0
+    with pytest.raises(SystemExit):
+        lanelet_check.main([maps['far'], '--start-boundary', '2,1'])
