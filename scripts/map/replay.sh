@@ -57,10 +57,14 @@ for item in yaml.safe_load(open(sys.argv[1]))["launch"]:
     a = item.get("arg", {})
     if a.get("name") == "sensor_suite":
         print(a.get("default", ""))' "$preset")
+# a sensor_suite:= argument (a bag recorded with another suite) wins over the preset
+for a in "$@"; do
+    case "$a" in sensor_suite:=*) suite=${a#sensor_suite:=} ;; esac
+done
 case "$suite" in
-    vlp16*) lidar=/sensing/lidar/velodyne_points ;;
+    vlp*) lidar=/sensing/lidar/velodyne_points ;;
     robin*) lidar=/sensing/lidar/iv_points ;;
-    *) die "$VID's sensor_suite is '$suite', not a LiDAR this replay is set up for (vlp16, robin)" ;;
+    *) die "sensor_suite '$suite' has no LiDAR this replay is set up for (vlp16, vlp32c, robin)" ;;
 esac
 
 RECORD_CFG="$REPO/src/map/autosdv_map_tools/config/record"
@@ -84,11 +88,17 @@ for a in "$@"; do
 done
 
 OUT="${BAG%/}_replay_$(date +%Y%m%d_%H%M%S)"
+# the settings here, each dropped when an argument names the same key
+defaults=("vehicle_id:=$VID" "map_path:=$MAP" "sensor_suite:=$suite"
+          localization_preset:=indoor use_gnss:=false planning_profile:=rc "rviz:=$RVIZ")
 launch=(play_launch launch --web-addr "${REPLAY_WEB_ADDR:-0.0.0.0:8081}"
-        autosdv_launch logging_simulation.launch.yaml
-        "vehicle_id:=$VID" "map_path:=$MAP" "sensor_suite:=$suite"
-        localization_preset:=indoor use_gnss:=false planning_profile:=rc
-        "rviz:=$RVIZ" "$@")
+        autosdv_launch logging_simulation.launch.yaml)
+for d in "${defaults[@]}"; do
+    overridden=false
+    for a in "$@"; do [ "${a%%:=*}" = "${d%%:=*}" ] && overridden=true; done
+    $overridden || launch+=("$d")
+done
+launch+=("$@")
 record=(ros2 bag record -o "$OUT" "${rec_topics[@]}")
 play=(ros2 bag play "$BAG" --clock -r "$RATE" --topics "${topics[@]}")
 report=(ros2 run autosdv_map_tools localization_report "$OUT" --map "$MAP/pointcloud_map.pcd")
