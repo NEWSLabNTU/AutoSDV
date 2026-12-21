@@ -11,7 +11,7 @@
 #         /usr/local/cuda/version.json; a toolkit with no matching build is
 #         refused rather than paired with a mismatched one.
 #   cpu   ros-humble-glim-ros + libgtsam-points-dev
-#         a machine with no NVIDIA GPU; `lab3_map --cpu` selects the matching
+#         a machine with no NVIDIA GPU; `just map glim BAG --cpu` selects the matching
 #         modules either way.
 #
 # Auto-detected (a Jetson, or nvidia-smi on PATH, means cuda); override with

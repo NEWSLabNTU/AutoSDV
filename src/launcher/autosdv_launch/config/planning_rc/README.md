@@ -26,7 +26,7 @@ otherwise, which is root-owned. Their values are upstream's on purpose: nothing 
 pre-tuned. `docs/guides/lab3-tuning.md` says what each parameter does. Control's four
 are in `../control_rc/`.
 
-Used by Lab 3 (`lab3/run.sh`, `lab3_sim_lap`).
+Selected with `planning_profile:=rc` (autosdv.launch.yaml, logging_simulation.launch.yaml).
 
 **One goal per lap.** With these, a single 2D Goal Pose just behind the start drives the whole
 loop (RC simulator, 2026-11-16: 96.2 m in 122 s). The goal must lie in the lanelet *before* the

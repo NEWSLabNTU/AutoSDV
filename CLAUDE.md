@@ -317,7 +317,17 @@ just map check <map_dir> [pose_source]   # validate a map dir for a method
 just map grid-from-pcd <map_dir>         # prints z distribution + suggested band, refuses to guess
 just map grid-from-pcd <map_dir> --z-min A --z-max B   # writes the grid + autosdv_map.yaml
 just map grid-from-bag <bag> <map_dir>   # accumulate scans instead, for a site with no PCD
+just map stack car_b                     # sensors-only mapping stack (launch/mapping.launch.xml)
+just map record --vehicle-id car_b       # mapping bag (topics: config/record/), checked on Ctrl-C
+just map check-bag <bag>                 # can GLIM use it?
+just map glim <bag>                      # GLIM headless -> <bag>_glim/raw_map.pcd
+just map downsample <cloud> <map_dir> --voxel 0.1
+just map check-lanelet <map_dir>         # lanelet2 loop, direction, speed limits
+just map lanelet-speed <map_dir>         # list/set per-lanelet speed limits
+just map replay car_b <map_dir> <bag>    # logging sim + localization_preset:=indoor, then localization_report
 ```
+Package `src/map/autosdv_map_tools`; the indoor NDT and filter files are
+`autosdv_launch/config/localization/indoor/`, selected by `localization_preset:=indoor`.
 `pose_source:=mcl` needs an occupancy grid rather than a PCD; `just map check`
 verifies the grid is in the lanelet2 map's frame, which is the failure class
 that otherwise costs days. See `docs/design/map-handling-per-localization-method.md`.
@@ -356,7 +366,7 @@ just bag map car_b      # GLIM point cloud map of the latest recording (BAG_glim
 
 ### Simulation
 ```bash
-just sim planning       # Autoware planning simulator (no sensors needed)
+just sim planning       # Autoware planning simulator (no sensors needed; map_path:=DIR, default COSS)
 just sim logging        # Logging simulation (rosbag replay)
 just sim coss-park      # Full COSS Park simulation scenario
 just bag download       # Download test rosbag (~2.8 GB)
@@ -827,6 +837,7 @@ launch:
 **Localization** (`config/localization/preset/`):
 - `default` - Gyro odometry twist estimation (default)
 - `eagleye` - GNSS-based odometry (requires GNSS)
+- `indoor` - indoor NDT and input filters (`config/localization/indoor/`)
 
 See `config/{perception,localization}/preset/README.md` for detailed documentation.
 
@@ -844,6 +855,7 @@ perception_preset:=minimal              # Minimal features for development
 # Localization presets (controls twist estimation)
 localization_preset:=default            # Default: gyro_odom
 localization_preset:=eagleye            # GNSS-based odometry (requires GNSS)
+localization_preset:=indoor             # indoor NDT files (config/localization/indoor/)
 
 # Example: Use camera-lidar fusion
 just launch "perception_preset:=camera_lidar_fusion sensor_suite:=robin_zed"

@@ -1,8 +1,8 @@
 # From a recording to a point cloud map (`just bag record` -> `just bag map`)
 
 Drive the car through a space while it records, then build a point cloud map
-of the space with GLIM (LiDAR-IMU mapping). The mapping step is Lab 3's
-(`lab3_map`), run on a general recording instead of a Lab 3 one.
+of the space with GLIM (LiDAR-IMU mapping). The mapping step is `just map glim`'s,
+run on a general recording (`just map record` makes a dedicated mapping bag).
 
 ```
 once per car   calibration, PTP time, GLIM          (section 1)
@@ -107,11 +107,11 @@ Stop with **Ctrl-C** and wait for the recorder to exit. It writes
 ```bash
 just bag map car_b                          # the newest rosbags/outdoor_*
 just bag map car_b rosbags/outdoor_X        # a chosen recording
-just bag map car_b rosbags/outdoor_X --cpu  # extra arguments go to lab3_map
+just bag map car_b rosbags/outdoor_X --cpu  # extra arguments go to the glim tool
 ```
 
 The car argument selects GLIM's settings for its LiDAR (the car's preset:
-`vlp16_zed` is vlp16, `robin_zed` is robin_w). lab3_map finds the LiDAR topic
+`vlp16_zed` is vlp16, `robin_zed` is robin_w). The glim tool finds the LiDAR topic
 by name; an older recording that kept only the concatenated cloud is mapped from
 that instead, and there the car argument is the only thing naming the LiDAR.
 
@@ -145,9 +145,10 @@ cloud viewer such as CloudCompare, and look for:
   line and the car's ZED pose (section 1).
 - **Smeared features**: the drive was too fast, or the turns too sharp.
 
-For Lab 3 the next step moves the map into the board's frame:
-`just lab3 anchor rosbags/outdoor_X_glim/raw_map.pcd MAP --car car_b`
-(`docs/guides/lab3.md`).
+The next steps make a map folder of it: `just map downsample
+rosbags/outdoor_X_glim/raw_map.pcd MAP --voxel 0.1`, a lanelet2 map beside it
+(`just map check-lanelet MAP`), and a replay of the bag against it
+(`just map replay car_b MAP rosbags/outdoor_X`).
 
 ## 6. When it fails
 
@@ -157,7 +158,7 @@ For Lab 3 the next step moves the map into the board's frame:
 | `... has no metadata.yaml` | the recorder did not exit cleanly | record again, and stop with Ctrl-C |
 | `WARNING: T_lidar_imu is identity` | no `/tf` in the recording (the ZED's IMU link), or no `/tf_static` | add both to `outdoor_topics.txt` and record again; or pass `--T-lidar-imu "x y z qx qy qz qw"` |
 | GLIM log: `large time difference between points and imu`, then `IndeterminantLinearSystemException` | the clouds' stamps are 37 s old: `phc2sys` is down | section 1, then record again. The stamps are in the recording, so it cannot be repaired |
-| `unrecognized arguments` | a mistyped option to `lab3_map` | `ros2 run autosdv_lab3 lab3_map --help` |
+| `unrecognized arguments` | a mistyped option to the glim tool | `ros2 run autosdv_map_tools glim --help` |
 | `sensor_suite is '...', not a LiDAR GLIM is set up for` | the car's preset names another sensor | GLIM is set up for the VLP16 and the Robin-W only |
 
 A recording whose ZED pose was wrong in `/tf_static` can still be mapped:

@@ -258,7 +258,7 @@ launch:
 - arg:
     name: localization_preset
     default: "default"
-    description: "Localization preset: default, eagleye"
+    description: "Localization preset: default, eagleye, indoor (config/localization/preset/)"
 
 # Include perception preset (defines perception_mode, use_traffic_light_recognition, etc.)
 - include:

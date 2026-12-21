@@ -137,7 +137,7 @@ EKF_POSE, KINEMATIC = pf.POSE_TOPICS
 
 
 def test_pose_falls_back_when_the_ekf_topic_has_no_publisher():
-    # lab3_planning_sim: the EKF pose topic is in the graph (subscribers only), silent
+    # a planning simulator on a map: the EKF pose topic is in the graph (subscribers only), silent
     rates = {EKF_POSE: 0.0, KINEMATIC: 50.0}
     pubs = {EKF_POSE: 0, KINEMATIC: 1}
     assert pf.pick_pose(rates, pubs) == KINEMATIC

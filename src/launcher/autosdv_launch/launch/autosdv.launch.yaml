@@ -169,15 +169,26 @@ launch:
     default: "stock"
     description: "stock (autoware_launch's planning files) or rc (config/planning_rc/: no reversing pull-outs, finer path, the car's curvature). Lab 3 drives with rc"
 
+# The localization preset, included BEFORE the NDT file arguments below so its
+# defaults win over theirs (indoor sets ndt_param_file, cuda_ndt_param_file and the
+# NDT input filters) and the command line wins over both.
+- arg:
+    name: localization_preset
+    default: "default"
+    description: "Localization preset: default, eagleye, indoor (config/localization/preset/)"
+
+- include:
+    file: "$(find-pkg-share autosdv_launch)/config/localization/preset/$(var localization_preset)_preset.yaml"
+
 - arg:
     name: ndt_param_file
     default: "$(find-pkg-share autosdv_launch)/config/localization/ndt_scan_matcher/ndt_scan_matcher.param.yaml"
-    description: "Built-in NDT's parameter file (pose_source:=ndt); the CUDA matcher reads cuda_ndt_param_file. Lab 3 passes autosdv_lab3's ndt_indoor_robin_w.param.yaml"
+    description: "Built-in NDT's parameter file (pose_source:=ndt); the CUDA matcher reads cuda_ndt_param_file. localization_preset:=indoor sets config/localization/indoor/ndt_scan_matcher_builtin.param.yaml"
 
 - arg:
     name: cuda_ndt_param_file
     default: ""
-    description: "CUDA NDT's parameter file (pose_source:=cuda_ndt); empty keeps cuda_ndt_matcher_launch's cuda_scan_matcher.param.yaml. An Autoware-format NDT file works (Lab 3 passes ndt_indoor_robin_w.param.yaml)"
+    description: "CUDA NDT's parameter file (pose_source:=cuda_ndt); empty keeps cuda_ndt_matcher_launch's cuda_scan_matcher.param.yaml. An Autoware-format NDT file works (localization_preset:=indoor passes config/localization/indoor/ndt_scan_matcher_builtin.param.yaml)"
 
 - arg:
     name: pose_source_package
@@ -282,18 +293,9 @@ launch:
     default: "lidar_only"
     description: "Perception preset: lidar_only, camera_lidar_fusion, minimal"
 
-- arg:
-    name: localization_preset
-    default: "default"
-    description: "Localization preset: default, eagleye"
-
 # Include perception preset (defines perception_mode, use_traffic_light_recognition, etc.)
 - include:
     file: "$(find-pkg-share autosdv_launch)/config/perception/preset/$(var perception_preset)_preset.yaml"
-
-# Include localization preset (defines twist_source)
-- include:
-    file: "$(find-pkg-share autosdv_launch)/config/localization/preset/$(var localization_preset)_preset.yaml"
 
 - arg:
     name: adapi_initialize_by_board

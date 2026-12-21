@@ -7,7 +7,7 @@
 #   car_b  robin_zed  -> /sensing/lidar/iv_points
 #   car_c  robin_zed  -> /sensing/lidar/iv_points
 # (pointcloud_preprocessor.launch.py's LIDAR_TOPICS). Both consumers of a
-# recording want this raw cloud: `just bag map` (lab3_map detects either name
+# recording want this raw cloud: `just bag map` (the glim tool detects either name
 # and deskews it with GLIM), and the logging simulation, whose own sensing chain
 # turns it into /sensing/lidar/concatenated/pointcloud. The concatenated cloud
 # is therefore NOT recorded: replayed, it would be a second publisher on the

@@ -8,14 +8,37 @@ set working-directory := '..'
 default:
     @just --list sim
 
-# These two named the kind of simulation but not the scenario, and both are
-# COSS: the map is COSS, and the recording the logging one replays is the COSS
-# drive. They now point at the scenario module, which says so.
+# The planning simulator: no sensors, no localization, no GPU, no rosbag. The map
+# defaults to COSS Park (`just coss planning-sim`); name another with map_path:=DIR.
+# Further KEY:=VALUE arguments go to autoware_launch's planning_simulator.launch.xml.
+#
+#   just sim planning
+#   just sim planning map_path:=~/maps/indoor
+#
 # just --list shows only the LAST comment line, so the description goes here.
-# Deprecated: use `just coss planning-sim`
-planning:
-    @echo 'just sim planning -> just coss planning-sim (the map is COSS Park).'
-    @just coss planning-sim
+# Autoware planning simulator (map_path:=DIR, default COSS Park)
+[positional-arguments]
+planning *ARGS:
+    #!/usr/bin/env bash
+    map=data/COSS-map-planning
+    args=()
+    for a in "$@"; do
+        case "$a" in
+            map_path:=*) v=${a#map_path:=}; [ "${v:0:2}" = "~/" ] && v="$HOME/${v:2}"; map=$v ;;
+            *) args+=("$a") ;;
+        esac
+    done
+    [ -f "$map/lanelet2_map.osm" ] || { echo "error: $map has no lanelet2_map.osm" >&2; exit 2; }
+    # play_launch supervises rviz2: headless, a crash on startup is a restart loop
+    [ -n "${DISPLAY:-}" ] || args+=(rviz:=false)
+    cmd=(play_launch launch --web-addr 0.0.0.0:8081
+         autoware_launch planning_simulator.launch.xml
+         "map_path:=$(realpath "$map")"
+         vehicle_model:=autosdv_vehicle
+         sensor_model:=autosdv_sensor_kit "${args[@]}")
+    printf '\033[2m%s\033[0m\n' "${cmd[*]}"
+    source scripts/env.sh
+    exec "${cmd[@]}"
 
 # ARGS is still honoured, because scripts and roadmaps pass it.
 # just --list shows only the LAST comment line, so the description goes here.

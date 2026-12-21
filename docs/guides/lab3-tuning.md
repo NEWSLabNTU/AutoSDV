@@ -8,9 +8,9 @@ stop, and the file that sets each. Gathered from `lab3/run.sh`'s launch
 
 **What a team may edit** (from 2026-11-30, lab3-v3): any file of this repository except
 the grading and recording tools (`lab3/record_lap.sh`, `grade.sh`, `pack.sh`,
-`check_bag.sh`, the code of `src/lab/autosdv_lab3` and its `config/record/`), with the
+`check_bag.sh`, the code of `src/map/autosdv_map_tools` and its `config/record/`), with the
 speed limits at most 10 km/h and the submodules unchanged. That includes `lab3/run.sh`'s
-settings, the NDT files in `src/lab/autosdv_lab3/config/`, and everything under
+settings, the NDT files in `src/launcher/autosdv_launch/config/localization/indoor/`, and everything under
 `src/launcher/autosdv_launch/config/`. The `/opt` files below are root-owned; the
 easiest to tune are the seven that `planning_profile:=rc` (`lab3/run.sh`) reads from this
 repository instead, copied unchanged from Autoware 1.5.0 (values not pre-tuned):
@@ -97,7 +97,7 @@ changed): `behavior_path_planner.param.yaml` (path resolution, drivable area),
 
 | file | parameter | value | effect |
 |---|---|---|---|
-| `src/lab/autosdv_lab3/config/pointcloud_map_filter_indoor.param.yaml` | `distance_threshold`, `down_sample_voxel_size` | 0.5 m, 0.1 m | points within 0.5 m of the map are dropped before clustering; a map that misses a wall or a desk leaves those points as objects |
+| `src/launcher/autosdv_launch/config/localization/indoor/pointcloud_map_filter.param.yaml` | `distance_threshold`, `down_sample_voxel_size` | 0.5 m, 0.1 m | points within 0.5 m of the map are dropped before clustering; a map that misses a wall or a desk leaves those points as objects |
 | `src/launcher/autosdv_launch/config/perception/obstacle_segmentation/`, `object_recognition/detection/` | crop box, ground filter, clustering | — | which points reach the planner and AEB |
 
 A clean point-cloud map (Part 1) is the first lever: what the map holds is filtered out

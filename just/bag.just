@@ -21,11 +21,11 @@ record-proof out='':
 
 #   just bag map car_b                        the latest rosbags/outdoor_*
 #   just bag map car_b rosbags/outdoor_X      a recording of your choosing
-#   just bag map car_a rosbags/outdoor_X --cpu -o DIR    further arguments go to lab3_map
-# Writes BAG_glim/raw_map.pcd and glim_report.yaml (`just lab3 map`'s GLIM run).
+#   just bag map car_a rosbags/outdoor_X --cpu -o DIR    further arguments go to the glim tool
+# Writes BAG_glim/raw_map.pcd and glim_report.yaml (`just map glim`'s GLIM run).
 # `record` keeps the LiDAR as the driver publishes it (/sensing/lidar/iv_points on
 # B/C, /sensing/lidar/velodyne_points on A; scripts/rosbag/outdoor_topics.txt),
-# which lab3_map detects by name; GLIM deskews it and takes LiDAR -> IMU from the
+# which the glim tool detects by name; GLIM deskews it and takes LiDAR -> IMU from the
 # bag's /tf_static and /tf (base_link -> the LiDAR, base_link -> the ZED IMU). An
 # older recording that kept only /sensing/lidar/concatenated/pointcloud is mapped
 # from that; nothing there names the LiDAR, since every car's calibration lists
@@ -38,7 +38,7 @@ map VEHICLE_ID *ARGS:
     vid=$1; shift
     preset="src/param/autoware_individual_params/individual_params/config/$vid/autosdv.preset.yaml"
     if [ ! -f "$preset" ]; then
-        echo "usage: just bag map VEHICLE_ID [BAG] [lab3_map args] (car_a, car_b, car_c): no $preset" >&2
+        echo "usage: just bag map VEHICLE_ID [BAG] [glim args] (car_a, car_b, car_c): no $preset" >&2
         exit 2
     fi
     suite=$(python3 -c 'import sys, yaml
@@ -66,14 +66,14 @@ map VEHICLE_ID *ARGS:
         exit 1
     fi
     # A recording made with a topic list that keeps the driver's own cloud
-    # instead is left to lab3_map's detection
+    # instead is left to the glim tool's detection
     lidar=()
     if grep -q 'name: /sensing/lidar/concatenated/pointcloud$' "$bag/metadata.yaml"; then
         lidar=(--lidar-topic /sensing/lidar/concatenated/pointcloud)
     fi
     echo "Mapping $bag ($vid, $sensor)"
     source scripts/env.sh
-    exec ros2 run autosdv_lab3 lab3_map "$bag" "${lidar[@]}" --sensor "$sensor" "$@"
+    exec ros2 run autosdv_map_tools glim "$bag" "${lidar[@]}" --sensor "$sensor" "$@"
 
 # Play the most recent outdoor recording
 play:

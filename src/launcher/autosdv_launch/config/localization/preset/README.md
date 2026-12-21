@@ -47,6 +47,28 @@ Uses Eagleye for twist estimation. Eagleye provides GNSS-based odometry.
 just launch "localization_preset:=eagleye use_gnss:=true gnss_receiver:=ublox"
 ```
 
+### `indoor`
+NDT tuned for a small indoor site mapped with GLIM (`just map glim`), with gyro odometry.
+
+**Configuration** (files in `config/localization/indoor/`):
+- `twist_source`: `gyro_odom`
+- `ndt_param_file`, `cuda_ndt_param_file`: `ndt_scan_matcher_builtin.param.yaml`
+  (the stock NDT file with `required_distance` 10 → 3 m)
+- `ndt_voxel_grid_param_file`: `voxel_grid_robin_w.param.yaml` (0.2 m voxels)
+- `ndt_random_downsample_param_file`: `random_downsample_robin_w.param.yaml` (3000 points)
+- `pointcloud_map_filter_param_path`: `pointcloud_map_filter.param.yaml`
+  (the map loaded whole, not dynamically)
+
+The preset is included before `autosdv.launch.yaml` declares the NDT file arguments, so
+its defaults win over theirs and the command line still wins over both. It cannot turn
+GNSS off (the car's preset is included first), so pass `use_gnss:=false`.
+
+**Launch**:
+```bash
+just launch "vehicle_id:=car_b localization_preset:=indoor use_gnss:=false map_path:=MAP_DIR"
+just map replay car_b MAP_DIR BAG     # a recorded drive against the map, then the report
+```
+
 ## Usage
 
 Specify the preset when launching AutoSDV:
@@ -80,7 +102,7 @@ To create a custom preset:
 
 | Parameter | Type | Options | Description |
 |-----------|------|---------|-------------|
-| `twist_source` | string | `gyro_odom`, `eagleye` | Twist (velocity + angular rate) estimation source |
+| `twist_source` | string | `gyro_odom`, `eagleye` (`indoor` also sets the NDT files) | Twist (velocity + angular rate) estimation source |
 
 ## Relationship with Other Parameters
 

@@ -68,3 +68,91 @@ grid-from-bag BAG MAP_DIR *FLAGS:
         "{{MAP_DIR}}/occupancy_grid" --sidecar {{FLAGS}}
     echo
     just map check "{{MAP_DIR}}" mcl
+
+# ---- building a map: record, GLIM, downsample, lanelet2, replay ---------------
+#
+#   just map stack car_b                         sensors + dry-run actuator, no map
+#   just map record --vehicle-id car_b           the mapping bag, checked on Ctrl-C
+#   just map glim BAG                            GLIM headless -> BAG_glim/raw_map.pcd
+#   just map downsample BAG_glim/raw_map.pcd MAP_DIR --voxel 0.1
+#   just map check-lanelet MAP_DIR               loop, direction, speed limits
+#   just sim planning map_path:=MAP_DIR          drive the loop in the planning simulator
+#   just map replay car_b MAP_DIR BAG            the bag against the map, then the report
+
+map_web_addr := env_var_or_default('MAP_WEB_ADDR', '0.0.0.0:8081')
+
+#   just map stack car_b
+# The car's sensors-only mapping stack (no map, no localization; actuator dry run)
+[positional-arguments]
+stack VEHICLE_ID *ARGS:
+    #!/usr/bin/env bash
+    vid=$1; shift
+    preset="src/param/autoware_individual_params/individual_params/config/$vid/autosdv.preset.yaml"
+    [ -f "$preset" ] || { echo "usage: just map stack VEHICLE_ID [KEY:=VALUE ...]: no $preset" >&2; exit 2; }
+    # The ZED never gets a DISPLAY (camera_display.sh says why)
+    source scripts/camera_display.sh
+    camera_display
+    cmd=(play_launch launch --web-addr '{{ map_web_addr }}' autosdv_launch mapping.launch.xml
+         "vehicle_id:=$vid" "$@")
+    printf '\033[2m%s\033[0m\n' "${cmd[*]}"
+    source scripts/env.sh
+    exec "${cmd[@]}"
+
+#   just map record --vehicle-id car_b                       a mapping bag in rosbags/
+#   just map record --vehicle-id car_b --kind run --map MAP_DIR
+# Record a mapping (or run) bag beside the running stack, topics from config/record/
+[positional-arguments]
+record *ARGS:
+    #!/usr/bin/env bash
+    source scripts/env.sh
+    exec ros2 run autosdv_map_tools record "$@"
+
+#   just map check-bag rosbags/map_20261221_101500
+# Can GLIM use this mapping bag? PASS/FAIL per requirement
+[positional-arguments]
+check-bag BAG *ARGS:
+    #!/usr/bin/env bash
+    source scripts/env.sh
+    exec ros2 run autosdv_map_tools check_bag "$@"
+
+#   just map glim BAG                  writes BAG_glim/raw_map.pcd and glim_report.yaml
+#   just map glim BAG -o DIR --cpu
+# Build the raw point cloud map of a bag with GLIM (headless, the bag's own TF)
+[positional-arguments]
+glim BAG *ARGS:
+    #!/usr/bin/env bash
+    source scripts/env.sh
+    exec ros2 run autosdv_map_tools glim "$@"
+
+#   just map downsample RAW_CLOUD MAP_DIR --voxel 0.1 [--max-mb 50]
+# Downsample a raw cloud (.pcd, or GLIM's exported .ply) into MAP_DIR/pointcloud_map.pcd
+[positional-arguments]
+downsample CLOUD MAP_DIR *ARGS:
+    #!/usr/bin/env bash
+    source scripts/env.sh
+    exec ros2 run autosdv_map_tools downsample "$@"
+
+#   just map check-lanelet MAP_DIR
+# Check the lanelet2 loop: closed, clockwise, speed limits, start boundary
+[positional-arguments]
+check-lanelet MAP_DIR *ARGS:
+    #!/usr/bin/env bash
+    source scripts/env.sh
+    exec ros2 run autosdv_map_tools check_lanelet "$@"
+
+#   just map lanelet-speed MAP_DIR                  list each lanelet's limit
+#   just map lanelet-speed MAP_DIR --corners 4 --straights 8
+# List or set the per-lanelet speed limits (restart the stack to load them)
+[positional-arguments]
+lanelet-speed MAP_DIR *ARGS:
+    #!/usr/bin/env bash
+    source scripts/env.sh
+    exec ros2 run autosdv_map_tools lanelet_speed "$@"
+
+#   just map replay car_b MAP_DIR BAG                    seeds the pose at the map origin
+#   SEED_POSE="1.0 -0.5 3.14" just map replay car_b MAP_DIR BAG pose_source:=ndt
+#   DRY_RUN=1 just map replay car_b MAP_DIR BAG          print the commands only
+# Replay a bag on the logging simulator with the indoor localization preset, then report
+[positional-arguments]
+replay VEHICLE_ID MAP_DIR BAG *ARGS:
+    ./scripts/map/replay.sh "$@"
