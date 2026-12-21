@@ -7,7 +7,7 @@
 # box, measure each marker's centre from two wall references, and set its yaw
 # to the direction it faces. Then regenerate the map:
 #
-#     just waypoint route-map config/routes/<hall>
+#     just waypoint route-map src/planning/autosdv_waypoint_follower/config/routes/<hall>
 #
 # Frame: origin at the start box (the car's rear axle), x along the first
 # straight, y to the left. Markers face into the route; the side-wall ones

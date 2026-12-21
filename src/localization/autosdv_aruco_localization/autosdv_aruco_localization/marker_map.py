@@ -9,8 +9,7 @@ A marker map is a directory holding
 
 The file is called route.yaml because a waypoint route is a marker map plus a
 path (path, laps, speed); this module reads only the marker part and ignores
-the rest. A directory written before the rename has course.yaml instead, which
-read_yaml still reads:
+the rest:
 
     start_pose: {x: 0.0, y: 0.0, yaw: 0.0}   # where start_pose_init seeds the EKF (base_link)
     marker_size: 0.48     # [m] black edge, what the detector is told
@@ -123,19 +122,8 @@ class MarkerMap:
         return os.path.join(self.directory, 'ar_tag.param.yaml')
 
 
-MAP_FILE = 'route.yaml'
-OLD_MAP_FILE = 'course.yaml'   # the file's earlier name; marker maps surveyed before still have it
-
-
-def map_file(directory: str) -> str:
-    """DIR/route.yaml, or DIR/course.yaml in a directory written before the rename."""
-    p = os.path.join(directory, MAP_FILE)
-    old = os.path.join(directory, OLD_MAP_FILE)
-    return old if not os.path.isfile(p) and os.path.isfile(old) else p
-
-
 def read_yaml(directory: str) -> dict:
-    with open(map_file(directory)) as f:
+    with open(os.path.join(directory, 'route.yaml')) as f:
         return yaml.safe_load(f) or {}
 
 

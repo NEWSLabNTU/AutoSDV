@@ -113,11 +113,13 @@ reinit:
     ros2 service call /localization/pose_twist_fusion_filter/start_pose_init/reinit \
         std_srvs/srv/Trigger {}
 
+#   just waypoint camera-check                      the shipped hall_demo route directory
+#   just waypoint camera-check surveys/latest 30    any route or survey directory, 30 s
 # Car in the start box, stack up, not engaged: fix quality and per-marker survey check
-camera-check ROUTE=hall_demo SECONDS="20":
+camera-check ROUTE_DIR=hall_demo SECONDS="20":
     #!/usr/bin/env bash
     source scripts/env.sh
-    exec ros2 run autosdv_aruco_localization aruco_camera_check '{{ ROUTE }}' --duration '{{ SECONDS }}'
+    exec ros2 run autosdv_aruco_localization aruco_camera_check '{{ ROUTE_DIR }}' --duration '{{ SECONDS }}'
 
 #   just waypoint loc-check                         surveys/latest, vehicle_id sim (nothing drives)
 #   just waypoint loc-check routes/my_hall vehicle_id:=car_b rviz:=false

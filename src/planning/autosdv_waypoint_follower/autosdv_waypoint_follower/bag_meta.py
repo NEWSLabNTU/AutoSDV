@@ -16,7 +16,11 @@ surveyed route from a doctored one. Two hashes are stored:
                   laps, v_ref, start_pose, path name). A survey leaves these
                   alone; editing the path, the speed or the lap count changes
                   it. This is what the checker compares.
-    dir_hash   route.yaml bytes + path.csv bytes, for the record.
+    dir_hash      route.yaml bytes + path.csv bytes, for the record.
+
+Bags recorded before the course -> route rename carry course_name and
+course_hash for dir_name and dir_hash; the readers below fall back to
+course_name, so those bags keep their label.
 """
 
 import hashlib
@@ -246,17 +250,21 @@ def classify_route(route_dir: str) -> Optional[str]:
 
 
 def route_label(meta: Optional[dict]) -> Optional[str]:
-    """What the bag says it drove, graded or not: route_kind, else the route name."""
+    """What the bag says it drove, graded or not: route_kind, else the directory name
+    (dir_name; bags recorded before the rename: course_name)."""
     if not meta:
         return None
-    return meta.get('route_kind') or meta.get('dir_name') or None
+    return (meta.get('route_kind') or meta.get('dir_name') or meta.get('course_name')
+            or None)
 
 
 def route_name(meta: Optional[dict]) -> Optional[str]:
-    """The route's route name, graded or not (route_name; older bags: dir_name)."""
+    """The route's name, graded or not: route_name, else dir_name, else (bags recorded
+    before the rename, data on disk) course_name."""
     if not meta:
         return None
-    return meta.get('route_name') or meta.get('dir_name') or None
+    return (meta.get('route_name') or meta.get('dir_name') or meta.get('course_name')
+            or None)
 
 
 def route_from_meta(meta: Optional[dict]) -> Optional[str]:
@@ -265,7 +273,7 @@ def route_from_meta(meta: Optional[dict]) -> Optional[str]:
         return None
     if meta.get('route_kind') in ROUTES:
         return meta['route_kind']
-    name = str(meta.get('dir_name', ''))
+    name = str(meta.get('dir_name') or meta.get('course_name') or '')
     if name in ROUTE_BY_NAME and not meta.get('route_kind'):
         return ROUTE_BY_NAME[name]
     return None
