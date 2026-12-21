@@ -16,13 +16,17 @@ basic *ARGS:
     source scripts/env.sh && \
     play_launch launch control_test basic_control.launch.xml "$@"
 
-# Run trajectory player with straight_10m.yaml (10m straight line)
+# Open-loop replay onto /control/command/control_cmd: nothing in the stack limits
+# it, so the files keep it slow (0.8 m/s straight, 0.6 m/s circle) and end in a
+# held stop. Run `just control basic vehicle_id:=...` first; lift the wheels for a
+# first try.
+# Drive about 10 m straight at 0.8 m/s, then stop (straight_10m.yaml)
 straight:
     #!/usr/bin/env bash
     source scripts/env.sh && \
     ros2 run control_test trajectory_player --ros-args -p trajectory_file:=straight_10m.yaml
 
-# Run trajectory player with circle.yaml (circular path)
+# Drive about one 15-degree circle at 0.6 m/s, then stop (circle.yaml)
 circle:
     #!/usr/bin/env bash
     source scripts/env.sh && \

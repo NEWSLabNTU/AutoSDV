@@ -212,6 +212,29 @@ actuator.param.yaml` over `actuator.yaml`); `--help` lists the overrides.
 - `q`: Quit
 - `h`: Show help
 
+### 6. `trajectory_player`
+Open-loop replay of a timed speed and steering profile from `trajectories/`
+onto `/control/command/control_cmd`, with the speed MSE against
+`/vehicle/status/velocity_status` printed at the end. It needs the vehicle
+interface running (`just control basic vehicle_id:=car_b`).
+
+**Usage:**
+```bash
+just control straight    # trajectories/straight_10m.yaml
+just control circle      # trajectories/circle.yaml
+ros2 run control_test trajectory_player --ros-args -p trajectory_file:=straight_10m.yaml
+```
+
+| file | what it drives |
+|---|---|
+| `straight_10m.yaml` | 0 -> 0.8 m/s in 2 s, cruise, 0.8 -> 0 in 2 s: about 10 m, then a 2 s held stop |
+| `circle.yaml` | 0.6 m/s at a constant 15 degrees left: about one lap (radius about 1.2 m if the servo reaches 15 degrees), then a held stop |
+
+The command bypasses planning, so the stack's speed limit (3 km/h by default)
+does not apply: the file's speeds are the only limit. Keep new profiles slow,
+end them at zero speed, and lift the wheels for a first run. The distances
+assume the speed controller tracks the targets; steering angles are in degrees.
+
 ## Launch Files
 
 ### `control_test.launch.xml`

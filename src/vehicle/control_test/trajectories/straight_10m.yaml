@@ -1,15 +1,23 @@
-# Straight Line 10m Trajectory
-# Vehicle accelerates to 2 m/s, maintains speed, then decelerates to stop at 10m
+# Straight line, about 10 m (`just control straight`)
+#
+# Open loop: trajectory_player publishes these targets on
+# /control/command/control_cmd and the actuator's speed controller tracks them.
+# Nothing in the stack limits this command (the default 3 km/h speed limit acts
+# on planning, which is not running), so the speeds here are the guard: at most
+# 0.8 m/s (2.9 km/h), with gentle ramps.
+#
+# Distance, if the speed loop tracks the targets:
+#   ramp up    0.0 -> 2.0 s   0 -> 0.8 m/s    0.8 m
+#   cruise     2.0 -> 12.5 s  0.8 m/s         8.4 m
+#   ramp down  12.5 -> 14.5 s 0.8 -> 0 m/s    0.8 m
+#   total                                     10.0 m
+# then 2 s of zero speed, so the last command the car hears is a stop.
+#
+# steering_angle is in degrees; -0.2 is a small trim against the car pulling.
 
 waypoints:
-  # Start from rest
   - {time: 0.0, speed: 0.0, steering_angle: -0.2}
-
-  # Accelerate to 2 m/s
-  - {time: 0.3, speed: 2.0, steering_angle: -0.2}
-
-  # Maintain cruise speed
-  - {time: 7.2, speed: 2.0, steering_angle: -0.2}
-
-  # Decelerate to stop
-  - {time: 7.5, speed: 0.0, steering_angle: -0.2}
+  - {time: 2.0, speed: 0.8, steering_angle: -0.2}
+  - {time: 12.5, speed: 0.8, steering_angle: -0.2}
+  - {time: 14.5, speed: 0.0, steering_angle: -0.2}
+  - {time: 16.5, speed: 0.0, steering_angle: 0.0}

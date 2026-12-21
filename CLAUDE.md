@@ -307,8 +307,8 @@ the offline counterparts and say what each number means.
 ### Control Testing
 ```bash
 just control basic      # Launch vehicle control test
-just control straight   # Run 10m straight trajectory
-just control circle     # Run circular trajectory
+just control straight   # About 10 m straight at 0.8 m/s, open loop (needs `just control basic`)
+just control circle     # About one 15 deg circle at 0.6 m/s, open loop
 ```
 
 ### Maps
