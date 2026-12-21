@@ -39,7 +39,7 @@ cited to `file:line` so the work can restart without repeating any of it.
    `~/.nros/sdk/play_launch_parser/0.1.0-nros1/bin/` — **which build `just launch`
    resolves to was not determined**, and "we can fix play_launch" depends on the
    answer.
-2. **The ZED SDK becomes mandatory, and that contradicts the workshop.** Three
+2. **The ZED SDK becomes mandatory, and that contradicts what the docs promise.** Three
    places promise the opposite in writing:
    - `src/sensor_component/external/zed-ros2-wrapper/zed_components/CMakeLists.txt:94-150`
      skips the package when the SDK is absent, with the rationale that a hard
@@ -50,7 +50,7 @@ cited to `file:line` so the work can restart without repeating any of it.
      `profiles=_on(*DEV)`, i.e. opt-in
    - `docs/guides/zed_camera.md` — "Without the SDK, nothing else breaks"
 
-   The classroom case those were written for is the case a mandatory IMU breaks.
+   The machine without an SDK those were written for is the one a mandatory IMU breaks.
    The container (roadmap 12, moved out of this repository) may already settle it;
    that was not checked.
 
@@ -186,7 +186,7 @@ almost certainly a placeholder: its sibling `gnss_base_link` is
 driver stamped `base_link` (`mpu9250driver.cpp:48`), the ZED stamps
 `zedxm_imu_link` — so the removal does not orphan it further. But three RViz
 configs list it in their TF display (`rviz/autosdv.rviz:104`,
-`rviz/workshop.rviz:104`, `rviz/mapless.rviz:105`), and the URDF link is what
+`rviz/lightweight.rviz:104`, `rviz/mapless.rviz:105`), and the URDF link is what
 makes `robot_state_publisher` emit it.
 
 ---

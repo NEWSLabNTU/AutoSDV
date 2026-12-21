@@ -255,7 +255,13 @@ This changed effectively nothing on the vehicle, and §8 is why.
 
 ---
 
-## 8. `tire_angle_to_steer_ratio` saturates the servo at 0.05 rad
+## 8. `tire_angle_to_steer_ratio` saturates the servo at 0.05 rad — cars A and B MEASURED, default unchanged
+
+**Status 2026-12-22.** Cars A (−249) and B (−166) carry measured ratios in
+`individual_params` (`config/<car>/autosdv_vehicle/actuator.param.yaml`), so this no
+longer affects them. Still open: `actuator.yaml`'s default is −1000, which `sim` and
+any car without an override get, and car C's 132 is copied from an earlier car B
+value, not measured.
 
 ```python
 steer_pwm = init_steer + int(average_angle * tire_angle_to_steer_ratio)  # ratio -1000
@@ -275,7 +281,7 @@ steering-angle sensor, and `steering_status` republishes the command
 (`docs/reports/steering-status-has-no-feedback.md`), so MPC sees exactly the
 angle it asked for.
 
-**Not fixed, because it needs a measurement, not an edit.** The ±20° claim is
+**The default is not fixed, because it needs a measurement, not an edit.** The ±20° claim is
 undocumented too, and changing the ratio on its strength would swap one
 unmeasured number for another. To settle it, on the vehicle:
 
@@ -291,8 +297,9 @@ unmeasured number for another. To settle it, on the vehicle:
 **The procedure is now a tool:** `just waypoint steer-hold OFFSET` holds the PWM,
 `just waypoint steer-fit OFFSET:RADIUS ...` fits it, and
 `docs/guides/vehicle_calibration.md` ("Steering ratio and lock")
-says where the values go. This defect stays open until a car has been
-measured; the waypoint launch loads a -143 stand-in meanwhile.
+says where the values go. This defect stays open until car C is measured
+and the default is corrected; the waypoint launch loads a -143 stand-in for
+a car with no ratio of its own.
 
 ---
 

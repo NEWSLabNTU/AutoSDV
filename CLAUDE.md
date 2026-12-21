@@ -910,7 +910,8 @@ The RC car's planning changes (no reversing pull-outs, no start planner, 0.5 m p
 interval, curvature 1.2, ...) live in
 `autosdv_vehicle_description/config/planning/...`, at the stock file's sub-path, and
 apply whenever `vehicle_model:=autosdv_vehicle` (every car, `sim`, `twin`, `just sim
-rc`); `vehicle_model:=sample_vehicle` gets Autoware's stock values. One helper,
+rc`, and by default the logging simulation and `just sim planning`);
+`vehicle_model:=sample_vehicle` gets Autoware's stock values. One helper,
 `autosdv_launch/vehicle_param.py`, resolves each path; launches reach it by including
 `launch/vehicle_param.launch.py`, not through `$(eval)`, because play_launch evaluates
 `$(eval)` without `__import__`. Control uses stock values.
@@ -957,9 +958,10 @@ They drifted from it once; read them there when it matters.
   `vehicle_info.param.yaml`, the file the planner sizes every trajectory
   against. They used to keep their own copy, and it drifted to 0.5 rad and
   0.340 m without anything noticing — do not reintroduce one.
-- `tire_angle_to_steer_ratio` −1000 saturates the servo at **0.05 rad**, so in
-  practice the steering limit never binds. Suspected ~7× too high; it needs a
-  measurement on the vehicle, not an edit (`docs/known-config-defects.md` §8).
+- `tire_angle_to_steer_ratio` defaults to −1000, which saturates the servo at
+  **0.05 rad**. Cars A (−249) and B (−166) override it with measured ratios in
+  `individual_params`; car C's 132 is B's earlier magnitude, unmeasured
+  (`docs/known-config-defects.md` §8).
 - Dual-mode controller: Fallback (v<0.3m/s), Normal (yaw rate feedback)
 
 **Velocity Sensing**:
