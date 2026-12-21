@@ -81,3 +81,7 @@
 	path = src/planning/external/autoware-drift
 	url = https://github.com/jerry73204/autoware-drift.git
 	branch = main
+[submodule "src/localization/tier4_localization_launch"]
+	path = src/localization/tier4_localization_launch
+	url = https://github.com/NEWSLabNTU/tier4_localization_launch.git
+	branch = autosdv-1.5.0
