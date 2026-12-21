@@ -22,9 +22,9 @@ command -v python3 >/dev/null || {
 }
 
 # Every global IPv4 address, because the machine handing out the files usually
-# has several -- the classroom link, wifi, docker0 -- and only one of them is
+# has several -- the shared lab link, wifi, docker0 -- and only one of them is
 # the address a user can reach. Printing them all and letting a human pick
-# beats guessing wrong and having fifty people type a dead address.
+# beats guessing wrong and having many people type a dead address.
 mapfile -t ADDRS < <(
     ip -4 -o addr show scope global 2>/dev/null \
         | awk '{split($4,a,"/"); print $2, a[1]}' \
@@ -60,7 +60,7 @@ else
         printf '      http://%s:%s        (%s)\n' "$addr" "$PORT" "$iface"
     done
     echo
-    echo "  Use the one on the interface the classroom switch is plugged into."
+    echo "  Use the one on the interface the shared network's switch is plugged into."
 fi
 
 echo

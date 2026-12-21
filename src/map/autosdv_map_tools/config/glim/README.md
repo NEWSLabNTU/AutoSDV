@@ -14,7 +14,7 @@ and GLIM's offline_viewer reads the copy glim_rosbag saves into the dump. Each i
 (`/sensing/lidar/iv_points`, `/sensing/camera/zedxm/imu/data`), `T_lidar_imu`
 (`glim.car_T_lidar_imu`), GLIM's own `/tmp` log directory, and no extension modules:
 glim_rosbag runs headless, over ssh or in a desktop alike, and the map is looked at in
-offline_viewer, which a team opens anyway to export it.
+offline_viewer, which a user opens anyway to export it.
 
 `T_lidar_imu` is chained as the car's TF tree chains it: `robin_w` and `zedxm_camera_link`
 from the car's individual_params `sensor_kit_calibration.yaml`, zed_wrapper's URDF to the

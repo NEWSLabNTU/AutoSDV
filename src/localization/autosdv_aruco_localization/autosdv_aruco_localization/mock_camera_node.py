@@ -182,7 +182,7 @@ def main(args=None):
         def __init__(self):
             super().__init__('mock_aruco_camera')
             p = self.declare_parameter
-            p('course_dir', '')
+            p('map_dir', '')
             p('rate', 15.0)
             p('width', 960)
             p('height', 600)
@@ -196,7 +196,7 @@ def main(args=None):
             p('info_topic', '/sensing/camera/zedxm/rgb/color/rect/camera_info')
             p('true_pose_topic', '/vehicle_bench_plant/odometry')
             gp = lambda k: self.get_parameter(k).value  # noqa: E731
-            marker_map = load_marker_map(gp('course_dir'))
+            marker_map = load_marker_map(gp('map_dir'))
             self.markers = marker_map.markers
             self.marker_size = marker_map.marker_size
             self.patterns = marker_patterns(aruco_dictionary(marker_map.dictionary),

@@ -279,6 +279,11 @@ speed it can stop from inside the gap to its standoff floor:
 
 Do at least three of each at 0.8 to 1.0 m/s.
 
+The board triggers read the board stack's topics: `--board-topic` (default
+`/board_tracking/board`), `--board-state-topic` and `--board-truth-topic` (both off by
+default). A bag recorded under other topic names, older bags included, needs those flags
+or it shows no board triggers.
+
 **Analyse.**
 
 ```bash

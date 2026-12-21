@@ -27,7 +27,7 @@
   in the ArUco stack depends on.
 -->
 <launch>
-  <arg name="course_dir" description="the marker map: route.yaml, lanelet2_map.osm, ar_tag.param.yaml, map_projector_info.yaml (a survey directory, or a route)"/>
+  <arg name="map_dir" description="the marker map: route.yaml, lanelet2_map.osm, ar_tag.param.yaml, map_projector_info.yaml (a survey directory, or a route)"/>
   <arg name="use_ar_tag_localizer" default="true"
        description="false on the bench, where virtual_marker_localizer stands in for the camera and the localizer"/>
   <arg name="image_topic" default="/sensing/camera/zedxm/rgb/color/rect/image"/>
@@ -40,13 +40,13 @@
   <arg name="launch_start_pose_init" default="true"
        description="false: something else seeds the EKF (`just aruco-map align` seeds it from the markers it sees)"/>
 
-  <let name="lanelet2_map_path" value="$(var course_dir)/lanelet2_map.osm"/>
+  <let name="lanelet2_map_path" value="$(var map_dir)/lanelet2_map.osm"/>
 
   <group>
     <push-ros-namespace namespace="map"/>
     <node pkg="autoware_map_projection_loader" exec="autoware_map_projection_loader_node"
           name="map_projection_loader" output="screen">
-      <param name="map_projector_info_path" value="$(var course_dir)/map_projector_info.yaml"/>
+      <param name="map_projector_info_path" value="$(var map_dir)/map_projector_info.yaml"/>
       <param name="lanelet2_map_path" value="$(var lanelet2_map_path)"/>
     </node>
     <node pkg="autoware_map_loader" exec="autoware_lanelet2_map_loader"
@@ -81,7 +81,7 @@
           <remap from="~/input/ekf_pose" to="/localization/pose_twist_fusion_filter/biased_pose_with_covariance"/>
           <remap from="~/output/pose_with_covariance" to="/localization/pose_estimator/pose_with_covariance"/>
           <param from="$(var ar_tag_param_file)"/>
-          <param from="$(var course_dir)/ar_tag.param.yaml" allow_substs="true"/>
+          <param from="$(var map_dir)/ar_tag.param.yaml" allow_substs="true"/>
           <extra_arg name="use_intra_process_comms" value="false"/>
         </composable_node>
       </load_composable_node>
@@ -96,7 +96,7 @@
         <remap from="~/input/ekf_pose" to="/localization/pose_twist_fusion_filter/biased_pose_with_covariance"/>
         <remap from="~/output/pose_with_covariance" to="/localization/pose_estimator/pose_with_covariance"/>
         <param from="$(var ar_tag_param_file)"/>
-        <param from="$(var course_dir)/ar_tag.param.yaml" allow_substs="true"/>
+        <param from="$(var map_dir)/ar_tag.param.yaml" allow_substs="true"/>
       </node>
     </group>
 
@@ -138,7 +138,7 @@
       </include>
       <node pkg="autosdv_aruco_localization" exec="start_pose_init" name="start_pose_init" output="screen"
             if="$(var launch_start_pose_init)">
-        <param name="course_dir" value="$(var course_dir)"/>
+        <param name="map_dir" value="$(var map_dir)"/>
         <param name="use_sim_time" value="$(var use_sim_time)"/>
       </node>
     </group>

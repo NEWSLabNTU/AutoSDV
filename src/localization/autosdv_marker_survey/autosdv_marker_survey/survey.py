@@ -13,7 +13,7 @@ are seen apart. The survey:
      marker corner reprojection (robust) + the tracking's relative motion
      between consecutive keyframes (weighted for ~1 % drift). Markers seen
      together correct the drift; markers seen alone still land in the frame;
-  4. expresses the result in the MAP frame defined by one marker, the
+  4. expresses the result in the survey frame (the origin board's) defined by one marker, the
      origin: z up (the floor's normal, from the car's base_link poses), the
      origin on the floor below the origin marker's centre, x along the
      direction the origin marker faces.
@@ -371,11 +371,11 @@ def marker_covariances(jac, nk: int, nm: int):
     return [C[off + 6 * m:off + 6 * m + 6, off + 6 * m:off + 6 * m + 6] for m in range(nm)]
 
 
-# ------------------------------------------------------------------ the map frame
+# ------------------------------------------------------------------ the survey frame
 
 @dataclass
-class CourseFrame:
-    T_world_course: np.ndarray       # map frame in the tracking's world frame
+class SurveyFrame:
+    T_world_survey: np.ndarray       # survey frame in the tracking's world frame
     floor_normal_world: np.ndarray
 
 
@@ -388,7 +388,7 @@ def floor_from_base_poses(T_world_base: List[np.ndarray]):
     return p, n
 
 
-def course_frame(T_world_origin_marker: np.ndarray, floor_point, floor_normal) -> CourseFrame:
+def survey_frame(T_world_origin_marker: np.ndarray, floor_point, floor_normal) -> SurveyFrame:
     """z = floor normal; origin = the origin marker's centre dropped onto the floor;
     x = the horizontal part of the direction the origin marker faces."""
     u = np.asarray(floor_normal, float)
@@ -400,7 +400,7 @@ def course_frame(T_world_origin_marker: np.ndarray, floor_point, floor_normal) -
         raise ValueError('the origin marker lies flat: it must stand upright')
     xh /= np.linalg.norm(xh)
     y = np.cross(u, xh)
-    return CourseFrame(make_T(np.column_stack([xh, y, u]), origin), u)
+    return SurveyFrame(make_T(np.column_stack([xh, y, u]), origin), u)
 
 
 @dataclass
@@ -409,7 +409,7 @@ class SurveyedMarker:
     x: float
     y: float
     z: float                      # height of the centre above the floor
-    yaw: float                    # direction it faces, in the map frame
+    yaw: float                    # direction it faces, in the survey frame
     tilt_deg: float               # lean: angle between the marker's normal and the horizontal plane
     views: int
     reproj_rms_px: float
@@ -421,7 +421,7 @@ class SurveyedMarker:
 
 
 def tilt_angles(R, yaw: float):
-    """(pitch, roll) of a marker orientation R in the map frame, given its yaw: the
+    """(pitch, roll) of a marker orientation R in the survey frame, given its yaw: the
     inverse of autosdv_aruco_localization.marker_map.Marker.axes (upright at yaw, leaned back by
     pitch about x, turned by roll about the normal)."""
     cy, sy = math.cos(yaw), math.sin(yaw)
@@ -432,10 +432,10 @@ def tilt_angles(R, yaw: float):
     return -a, b
 
 
-def to_course(markers: Dict[int, np.ndarray], stats: dict, frame: CourseFrame,
+def to_survey_frame(markers: Dict[int, np.ndarray], stats: dict, frame: SurveyFrame,
               min_views: int = 3, max_sd_xy: float = 0.05, max_sd_yaw_deg: float = 1.0,
               max_tilt_deg: float = 10.0) -> List[SurveyedMarker]:
-    Tci = inv_T(frame.T_world_course)
+    Tci = inv_T(frame.T_world_survey)
     out = []
     for mid, Tw in sorted(markers.items()):
         Tc = Tci @ Tw

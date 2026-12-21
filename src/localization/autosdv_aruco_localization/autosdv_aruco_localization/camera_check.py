@@ -109,10 +109,10 @@ def report(marker_map, landmarks, fixes, detections, duration):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
-    ap.add_argument('course_dir')
+    ap.add_argument('map_dir')
     ap.add_argument('--duration', type=float, default=20.0)
     args = ap.parse_args(argv)
-    marker_map = load_marker_map(args.course_dir)
+    marker_map = load_marker_map(args.map_dir)
     with open(marker_map.map_file) as f:
         landmarks = parse_osm_landmarks(f.read())
     rclpy.init()

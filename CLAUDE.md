@@ -381,7 +381,7 @@ just bag map car_b      # GLIM point cloud map of the latest recording (BAG_glim
 ### Simulation
 ```bash
 just sim planning       # Autoware planning simulator (no sensors needed; map_path:=DIR, default COSS)
-just sim logging        # Logging simulation (rosbag replay)
+just sim logging        # Deprecated: use `just coss logging-sim` (rosbag replay)
 just sim coss-park      # Full COSS Park simulation scenario
 just bag download       # Download test rosbag (~2.8 GB)
 ```

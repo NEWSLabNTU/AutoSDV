@@ -129,7 +129,7 @@ and the command line beats both.
 | `sensor_suite` | file default (`robin_zed` in waypoint_follow, loc-check, survey-align; `vlp32c_zed_imu` in autosdv.launch.yaml) | preset default (car A `vlp16_zed`, B and C `robin_zed`); loc-check and survey-align take the preset's | preset |
 | `use_gnss` | autosdv.launch.yaml: empty (the suite's) | preset default; waypoint_follow still passes `false` (indoor hall, ArUco) | preset |
 | `camera_model zedxm`, `imu_source zed`, `use_ntrip false`, the `launch_*` switches | hardcoded at the include | unchanged: what the stack needs, not what the car is | per-launch (stack) |
-| `route` / `route_dir` / `course_dir`, `laps` | per launch | unchanged | per-launch |
+| `route` / `route_dir` / `map_dir`, `laps` | per launch | unchanged | per-launch |
 | `localization` (aruco, ground_truth), `hardware` (car, sim), `is_simulation` | per launch | unchanged | per-launch |
 | `tracker_class`, `tracker_param_file`, `speed_controller_*`, `actuator_param_overrides` (the stack's measured ratio) | per launch | unchanged | per-launch |
 | `rviz`, `viewer_display`, `use_sim_time`, the bench switches | per launch | unchanged; `just waypoint stack` hands RViz `viewer_display` (the ZED runs without DISPLAY) | per-launch |

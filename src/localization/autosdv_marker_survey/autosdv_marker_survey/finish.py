@@ -13,11 +13,11 @@ import numpy as np
 from autosdv_marker_survey import output
 from autosdv_marker_survey.survey import (
     MAX_NFEV,
-    Detection, Keyframe, Survey, SurveySettings, course_frame, floor_from_base_poses, inv_T,
-    marker_pose_in_camera, to_course)
+    Detection, Keyframe, Survey, SurveySettings, survey_frame, floor_from_base_poses, inv_T,
+    marker_pose_in_camera, to_survey_frame)
 
 
-def finish(survey: Survey, origin_id: int, dictionary: str, course_dir: Optional[str],
+def finish(survey: Survey, origin_id: int, dictionary: str, map_dir: Optional[str],
            log=print, max_nfev: int = MAX_NFEV, floor_offset: float = 0.0) -> dict:
     if origin_id not in survey.markers:
         seen = sorted(survey.markers)
@@ -41,9 +41,9 @@ def finish(survey: Survey, origin_id: int, dictionary: str, course_dir: Optional
     p, n = floor_from_base_poses(base)
     # the floor lies floor_offset below base_link (a car on a stand: the wheels are in the air)
     p = p - float(floor_offset) * n
-    frame = course_frame(markers[origin_id], p, n)
-    surveyed = to_course(markers, stats, frame)
-    Tb0 = inv_T(frame.T_world_course) @ base[0]
+    frame = survey_frame(markers[origin_id], p, n)
+    surveyed = to_survey_frame(markers, stats, frame)
+    Tb0 = inv_T(frame.T_world_survey) @ base[0]
     start = {'x': round(float(Tb0[0, 3]), 3), 'y': round(float(Tb0[1, 3]), 3),
              'yaw': round(math.atan2(Tb0[1, 0], Tb0[0, 0]), 4)}
     low = float(survey.s.marker_size) / 2.0
@@ -58,8 +58,8 @@ def finish(survey: Survey, origin_id: int, dictionary: str, course_dir: Optional
                 'standing on the floor.')
     log(output.format_table(surveyed))
     written = []
-    if course_dir:
-        written = output.write_course(course_dir, surveyed, origin_id, dictionary,
+    if map_dir:
+        written = output.write_map(map_dir, surveyed, origin_id, dictionary,
                                       survey.s.marker_size, start, info)
         for w in written:
             log(f'wrote {w}')

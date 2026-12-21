@@ -108,7 +108,7 @@
 
   <node pkg="autosdv_aruco_localization" exec="mock_aruco_camera" name="mock_aruco_camera" output="screen"
         if="$(var mock_camera)">
-    <param name="course_dir" value="$(var route_dir)"/>
+    <param name="map_dir" value="$(var route_dir)"/>
     <param name="rate" value="$(var camera_rate)"/>
   </node>
 

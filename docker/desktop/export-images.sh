@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Export the AutoSDV images as files, for handing out on a local network or a
-# USB stick instead of having fifty laptops pull from Docker Hub at once.
+# USB stick instead of having many laptops pull from Docker Hub at once.
 #
 #   ./docker/desktop/export-images.sh              both architectures
 #   ./docker/desktop/export-images.sh amd64        just one
@@ -32,9 +32,9 @@
 # The recording is here because the image alone does not finish the lab. Half
 # the workshop is `ros2 bag play`, and a user who has loaded the image and
 # cannot replay anything is stuck in exactly the same way as one who never got
-# the image -- except that it looks like their own mistake. Fifty laptops
-# fetching 1.7 GB from a Synology share off campus is 85 GB through one uplink;
-# off the serving laptop it is 85 GB through a switch.
+# the image -- except that it looks like their own mistake. Many laptops
+# each fetching 1.7 GB from a Synology share off site all cross one uplink;
+# off the serving laptop the same bytes cross only the local switch.
 #
 # Kept as the .zip under its own name, NOT unpacked and not renamed: the slides
 # name this exact file, and the instructions say to unzip it into
@@ -112,7 +112,7 @@ for arch in "${ARCHES[@]}"; do
     ( cd "$OUT_DIR" && sha256sum "$(basename "$out")" > "$(basename "$out").sha256" )
 
     # A second name for the same bytes, saying what a user actually knows
-    # about their laptop. "arm64" is not something to ask a room of fifty to
+    # about their laptop. "arm64" is not something to ask a room of many users to
     # determine about themselves, and the cost of getting it wrong is silent:
     # the amd64 image runs on Apple Silicon, emulated, at a fraction of the
     # speed, with nothing to indicate why.
@@ -220,7 +220,7 @@ else
     # A zip's index lives at the END of the file, so listing it is cheap and
     # proves the archive is whole -- which `unzip -t` would also prove, at the
     # cost of decompressing 2.8 GB. Truncation is the failure worth catching
-    # here: handing out a short file makes fifty users think they downloaded
+    # here: handing out a short file makes many users think they downloaded
     # it wrong.
     if command -v unzip >/dev/null 2>&1; then
         if ! unzip -l "$ROSBAG_OUT" >/dev/null 2>&1; then
@@ -381,7 +381,7 @@ else
 fi
 
 cat <<EOF
-  Done. To serve them on the classroom network, from ${OUT_DIR}:
+  Done. To serve them on the shared lab network, from ${OUT_DIR}:
 
       python3 -m http.server 8000
 

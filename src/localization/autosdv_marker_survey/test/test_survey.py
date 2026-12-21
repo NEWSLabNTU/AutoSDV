@@ -6,7 +6,7 @@ import pytest
 from autosdv_marker_survey.finish import finish, load_dump, save_dump
 from autosdv_marker_survey.simulate import drive, marker_T, simulate
 from autosdv_marker_survey.survey import (
-    Detection, Detector, course_frame, inv_T, make_T, opencv_dictionary, to_course)
+    Detection, Detector, survey_frame, inv_T, make_T, opencv_dictionary, to_survey_frame)
 
 # a small room: six upright 0.38 m boards around a 6 m x 3 m loop
 BOARDS = {
@@ -40,8 +40,8 @@ def test_every_marker_is_found(result):
 
 def test_markers_land_within_a_few_centimetres(result):
     truth, _, res = result
-    fr = course_frame(truth[24], np.zeros(3), np.array([0, 0, 1.0]))
-    Ti = inv_T(fr.T_world_course)
+    fr = survey_frame(truth[24], np.zeros(3), np.array([0, 0, 1.0]))
+    Ti = inv_T(fr.T_world_survey)
     for m in res['markers']:
         Tt = Ti @ truth[m.id]
         assert math.hypot(m.x - Tt[0, 3], m.y - Tt[1, 3]) < 0.05, m
@@ -109,8 +109,8 @@ def test_writes_a_marker_map_the_localization_can_load(result, tmp_path):
     c = load_marker_map(str(tmp_path))
     assert {m.id for m in c.markers} == set(BOARDS)
     # the localizer's map carries the measured tilt: its marker normals match the truth
-    fr = course_frame(truth[24], np.zeros(3), np.array([0, 0, 1.0]))
-    Ti = inv_T(fr.T_world_course)
+    fr = survey_frame(truth[24], np.zeros(3), np.array([0, 0, 1.0]))
+    Ti = inv_T(fr.T_world_survey)
     lms = parse_osm_landmarks(make_osm(c))
     for mid in BOARDS:
         n_true = (Ti @ truth[mid])[:3, 2]
@@ -120,7 +120,7 @@ def test_writes_a_marker_map_the_localization_can_load(result, tmp_path):
         assert (tmp_path / f).exists()
 
 
-def test_an_existing_course_keeps_its_path_and_settings(result, tmp_path):
+def test_an_existing_map_keeps_its_path_and_settings(result, tmp_path):
     (tmp_path / 'route.yaml').write_text('path: my_path.csv\nlaps: 5\nv_ref: 0.6\n'
                                           'start_pose: {x: 1.0, y: 2.0, yaw: 0.5}\nmarkers: []\n')
     _, sv, _ = result
@@ -220,15 +220,15 @@ def test_a_single_keyframe_is_saved_without_adjustment(tmp_path):
 
 # ------------------------------------------------------------------ tilt vs in-plane rotation
 
-def _course_markers(Ts, origin_T=None):
-    frame = course_frame(origin_T if origin_T is not None else Ts[24], np.zeros(3), np.array([0, 0, 1.0]))
-    return to_course(Ts, {}, frame)
+def _survey_markers(Ts, origin_T=None):
+    frame = survey_frame(origin_T if origin_T is not None else Ts[24], np.zeros(3), np.array([0, 0, 1.0]))
+    return to_survey_frame(Ts, {}, frame)
 
 
 def test_rotating_a_board_in_its_plane_is_not_a_tilt():
     Ts = {24: marker_T(0, 0, 0.4, 0.0), 30: marker_T(2, 1, 0.4, 0.7, 0.0, math.pi / 2),
           31: marker_T(2, -1, 0.4, -0.4, 0.0, math.radians(-90))}
-    out = {m.id: m for m in _course_markers(Ts)}
+    out = {m.id: m for m in _survey_markers(Ts)}
     for mid in (30, 31):
         assert out[mid].tilt_deg == pytest.approx(0.0, abs=1e-6)
         assert not any('tilted' in f for f in out[mid].flags)
@@ -239,7 +239,7 @@ def test_rotating_a_board_in_its_plane_is_not_a_tilt():
 def test_tilt_is_the_lean_of_the_normal():
     Ts = {24: marker_T(0, 0, 0.4, 0.0), 30: marker_T(2, 1, 0.4, 0.7, math.radians(12), math.radians(90)),
           31: marker_T(2, -1, 0.4, -0.4, math.radians(-12), math.radians(37))}
-    out = {m.id: m for m in _course_markers(Ts)}
+    out = {m.id: m for m in _survey_markers(Ts)}
     assert out[30].tilt_deg == pytest.approx(12.0, abs=1e-6)
     assert out[31].tilt_deg == pytest.approx(12.0, abs=1e-6)
     assert any('tilted' in f for f in out[30].flags)
@@ -249,18 +249,18 @@ def test_tilt_is_the_lean_of_the_normal():
 
 def test_a_rotated_marker_round_trips_through_the_lanelet_map(tmp_path):
     import yaml
-    from autosdv_aruco_localization import marker_map as course_lib
+    from autosdv_aruco_localization import marker_map as marker_map_lib
     Ts = {24: marker_T(0, 0, 0.4, 0.0), 30: marker_T(2, 1, 0.4, 0.7, math.radians(5), math.pi / 2),
           31: marker_T(2, -1, 0.4, -0.4, math.radians(-4), math.radians(-90))}
-    surveyed = _course_markers(Ts)
+    surveyed = _survey_markers(Ts)
     from autosdv_marker_survey import output
-    output.write_course(str(tmp_path), surveyed, 24, 'DICT_5X5_1000', 0.38, None,
+    output.write_map(str(tmp_path), surveyed, 24, 'DICT_5X5_1000', 0.38, None,
                         {'keyframes': 1, 'reproj_rms_px': 0.0})
-    c = course_lib.load_marker_map(str(tmp_path))
+    c = marker_map_lib.load_marker_map(str(tmp_path))
     osm = (tmp_path / 'lanelet2_map.osm').read_text()
-    parsed = course_lib.parse_osm_landmarks(osm)
-    frame = course_frame(Ts[24], np.zeros(3), np.array([0, 0, 1.0]))
-    Tci = inv_T(frame.T_world_course)
+    parsed = marker_map_lib.parse_osm_landmarks(osm)
+    frame = survey_frame(Ts[24], np.zeros(3), np.array([0, 0, 1.0]))
+    Tci = inv_T(frame.T_world_survey)
     h = 0.19
     assert {mk.id for mk in c.markers} == {24, 30, 31}
     for mk in c.markers:

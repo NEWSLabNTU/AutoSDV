@@ -72,7 +72,7 @@
 
   <arg name="vehicle_cmd_gate_param_path"
        default="$(find-pkg-share autosdv_launch)/config/control/vehicle_cmd_gate/vehicle_cmd_gate.param.yaml"
-       description="loaded after autoware_launch's vehicle_cmd_gate.param.yaml, so it need hold only the keys it changes; the default is that file again (no change). A launch may pass its own, e.g. to lift the longitudinal rate limit"/>
+       description="loaded after autosdv_launch's vehicle_cmd_gate.param.yaml, so it need hold only the keys it changes; the default is that file again (no change). A launch may pass its own, e.g. to lift the longitudinal rate limit"/>
 
   <let name="cfg" value="$(find-pkg-share autosdv_launch)/config/control"/>
   <let name="vehicle_param_file" value="$(find-pkg-share $(var vehicle_model)_description)/config/vehicle_info.param.yaml"/>

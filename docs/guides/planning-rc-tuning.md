@@ -21,7 +21,9 @@ the RC values and `vehicle_model:=sample_vehicle` runs stock. To tune a planning
 the RC car, edit it there; to tune one that is not there yet, copy it from
 `autosdv_launch/config/` to the same sub-path and resolve it in
 `tier4_planning_component.launch.xml` the way the others are. Control has no RC copy:
-it loads stock files.
+it loads stock files, except the longitudinal PID's
+`config/control/trajectory_follower/longitudinal/pid.param.yaml`, which autosdv_launch
+modifies (`enable_keep_stopped_until_steer_convergence` off; its header says why).
 
 ## How a wall turns into a stop
 
@@ -83,7 +85,8 @@ changed), at the stock files' sub-paths: `behavior_path_planner.param.yaml` (pat
 
 - MPC: `src/launcher/autosdv_launch/config/control/trajectory_follower/lateral/mpc.param.yaml`
   (stock values).
-- Longitudinal PID: `src/launcher/autosdv_launch/config/control/trajectory_follower/longitudinal/pid.param.yaml`.
+- Longitudinal PID: `src/launcher/autosdv_launch/config/control/trajectory_follower/longitudinal/pid.param.yaml`
+  (AutoSDV-modified, not stock).
 - Per car: `individual_params/config/<car>/autosdv_vehicle/speed_controller.param.yaml`
   and `actuator.param.yaml`.
 

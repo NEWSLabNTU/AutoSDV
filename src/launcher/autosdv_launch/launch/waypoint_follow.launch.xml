@@ -267,13 +267,13 @@
   <let name="ar_tag_container" value="/sensing/camera/zedxm/zed_container" if="$(var launch_zed)"/>
   <let name="ar_tag_container" value="" unless="$(var launch_zed)"/>
   <include file="$(find-pkg-share autosdv_aruco_localization)/launch/aruco_localization.launch.xml" if="$(var use_aruco)">
-    <arg name="course_dir" value="$(var route_dir)"/>
+    <arg name="map_dir" value="$(var route_dir)"/>
     <arg name="use_ar_tag_localizer" value="$(var use_ar_tag_localizer)"/>
     <arg name="ar_tag_container" value="$(var ar_tag_container)"/>
   </include>
 
   <include file="$(find-pkg-share autosdv_aruco_localization)/launch/loc_check.launch.xml" if="$(var live_view)">
-    <arg name="course_dir" value="$(var route_dir)"/>
+    <arg name="map_dir" value="$(var route_dir)"/>
     <arg name="rviz" value="true"/>
     <arg name="viewer_display" value="$(var viewer_display)"/>
     <arg name="use_sim_time" value="$(var use_sim_time)"/>

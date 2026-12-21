@@ -1,12 +1,12 @@
 <?xml version="1.0"?>
 <!--
-  Marker survey: drive the car around the room, get the map's marker map.
-  `just aruco-map scan COURSE_DIR ORIGIN_ID`.
+  Marker survey: drive the car around the room, get a marker map of the room (in the survey frame).
+  `just aruco-map scan MAP_DIR ORIGIN_ID`.
 
     ZED X Mini (rectified image + positional tracking)
       -> marker_survey: detects every marker, places it live (~/markers in
          RViz), and at the end bundle-adjusts the recording
-      -> COURSE_DIR/route.yaml (markers in the frame of marker ORIGIN_ID),
+      -> MAP_DIR/route.yaml (markers in the frame of marker ORIGIN_ID),
          lanelet2_map.osm, ar_tag.param.yaml, survey_report.yaml,
          survey_data.npz
       -> /marker_survey/debug/image: the frames with the detections drawn
@@ -21,8 +21,8 @@
   transmitter.
 -->
 <launch>
-  <arg name="origin_id" description="the marker that defines the map frame"/>
-  <arg name="course_dir" description="where to write the map (created if new; an existing route.yaml keeps everything but its markers)"/>
+  <arg name="origin_id" description="the marker that defines the survey frame (the origin board's)"/>
+  <arg name="map_dir" description="where to write the map (created if new; an existing route.yaml keeps everything but its markers)"/>
   <arg name="dictionary" default=""
        description="the printed markers' family; empty: config/boards.yaml of autosdv_aruco_localization (the fleet's boards). ARUCO_MIP_36h12 for other markers"/>
   <arg name="marker_size" default="0.0"
@@ -66,7 +66,7 @@
        solves again from survey_data.npz whenever the map did not get written. -->
   <node pkg="autosdv_marker_survey" exec="marker_survey" name="marker_survey" output="screen">
     <param name="origin_id" value="$(var origin_id)"/>
-    <param name="course_dir" value="$(var course_dir)"/>
+    <param name="map_dir" value="$(var map_dir)"/>
     <param name="dictionary" value="$(var dictionary)"/>
     <param name="marker_size" value="$(var marker_size)"/>
     <param name="floor_offset" value="$(var floor_offset)"/>

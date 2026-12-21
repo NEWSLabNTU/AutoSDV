@@ -25,7 +25,7 @@ import yaml
 from autosdv_aruco_localization import boards
 from autosdv_marker_survey.simulate import T_BASE_CAM, drive, marker_T
 from autosdv_marker_survey.survey import (
-    course_frame, inv_T, make_T, marker_object_points, opencv_dictionary, rotvec_to_matrix)
+    survey_frame, inv_T, make_T, marker_object_points, opencv_dictionary, rotvec_to_matrix)
 
 T_BASE_LINK = make_T(np.eye(3), [0.20, 0.0, 0.25])        # base_link -> zedxm_camera_link
 T_LINK_OPT = inv_T(T_BASE_LINK) @ T_BASE_CAM               # zedxm_camera_link -> optical
@@ -191,8 +191,8 @@ def main(argv=None):
         w.write('/sensing/camera/zedxm/rgb/color/rect/camera_info', ser.serialize_message(info), int(t * 1e9))
     del w
 
-    fr = course_frame(markers[args.origin], np.zeros(3), np.array([0, 0, 1.0]))
-    Ti = inv_T(fr.T_world_course)
+    fr = survey_frame(markers[args.origin], np.zeros(3), np.array([0, 0, 1.0]))
+    Ti = inv_T(fr.T_world_survey)
     truth = []
     for mid, Tm in sorted(markers.items()):
         Tc = Ti @ Tm
@@ -205,12 +205,12 @@ def main(argv=None):
 
 
 def compare_main(argv=None):
-    """marker_survey_compare COURSE_DIR TRUTH_YAML: survey vs truth (or a tape survey)."""
+    """marker_survey_compare MAP_DIR TRUTH_YAML: survey vs truth (or a tape survey)."""
     ap = argparse.ArgumentParser(description=compare_main.__doc__)
-    ap.add_argument('course_dir')
+    ap.add_argument('map_dir')
     ap.add_argument('truth')
     args = ap.parse_args(argv)
-    with open(os.path.join(args.course_dir, 'route.yaml')) as f:
+    with open(os.path.join(args.map_dir, 'route.yaml')) as f:
         got = {m['id']: m for m in yaml.safe_load(f)['markers']}
     with open(args.truth) as f:
         want = {m['id']: m for m in yaml.safe_load(f)['markers']}

@@ -409,7 +409,7 @@ def main(argv=None) -> int:
     logdir = survey / 'align_logs' / time.strftime('%Y-%m-%d_%H-%M-%S')
     cmd = ['play_launch', 'launch', '--log-dir', str(logdir / 'play_log'),
            '--web-addr', env.get('LAB2_WEB_ADDR', '0.0.0.0:8081'),
-           'autosdv_launch', 'aruco_survey_align.launch.xml', f'course_dir:={stage1}',
+           'autosdv_launch', 'aruco_survey_align.launch.xml', f'map_dir:={stage1}',
            f'vehicle_id:={a.vehicle_id}']
     if a.bench:
         cmd += ['bench:=true', f'truth_dir:={truth}', f'distance:={a.distance}', f'speed:={a.speed}']

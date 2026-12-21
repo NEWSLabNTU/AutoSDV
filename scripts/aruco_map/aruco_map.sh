@@ -91,7 +91,7 @@ run_scan() {
     camera_display
     local viewer=false; [ -n "$VIEWER_DISPLAY" ] && viewer=true
     local cmd=(play_launch launch --web-addr "$WEB_ADDR" autosdv_marker_survey marker_survey.launch.xml
-               "course_dir:=$DIR" "origin_id:=$ORIGIN" "viewer:=$viewer"
+               "map_dir:=$DIR" "origin_id:=$ORIGIN" "viewer:=$viewer"
                "viewer_display:=$VIEWER_DISPLAY" "${LAUNCH_ARGS[@]}")
     printf '\033[2m%s\033[0m\n' "${cmd[*]}"
     (source scripts/env.sh && exec "${cmd[@]}")
@@ -226,7 +226,7 @@ check)
     camera_display
     rviz=false; [ -n "$VIEWER_DISPLAY" ] && rviz=true
     cmd=(play_launch launch --web-addr "$WEB_ADDR" autosdv_launch aruco_loc_check.launch.xml
-         "course_dir:=$DIR" "rviz:=$rviz" "viewer_display:=$VIEWER_DISPLAY" "${LAUNCH_ARGS[@]}")
+         "map_dir:=$DIR" "rviz:=$rviz" "viewer_display:=$VIEWER_DISPLAY" "${LAUNCH_ARGS[@]}")
     printf '\033[2m%s\033[0m\n' "${cmd[*]}"
     source scripts/env.sh
     exec "${cmd[@]}"

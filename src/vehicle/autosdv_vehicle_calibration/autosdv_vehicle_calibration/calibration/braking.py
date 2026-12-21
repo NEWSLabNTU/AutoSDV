@@ -451,24 +451,28 @@ def _yaw(q) -> float:
 
 def triggers_from_bag(msgs: Dict[str, list], board_source: str = 'auto',
                       scan_period: float = 0.1,
-                      board_time: str = 'stamp') -> Tuple[List[Trigger], str]:
-    """Every trigger the bag shows; and which board-stop source was used."""
+                      board_time: str = 'stamp',
+                      topics: Optional[Dict[str, str]] = None) -> Tuple[List[Trigger], str]:
+    """Every trigger the bag shows; and which board-stop source was used.
+
+    topics: TOPICS with any key replaced (main() passes the --board-*-topic flags)."""
+    T = dict(TOPICS, **(topics or {}))
     out: List[Trigger] = []
-    mode = msgs.get(TOPICS['mode'], [])
+    mode = msgs.get(T['mode'], [])
     if mode:
         for t in edges([t for t, _ in mode], [m.mode == AUTONOMOUS for _, m in mode], False):
             out.append(Trigger(t, 'disengage'))
-    mrm = msgs.get(TOPICS['mrm'], [])
+    mrm = msgs.get(T['mrm'], [])
     if mrm:
         for t in edges([t for t, _ in mrm], [m.state != MRM_NORMAL and m.state != 0
                                              for _, m in mrm], True):
             out.append(Trigger(t, 'emergency', 'MRM'))
-    em = msgs.get(TOPICS['emergency'], [])
+    em = msgs.get(T['emergency'], [])
     if em:
         for t in edges([t for t, _ in em], [m.emergency for _, m in em], True):
             out.append(Trigger(t, 'emergency', 'emergency_cmd'))
-    state = msgs.get(TOPICS['state'], [])
-    board = msgs.get(TOPICS['board'], [])
+    state = msgs.get(T['state'], [])
+    board = msgs.get(T['board'], [])
     if state:
         bt = np.array([t for t, _ in board]) if board else np.zeros(0)
         for t in edges([t for t, _ in state], [m.valid for _, m in state], False):
@@ -493,14 +497,14 @@ def triggers_from_bag(msgs: Dict[str, list], board_source: str = 'auto',
     # clock to be the host's; board_time='receive' is the fallback when it is
     # not (and then the reaction reads short by the detector's latency).
     used = 'none'
-    truth = msgs.get(TOPICS['truth'], [])
-    odom = msgs.get(TOPICS['odom'], [])
+    truth = msgs.get(T['truth'], [])
+    odom = msgs.get(T['odom'], [])
     if truth and board_source in ('auto', 'truth'):
         tt = np.array([stamped(t, m.header) for t, m in truth])
         x = np.array([m.pose.position.x for _, m in truth])
         y = np.array([m.pose.position.y for _, m in truth])
         sp = window_speed(tt, x, y)
-        used = f"truth ({TOPICS['truth']})"
+        used = f"truth ({T['truth']})"
     elif board and odom and board_source in ('auto', 'detections'):
         bt = np.array([stamped(t, m.header) for t, m in board])
         bxy = np.array([[m.pose.position.x, m.pose.position.y] for _, m in board])
@@ -510,7 +514,7 @@ def triggers_from_bag(msgs: Dict[str, list], board_source: str = 'auto',
         x, y = board_in_world(bt, bxy, ot, oxy, oyaw)
         sp = window_speed(bt, x, y, half=0.4)
         tt = bt
-        used = f"detections ({TOPICS['board']} + odometry)"
+        used = f"detections ({T['board']} + odometry)"
     else:
         tt, sp = None, None
     if tt is not None:
@@ -568,20 +572,20 @@ def main(argv=None) -> int:
     ap.add_argument('--board-truth-topic', default=TOPICS['truth'],
                     help="simulation: the board's true pose; empty: detections only")
     args = ap.parse_args(argv)
-    TOPICS.update(board=args.board_topic, state=args.board_state_topic,
+    topics = dict(TOPICS, board=args.board_topic, state=args.board_state_topic,
                   truth=args.board_truth_topic)
 
     all_events: List[StopEvent] = []
     all_skipped: List[Skipped] = []
     for path in args.bag:
-        msgs = read_bag(path, list(TOPICS.values()))
-        speed = msgs[TOPICS['speed']]
+        msgs = read_bag(path, [t for t in topics.values() if t])
+        speed = msgs[topics['speed']]
         if not speed:
-            raise SystemExit(f'{path}: no {TOPICS["speed"]}')
+            raise SystemExit(f'{path}: no {topics["speed"]}')
         t0 = speed[0][0]
         trigs, used = triggers_from_bag(msgs, args.board_source,
-                                        board_time=args.board_time)
-        cmd = msgs[TOPICS['cmd']]
+                                        board_time=args.board_time, topics=topics)
+        cmd = msgs[topics['cmd']]
         events, skipped = analyse(
             [t - t0 for t, _ in speed], [m.longitudinal_velocity for _, m in speed],
             [Trigger(x.t - t0, x.kind, x.detail) for x in trigs],

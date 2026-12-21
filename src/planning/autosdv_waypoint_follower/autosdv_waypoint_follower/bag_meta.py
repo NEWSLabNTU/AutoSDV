@@ -115,7 +115,7 @@ def aligned_route_name(route_dir: str) -> str:
     return os.path.basename(os.path.normpath(route_dir))
 
 
-def build_meta(route_dir: str, car_id: str, team_id: str, git_commit: str,
+def build_meta(route_dir: str, car_id: str, git_commit: str,
                started: float = 0.0) -> dict:
     h = route_hashes(route_dir)
     return {
@@ -127,7 +127,6 @@ def build_meta(route_dir: str, car_id: str, team_id: str, git_commit: str,
         'route': h['route'],
         'route_kind': classify_route(route_dir),
         'car_id': car_id,
-        'team_id': team_id,
         'git_commit': git_commit,
         'recorded_at': started,
     }
@@ -164,31 +163,6 @@ def model_version(model: str) -> dict:
     except (OSError, subprocess.SubprocessError):
         pass
     return out
-
-
-def expected_controller(model: str) -> Optional[str]:
-    """The speed controller a TEAM model must run, its own speed_pid.py's SpeedPID; None for
-    any other model (the reference, autosdv_vehicle, runs its built-in controller). Only a
-    team's SpeedPID is graded, never AutoSDV's AckermannSpeedPID that every model ships."""
-    import re
-    if re.fullmatch(r'team[1-9][0-9]{0,2}_vehicle', str(model or '')):
-        return f'{model}_interface.speed_pid:SpeedPID'
-    return None
-
-
-def controller_problem(meta: Optional[dict]) -> Optional[str]:
-    """Why a bag's recorded speed controller is not its team model's own SpeedPID, or None."""
-    want = expected_controller((meta or {}).get('vehicle_model'))
-    if want is None:
-        return None
-    got = (meta or {}).get('speed_controller_class')
-    if not got:
-        return (f'no speed controller recorded for {meta.get("vehicle_model")}: its own SpeedPID '
-                f'({want}) cannot be shown to have run (record with record_waypoint_run)')
-    if got != want:
-        return (f'speed controller {got}, not the team\'s own {want}: only the model\'s '
-                'speed_pid.py SpeedPID is graded')
-    return None
 
 
 def read_sidecar(bag_dir: str) -> Optional[dict]:

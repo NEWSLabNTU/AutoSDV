@@ -18,7 +18,7 @@
     plant, autosdv_waypoint_follower's straight driver):
       vehicle_bench_plant (starts at truth_dir's start_pose)
         -> mock_aruco_camera renders truth_dir's boards from the TRUE pose
-        -> the real ar_tag_based_localizer on the stage-1 map (course_dir)
+        -> the real ar_tag_based_localizer on the stage-1 map (map_dir)
       bench_straight_driver stands in for the operator's transmitter: once survey-align
       says ready, it drives the plant straight for `distance` m. It refuses to
       run where the actuator publishes (the car).
@@ -30,7 +30,7 @@
 <launch>
   <arg name="vehicle_id"
        description="REQUIRED: which car, car_a, car_b or car_c: individual_params/config/VEHICLE_ID (calibration, autosdv_vehicle/actuator.param.yaml, autosdv.preset.yaml, whose sensor_suite the kit uses)"/>
-  <arg name="course_dir" description="the stage-1 map directory (SURVEY/stage1)"/>
+  <arg name="map_dir" description="the stage-1 map directory (SURVEY/stage1)"/>
   <arg name="bench" default="false" description="true: the vehicle bench, no car"/>
 
   <!-- bench only -->
@@ -85,7 +85,7 @@
       <arg name="vehicle_id" value="$(var vehicle_id)"/>
     </include>
     <include file="$(find-pkg-share autosdv_aruco_localization)/launch/aruco_localization.launch.xml">
-      <arg name="course_dir" value="$(var course_dir)"/>
+      <arg name="map_dir" value="$(var map_dir)"/>
       <arg name="ar_tag_container" value="/sensing/camera/zedxm/zed_container"/>
       <arg name="launch_start_pose_init" value="false"/>
     </include>
@@ -94,7 +94,7 @@
   <!-- ===== the bench ===== -->
   <group if="$(var bench)">
     <include file="$(find-pkg-share autosdv_aruco_localization)/launch/aruco_localization.launch.xml">
-      <arg name="course_dir" value="$(var course_dir)"/>
+      <arg name="map_dir" value="$(var map_dir)"/>
       <arg name="ar_tag_container" value=""/>
       <arg name="launch_start_pose_init" value="false"/>
     </include>
@@ -110,7 +110,7 @@
     </node>
 
     <node pkg="autosdv_aruco_localization" exec="mock_aruco_camera" name="mock_aruco_camera" output="screen">
-      <param name="course_dir" value="$(var truth_dir)"/>
+      <param name="map_dir" value="$(var truth_dir)"/>
       <param name="rate" value="$(var camera_rate)"/>
     </node>
 

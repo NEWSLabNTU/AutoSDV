@@ -71,14 +71,14 @@ _SPEED_TAG_RE = re.compile(r'[ \t]*<tag\s+k="speed_limit"\s+v="[^"]*"\s*/>[ \t]*
 
 
 def normalized_osm(text: str) -> str:
-    """The lanelet2 file with every speed_limit tag removed: what the map hash covers,
-    so a team may retune the segment speeds after hand-in (lanelet_speed)."""
+    """The lanelet2 file with every speed_limit tag removed: what the map hash covers, so
+    the segment speeds can be retuned without changing the map's identity (lanelet_speed)."""
     return _SPEED_TAG_RE.sub('', text)
 
 
 def folder_hash(map_dir: str) -> str:
-    """One hash over the files that define the map, for the week-2 bag's metadata. The
-    lanelet file is hashed without its speed_limit tags, the one part a team may change."""
+    """One hash over the files that define the map, for a run bag's metadata. The lanelet
+    file is hashed without its speed_limit tags, so speeds are excluded from the map hash."""
     h = hashlib.sha256()
     for name in (PCD, LANELET, PROJECTOR):
         path = os.path.join(map_dir, name)

@@ -6,13 +6,13 @@
   any running waypoint stack, the vehicle bench included.
 -->
 <launch>
-  <arg name="course_dir"/>
+  <arg name="map_dir"/>
   <arg name="rviz" default="false"/>
   <arg name="viewer_display" default="$(env DISPLAY '')"
        description="the X display RViz opens on; `just aruco-map check` passes it, because the launch itself runs without DISPLAY (the ZED cannot have one)"/>
   <arg name="use_sim_time" default="false"/>
   <node pkg="autosdv_aruco_localization" exec="loc_check" name="loc_check" output="screen">
-    <param name="course_dir" value="$(var course_dir)"/>
+    <param name="map_dir" value="$(var map_dir)"/>
     <param name="use_sim_time" value="$(var use_sim_time)"/>
   </node>
   <!-- respawn: RViz sometimes starts with a black view ("Failed to create an OpenGL

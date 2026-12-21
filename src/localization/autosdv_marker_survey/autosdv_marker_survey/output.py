@@ -22,11 +22,11 @@ import yaml
 from autosdv_marker_survey.survey import SurveyedMarker
 
 
-def write_course(course_dir: str, markers: List[SurveyedMarker], origin_id: int,
+def write_map(map_dir: str, markers: List[SurveyedMarker], origin_id: int,
                  dictionary: str, marker_size: float, start_pose: Optional[dict],
                  info: dict) -> List[str]:
-    os.makedirs(course_dir, exist_ok=True)
-    path = os.path.join(course_dir, 'route.yaml')
+    os.makedirs(map_dir, exist_ok=True)
+    path = os.path.join(map_dir, 'route.yaml')
     if os.path.exists(path):
         with open(path) as f:
             marker_map = yaml.safe_load(f) or {}
@@ -75,12 +75,12 @@ def write_course(course_dir: str, markers: List[SurveyedMarker], origin_id: int,
             'sd_yaw_deg': None if m.sd_yaw_deg is None else round(m.sd_yaw_deg, 3),
             'flags': m.flags} for m in markers],
     }
-    with open(os.path.join(course_dir, 'survey_report.yaml'), 'w') as f:
+    with open(os.path.join(map_dir, 'survey_report.yaml'), 'w') as f:
         yaml.safe_dump(report, f, sort_keys=False, default_flow_style=None)
 
-    written = [path, os.path.join(course_dir, 'survey_report.yaml')]
+    written = [path, os.path.join(map_dir, 'survey_report.yaml')]
     from autosdv_aruco_localization.marker_map import write_map_files
-    written += write_map_files(course_dir)
+    written += write_map_files(map_dir)
     return written
 
 

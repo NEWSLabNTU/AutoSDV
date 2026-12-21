@@ -4,10 +4,10 @@ The lanelet2 file's `speed_limit` tag (km/h) is Autoware's per-segment speed. Ev
 road lanelet of the loop must carry one, above 0 and at most MAX_KMH (the speed-limits
 requirement of `check_lanelet`).
 
-A team tunes the segment speeds in week 2, after the map is handed in, so the speeds are
-the one part of the lanelet file allowed to change: `normalized_osm` drops every
-`speed_limit` tag before the map is hashed (mapdir.folder_hash), and `set_speeds` edits
-the tags in place, text only, leaving every other byte of the file as it was.
+The speeds are the one part of the lanelet file excluded from the map hash, so they can be
+retuned without changing the map's identity: `normalized_osm` drops every `speed_limit` tag
+before the map is hashed (mapdir.folder_hash), and `set_speeds` edits the tags in place,
+text only, leaving every other byte of the file as it was.
 
     lanelet_speed MAP_DIR                       list the lanelets and their limits
     lanelet_speed MAP_DIR --corners 4           every corner lanelet to 4 km/h

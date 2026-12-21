@@ -28,7 +28,7 @@ from autosdv_aruco_localization.marker_map import load_marker_map
 class StartPoseInit(Node):
     def __init__(self):
         super().__init__('start_pose_init')
-        self.declare_parameter('course_dir', '')
+        self.declare_parameter('map_dir', '')
         # position and yaw uncertainty of a car placed in a taped box
         self.declare_parameter('position_std', 0.2)
         self.declare_parameter('yaw_std', math.radians(5.0))
@@ -38,10 +38,10 @@ class StartPoseInit(Node):
         self.declare_parameter('trigger_service',
                                '/localization/pose_twist_fusion_filter/trigger_node')
         gp = lambda k: self.get_parameter(k).value  # noqa: E731
-        course_dir = gp('course_dir')
-        if not course_dir or not os.path.isdir(course_dir):
-            raise RuntimeError(f'course_dir {course_dir!r} is not a directory')
-        self.start = load_marker_map(course_dir).start_pose
+        map_dir = gp('map_dir')
+        if not map_dir or not os.path.isdir(map_dir):
+            raise RuntimeError(f'map_dir {map_dir!r} is not a directory')
+        self.start = load_marker_map(map_dir).start_pose
         self.position_std = float(gp('position_std'))
         self.yaw_std = float(gp('yaw_std'))
         self.z = float(gp('z'))

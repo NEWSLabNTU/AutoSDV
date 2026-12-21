@@ -100,16 +100,16 @@ class PoseHistory:
 class LocCheck(Node):
     def __init__(self):
         super().__init__('loc_check')
-        self.declare_parameter('course_dir', '')
+        self.declare_parameter('map_dir', '')
         self.declare_parameter('trail_spacing', 0.05)   # [m]
         self.declare_parameter('fixes_shown', 30)
         self.declare_parameter('report_period', 10.0)   # [s]
         gp = lambda k: self.get_parameter(k).value  # noqa: E731
-        course_dir = gp('course_dir')
-        if not course_dir or not os.path.isdir(course_dir):
-            raise RuntimeError(f'course_dir {course_dir!r} is not a directory')
-        self.course_dir = course_dir
-        self.path, path_file = map_path(course_dir)
+        map_dir = gp('map_dir')
+        if not map_dir or not os.path.isdir(map_dir):
+            raise RuntimeError(f'map_dir {map_dir!r} is not a directory')
+        self.map_dir = map_dir
+        self.path, path_file = map_path(map_dir)
         if self.path is None:
             self.get_logger().info(f'{path_file} not found (a survey without a route): no path '
                                    'drawn, no off-path check')
@@ -271,7 +271,7 @@ def main(args=None):
         text = f'loc_check: {node.summary()}'
         print(text, flush=True)
         try:
-            with open(os.path.join(node.course_dir, 'loc_check_summary.txt'), 'a') as f:
+            with open(os.path.join(node.map_dir, 'loc_check_summary.txt'), 'a') as f:
                 f.write(text + '\n')
         except OSError:
             pass

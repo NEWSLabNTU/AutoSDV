@@ -12,7 +12,7 @@ That is the survey (stage 1): it fixes where the boards stand
 relative to one another. **Optionally**, `just aruco-map align` puts the
 result into the START-BOX frame from one straight drive along the taped first
 leg (`autosdv_marker_survey/align.py`). No route takes part: every route taped
-from that start box runs on the result, and `align.write_route_course` combines
+from that start box runs on the result, and `align.write_route_map` combines
 it with one route's path for a run (`just aruco-map align`, then
 `just waypoint stack VEHICLE_ID route:=NAME`).
 
@@ -127,7 +127,7 @@ and yaw uncertainty, and lean from vertical (`tilt_deg`; the orientation also sp
 `roll_deg`). It flags markers seen fewer than 3
 times, with more than 5 cm or 1° of uncertainty, or tilted more than 10°.
 `survey_data.npz` keeps the recording's keyframes and detections, so
-`just aruco-map solve courses/my_hall [--origin ID]` can solve it again
+`just aruco-map solve maps/my_hall [--origin ID]` can solve it again
 without the car (another `--origin` re-expresses the map in that board's frame).
 
 ## Driving the survey

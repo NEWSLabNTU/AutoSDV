@@ -21,7 +21,7 @@
   aligned survey or a waypoint route, the taped start box.
 -->
 <launch>
-  <arg name="course_dir" description="the marker map: a survey directory or a waypoint route"/>
+  <arg name="map_dir" description="the marker map: a survey directory or a waypoint route"/>
   <arg name="vehicle_id"
        description="REQUIRED: which car, car_a, car_b or car_c: individual_params/config/VEHICLE_ID (calibration, autosdv_vehicle/actuator.param.yaml, autosdv.preset.yaml, whose sensor_suite the kit uses)"/>
   <arg name="rviz" default="false" description="open RViz on the check (`just aruco-map check` sets it when DISPLAY is set)"/>
@@ -70,12 +70,12 @@
   </include>
 
   <include file="$(find-pkg-share autosdv_aruco_localization)/launch/aruco_localization.launch.xml">
-    <arg name="course_dir" value="$(var course_dir)"/>
+    <arg name="map_dir" value="$(var map_dir)"/>
     <arg name="ar_tag_container" value="/sensing/camera/zedxm/zed_container"/>
   </include>
 
   <include file="$(find-pkg-share autosdv_aruco_localization)/launch/loc_check.launch.xml">
-    <arg name="course_dir" value="$(var course_dir)"/>
+    <arg name="map_dir" value="$(var map_dir)"/>
     <arg name="rviz" value="$(var rviz)"/>
     <arg name="viewer_display" value="$(var viewer_display)"/>
   </include>

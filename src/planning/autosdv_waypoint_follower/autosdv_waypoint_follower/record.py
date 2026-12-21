@@ -1,13 +1,13 @@
 """record_waypoint_run: a waypoint run's bag, with what it ran.
 
-    record_waypoint_run --car A --team ID [--vehicle-model my_vehicle] [--name NAME] [--route-dir DIR] [--bench]
+    record_waypoint_run --car A [--vehicle-model my_vehicle] [--name NAME] [--route-dir DIR] [--bench]
 
 Records bag_meta.RECORD_TOPICS plus two topics this tool makes itself:
 
     /waypoint_record/camera/image/compressed   the ZED's own compressed stream, thinned to
                                     10 Hz and resized to 960 x 600 (JPEG)
     /waypoint_record/meta           a latched JSON String: route name and
-                                    hashes, car, team, git commit, the vehicle
+                                    hashes, car, git commit, the vehicle
                                     model and its source's commit
 
 and writes the same JSON beside the bag as record_meta.json.
@@ -202,7 +202,6 @@ def string_param(node_name: str, param: str, timeout: float = 15.0) -> Optional[
 def main(argv=None):
     ap = argparse.ArgumentParser(description='Record a waypoint run: the bag and its metadata.')
     ap.add_argument('--car', required=True, help='car ID: A, B or C')
-    ap.add_argument('--team', required=True, help='team ID')
     ap.add_argument('--vehicle-model', default='autosdv_vehicle',
                     help='the vehicle model the stack runs (default the reference, autosdv_vehicle)')
     ap.add_argument('--name', default='', help='bag name (default: the time)')
@@ -235,20 +234,16 @@ def main(argv=None):
         print(f'record_waypoint_run: route {route} has no {missing}; write the path first '
               '(the marker survey does not write it), then record', file=sys.stderr)
         return 2
-    meta = bm.build_meta(route, args.car, args.team, commit, time.time())
+    meta = bm.build_meta(route, args.car, commit, time.time())
     meta['git_dirty'] = dirty
     meta['route_dir'] = os.path.abspath(route)
     meta.update(bm.model_version(args.vehicle_model))
     meta['speed_controller_class'] = controller or ''
-    bad = bm.controller_problem(meta)
-    if bad:
-        print(f'record_waypoint_run: {bad}', file=sys.stderr)
-        return 2
     if args.bench:
         meta['bench'] = True
     meta_json = json.dumps(meta, sort_keys=True)
     print(f'route {meta["dir_name"]} ({meta["route_kind"]})  route_hash {meta["route_hash"][:12]}  '
-          f'car {args.car}  team {args.team}  commit {commit[:10]}{"+dirty" if dirty else ""}  '
+          f'car {args.car}  commit {commit[:10]}{"+dirty" if dirty else ""}  '
           f'model {args.vehicle_model} {meta["vehicle_model_commit"][:10] or "(no git)"}'
           f'{"+dirty" if meta["vehicle_model_dirty"] else ""}')
 

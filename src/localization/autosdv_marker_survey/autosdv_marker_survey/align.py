@@ -46,7 +46,7 @@ path), the lanelet2 map and ar_tag.param.yaml
 (autosdv_aruco_localization.marker_map), map_projector_info.yaml, and
 align_report.txt. The stage-1 result is kept in <survey>/stage1/.
 
-A run adds its route afterwards: write_route_course() combines an aligned survey
+A run adds its route afterwards: write_route_map() combines an aligned survey
 with a route template (the route's path, byte for byte, so check-bags' route hash
 matches; its laps, v_ref, start_pose) into a map directory of its own.
 """
@@ -504,8 +504,8 @@ def write_samples(path: str, samples: Sequence[Sample]) -> None:
                     f'{s.pitch:.6f},{s.speed:.4f},{s.std_xy:.5f}\n')
 
 
-def is_aligned(course_dir: str) -> bool:
-    p = os.path.join(course_dir, 'route.yaml')
+def is_aligned(map_dir: str) -> bool:
+    p = os.path.join(map_dir, 'route.yaml')
     if not os.path.isfile(p):
         return False
     with open(p) as f:
@@ -588,7 +588,7 @@ def write_aligned(survey_dir: str, a: Alignment, report: str,
     header = (f'# ALIGNED {stamp} by `just aruco-map align` (autosdv_marker_survey/align.py).\n'
               f'# The markers are the stage-1 survey ({STAGE1_DIR}/route.yaml) in the START-BOX\n'
               '# frame: origin at the car\'s start pose, x along the straight drive, y to its\n'
-              '# left, z up. No route: a run adds its own (write_route_course).\n'
+              '# left, z up. No route: a run adds its own (write_route_map).\n'
               f'# {REPORT_FILE} says how well the drive fixed it. Re-surveying (`just aruco-map scan`)\n'
               '# into this directory drops the alignment; align again after it.\n')
     written = []
@@ -615,7 +615,7 @@ def write_aligned(survey_dir: str, a: Alignment, report: str,
 MAP_FILES = ('lanelet2_map.osm', 'ar_tag.param.yaml', 'map_projector_info.yaml')
 
 
-def write_route_course(survey_dir: str, route_dir: str, out_dir: str) -> List[str]:
+def write_route_map(survey_dir: str, route_dir: str, out_dir: str) -> List[str]:
     """A route to run: the aligned survey's boards and map with the route's path.
 
     out_dir/route.yaml holds the route template's ROUTE_KEYS (path, laps, v_ref,

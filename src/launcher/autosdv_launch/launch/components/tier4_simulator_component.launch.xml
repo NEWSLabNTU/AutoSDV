@@ -1,6 +1,6 @@
 <!-- autoware_launch launch/components/tier4_simulator_component.launch.xml (1.5.0), AutoSDV: find-pkg-share autosdv_launch instead of autoware_launch -->
-<!-- So in localization_sim_mode:=pose_twist_estimator the simulator's EKF loads
-     autosdv_launch's ekf_localizer.param.yaml, which is NOT stock (its header lists the
+<!-- With localization_sim_mode:=pose_twist_estimator, the simulator's EKF loads
+     autosdv_launch's ekf_localizer.param.yaml, which is not stock (its header lists the
      changes: gates opened, process noise raised). -->
 <launch>
   <arg name="launch_dummy_perception"/>

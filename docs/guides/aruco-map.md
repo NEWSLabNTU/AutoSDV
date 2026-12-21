@@ -142,7 +142,7 @@ for the heading. `marker_survey_align_solve DIR [--force]` re-solves a recorded
 drive without the car.
 
 The aligned map has no path: every route taped from that start box runs on it.
-`autosdv_marker_survey.align.write_route_course(SURVEY, ROUTE, OUT)` combines
+`autosdv_marker_survey.align.write_route_map(SURVEY, ROUTE, OUT)` combines
 it with one route (the route's `path.csv` byte for byte, its laps, `v_ref` and
 start pose; the survey's boards and map) into a map directory of its own.
 (`--route NAME`, from when an alignment copied a route in, still works and
@@ -168,7 +168,7 @@ max 4.9 cm, yaw max 1.3°.
 The localization runs on the vehicle bench with `mock_aruco_camera`, which
 renders a map's boards from the simulated car's true pose for the real
 localizer: `just waypoint bench camera:=mock route_dir:=DIR`, and
-`loc_check.launch.xml course_dir:=DIR` beside it. On the default U-turn (`just waypoint make-uturn`) at rest:
+`loc_check.launch.xml map_dir:=DIR` beside it. On the default U-turn (`just waypoint make-uturn`) at rest:
 15 fixes/s, fix vs odometry p95 0.5 cm. The alignment on the bench:
 `python3 scripts/testing/localization/align_bench.py --run`.
 

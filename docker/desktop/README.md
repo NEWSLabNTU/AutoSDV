@@ -157,7 +157,7 @@ to `play_launch`, not to `docker run`.
 
 ## Handing the files out offline
 
-Fifty laptops pulling from Docker Hub at once does not work: the amd64 image is
+Many laptops pulling from Docker Hub at once does not work: the amd64 image is
 **14.34 GB compressed** and the arm64 image **5.37 GB** (measured on the
 prebuilt image, now `:sim`; the current `desktop`, which drops the build, has
 not been re-measured), and Docker Hub rate limits per address. Export once,
@@ -174,8 +174,8 @@ OUT_DIR=/srv/autosdv ROSBAG=0 ./docker/desktop/export-images.sh # images only
 the lab: half the workshop is `ros2 bag play`, and a user who has loaded the
 image but has no recording is stuck exactly as badly as one who never got the
 image -- except that it looks like their own mistake.
-`outdoor_20251226_153115.zip` is 1.7 GB, so fifty copies is another 85 GB that
-would otherwise cross the campus uplink one user at a time.
+`outdoor_20251226_153115.zip` is 1.7 GB, and every copy would otherwise cross
+the site uplink, one user at a time.
 
 The script looks for the archive in four places before it will download
 anything: `ROSBAG_ZIP=`, the output directory, `data/rosbags/`, and an unpacked
@@ -187,7 +187,7 @@ reading the share URL out of `scripts/rosbag/download-test-rosbag.sh` rather
 than repeating it.
 
 `serve-images.sh` lists what it is about to serve, with sizes, so an export that
-did not finish is visible before fifty people start downloading, and prints the
+did not finish is visible before many people start downloading, and prints the
 URL for every usable interface -- a machine handing out files usually has
 several addresses and only one of them is the one users can reach. Docker
 and virtual bridges are filtered out. `PORT=8080` overrides the port.
@@ -222,7 +222,7 @@ opens. `ROSBAG=1` forces it if a workspace needs both.
 ### User instructions
 
 Two files are published, named for the laptop rather than for the instruction
-set, because "arm64" is not something to ask a room of fifty to determine about
+set, because "arm64" is not something to ask a room of many users to determine about
 themselves:
 
 | Their laptop | File |
@@ -248,7 +248,7 @@ docker load -i AutoSDV-for-Windows-Linux-and-Intel-Mac.tar.gz
 docker images jerry73204/autosdv
 ```
 
-`SERVER` is the teaching laptop's address on the classroom network -- its real
+`SERVER` is the serving laptop's address on the shared lab network -- its real
 address, not `localhost`. `ip addr` on Linux, `ipconfig getifaddr en0` on
 macOS. They can equally click the link in a browser and load the file from
 their Downloads folder.

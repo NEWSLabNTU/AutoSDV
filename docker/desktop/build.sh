@@ -99,7 +99,7 @@ docker build \
 # THIS IS NOT FREE, which is why it is opt-in:
 #
 #   * one layer means no parallel download and no per-layer resume. A pull that
-#     dies at 90% on classroom wifi restarts from zero. With 50 users on one
+#     dies at 90% on shared lab wifi restarts from zero. With many users on one
 #     access point that is the difference between a slow morning and a lost one.
 #   * every later rebuild re-pushes the whole image; nothing is shared with the
 #     previous tag.

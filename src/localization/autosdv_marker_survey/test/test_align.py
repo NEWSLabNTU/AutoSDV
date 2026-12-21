@@ -180,7 +180,7 @@ def test_written_map_has_no_route_and_a_run_adds_one(tmp_path):
     assert 'path' not in y and 'route' not in y['alignment'] and not (d / 'path.csv').exists()
     # a run combines it with a route: the route's path byte for byte, its keys, the boards
     run = tmp_path / 'run'
-    al.write_route_course(str(d), ROUTE, str(run))
+    al.write_route_map(str(d), ROUTE, str(run))
     assert (run / 'path.csv').read_bytes() == open(os.path.join(ROUTE, 'path.csv'), 'rb').read()
     r = yaml.safe_load((run / 'route.yaml').read_text())
     route = yaml.safe_load(open(os.path.join(ROUTE, 'route.yaml')))
@@ -191,14 +191,14 @@ def test_written_map_has_no_route_and_a_run_adds_one(tmp_path):
         assert (run / name).read_bytes() == (d / name).read_bytes()
     # an unaligned survey, or a route that does not start at the start box, is refused
     with pytest.raises(ValueError, match='not aligned'):
-        al.write_route_course(s1, ROUTE, str(tmp_path / 'run2'))
+        al.write_route_map(s1, ROUTE, str(tmp_path / 'run2'))
     off = tmp_path / 'off_route'
     shutil.copytree(ROUTE, off)
     rc = yaml.safe_load((off / 'route.yaml').read_text())
     rc['start_pose'] = {'x': 1.0, 'y': 0.0, 'yaw': 0.0}
     (off / 'route.yaml').write_text(yaml.safe_dump(rc))
     with pytest.raises(ValueError, match='start_pose'):
-        al.write_route_course(str(d), str(off), str(tmp_path / 'run3'))
+        al.write_route_map(str(d), str(off), str(tmp_path / 'run3'))
     assert (d / 'align_report.txt').read_text().startswith('survey-align ALIGNED')
     # aligned: stage 2 again localizes on the kept stage-1 map, never on its own output
     assert al.prepare_stage1(str(d)) == s1
@@ -206,7 +206,7 @@ def test_written_map_has_no_route_and_a_run_adds_one(tmp_path):
     # a new stage 1 into the same directory drops the alignment
     from autosdv_marker_survey import output
     from autosdv_marker_survey.survey import SurveyedMarker
-    output.write_course(str(d), [SurveyedMarker(24, 0, 0, 0.25, 0, 0, 5, 0.1)], 24, 'DICT_5X5_1000',
+    output.write_map(str(d), [SurveyedMarker(24, 0, 0, 0.25, 0, 0, 5, 0.1)], 24, 'DICT_5X5_1000',
                         0.38, None, {'keyframes': 5, 'reproj_rms_px': 0.1})
     assert not al.is_aligned(str(d))
 

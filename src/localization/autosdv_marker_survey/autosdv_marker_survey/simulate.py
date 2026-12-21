@@ -95,11 +95,11 @@ def stage1_map(truth: Dict[int, Tuple[float, ...]], origin_id: int):
     the floor normal from the car's poses (the world's z), the origin below the
     origin board's centre, x the horizontal part of the way it faces. Returns
     (route.yaml marker entries, T_world_stage1)."""
-    from autosdv_marker_survey.survey import course_frame, to_course
+    from autosdv_marker_survey.survey import survey_frame, to_survey_frame
     Ts = {mid: marker_T(*p) for mid, p in truth.items()}
-    frame = course_frame(Ts[origin_id], np.zeros(3), np.array([0.0, 0.0, 1.0]))
-    surveyed = to_course(Ts, {}, frame)
+    frame = survey_frame(Ts[origin_id], np.zeros(3), np.array([0.0, 0.0, 1.0]))
+    surveyed = to_survey_frame(Ts, {}, frame)
     markers = [{'id': m.id, 'x': round(m.x, 4), 'y': round(m.y, 4), 'z': round(m.z, 4),
                 'yaw': round(m.yaw, 5), 'pitch': round(m.pitch, 5), 'roll': round(m.roll, 5)}
                for m in surveyed]
-    return markers, frame.T_world_course
+    return markers, frame.T_world_survey

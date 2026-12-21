@@ -5,7 +5,7 @@ matched to the camera's tracking pose (the ZED's odometry); frames that move
 or show a new marker become keyframes, and every marker is placed in the map
 the moment it is first seen -- the log names each new id, and ~/markers shows
 the live map in RViz. At the end (Ctrl-C, or the ~/save service) the whole
-recording is bundle-adjusted and the map is written to `course_dir`, in
+recording is bundle-adjusted and the map is written to `map_dir`, in
 the frame of the marker `origin_id` (survey.py's docstring has the
 convention).
 
@@ -17,7 +17,7 @@ convention).
        ~/debug/image                  the processed frames with the detections drawn
                                       (only while something subscribes; viewer:=true
                                       in the launch file opens rqt_image_view on it)
-       course_dir/route.yaml, lanelet2_map.osm, ar_tag.param.yaml,
+       map_dir/route.yaml, lanelet2_map.osm, ar_tag.param.yaml,
        survey_report.yaml, survey_data.npz (re-solve with marker_survey_solve)
 """
 
@@ -76,7 +76,7 @@ class MarkerSurveyNode(Node):
         d = SurveySettings(marker_size=0.0)
         P = self.declare_parameter
         P('origin_id', -1)
-        P('course_dir', '')
+        P('map_dir', '')
         P('dictionary', boards.DICTIONARY)
         P('marker_size', boards.MARKER_SIZE)
         P('image_topic', '/sensing/camera/zedxm/rgb/color/rect/image')
@@ -98,9 +98,9 @@ class MarkerSurveyNode(Node):
         gp = lambda k: self.get_parameter(k).value  # noqa: E731
 
         self.origin_id = int(gp('origin_id'))
-        self.course_dir = gp('course_dir')
-        if self.origin_id < 0 or not self.course_dir:
-            raise RuntimeError('set origin_id (the marker that defines the map frame) and course_dir')
+        self.map_dir = gp('map_dir')
+        if self.origin_id < 0 or not self.map_dir:
+            raise RuntimeError('set origin_id (the marker that defines the survey frame) and map_dir')
         # empty / 0 (the launch file's defaults): the fleet's boards, config/boards.yaml
         self.dictionary = gp('dictionary') or boards.DICTIONARY
         marker_size = float(gp('marker_size')) or boards.MARKER_SIZE
@@ -150,7 +150,7 @@ class MarkerSurveyNode(Node):
             f'surveying {self.dictionary} markers; marker_size {self.settings.marker_size} m is the '
             "edge of the BLACK SQUARE, not the board: measure it (the fleet's boards: "
             f'{boards.MARKER_SIZE:g} m, config/boards.yaml). A wrong size scales every distance. '
-            f'Origin marker {self.origin_id}; map -> {self.course_dir}. Drive slowly past '
+            f'Origin marker {self.origin_id}; map -> {self.map_dir}. Drive slowly past '
             'every marker; Ctrl-C (or the ~/save service) solves and writes the map.')
 
     # ------------------------------------------------------------ inputs
@@ -327,13 +327,13 @@ class MarkerSurveyNode(Node):
         with self.lock:
             if self.survey is None or not self.survey.keyframes:
                 return False, 'nothing recorded'
-            os.makedirs(self.course_dir, exist_ok=True)
-            dump = os.path.join(self.course_dir, 'survey_data.npz')
+            os.makedirs(self.map_dir, exist_ok=True)
+            dump = os.path.join(self.map_dir, 'survey_data.npz')
             save_dump(dump, self.survey, self.dictionary, self.origin_id)
             log = self.get_logger().info
             log(f'wrote {dump}')
             try:
-                res = finish(self.survey, self.origin_id, self.dictionary, self.course_dir,
+                res = finish(self.survey, self.origin_id, self.dictionary, self.map_dir,
                              log=lambda s: [log(line) for line in str(s).splitlines()],
                              floor_offset=self.floor_offset)
             except ValueError as e:
@@ -342,10 +342,10 @@ class MarkerSurveyNode(Node):
                 return False, str(e)
         self.saved = True
         self.get_logger().info(
-            f'{self.course_dir} is a marker map in the origin board\'s frame. To put it in the '
-            f'start-box frame (for any route taped from that box): just aruco-map align {self.course_dir}')
+            f'{self.map_dir} is a marker map in the origin board\'s frame. To put it in the '
+            f'start-box frame (for any route taped from that box): just aruco-map align {self.map_dir}')
         flagged = [m.id for m in res['markers'] if m.flags]
-        return True, (f'{len(res["markers"])} markers written to {self.course_dir}'
+        return True, (f'{len(res["markers"])} markers written to {self.map_dir}'
                       + (f'; check {flagged}' if flagged else ''))
 
     def on_save(self, request, response):

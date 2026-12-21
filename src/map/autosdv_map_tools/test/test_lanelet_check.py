@@ -74,7 +74,7 @@ def test_speed_limit_row(tmp_path, bad):
 
 
 def test_width_corners_and_clearance_are_not_checked(tmp_path):
-    # a 0.4 m lane with 0.4 m corners used to fail; it is the team's choice now
+    # a 0.4 m lane with 0.4 m corners used to fail; it is the map author's choice now
     d = os.path.join(str(tmp_path), 'narrow')
     fixtures.write_map(d)
     with open(os.path.join(d, mapdir.LANELET), 'w') as f:

@@ -8,9 +8,10 @@
 Why a Python file: ROS 2 launch configurations leak into an included file. A caller that
 declares `speed_controller_class` (waypoint_follow.launch.xml does, default "": "the model's
 own") hands that "" to the model's file, where it beats the model's own
-`<arg name="speed_controller_class" default="teamN_vehicle_interface.speed_pid:SpeedPID">`
+`<arg name="speed_controller_class" default="my_vehicle_interface.speed_pid:SpeedPID">`
 (a default applies only to a configuration that is not set). The actuator then gets "" and
-falls back to its built-in AckermannSpeedPID: the team's SpeedPID never runs. XML has no
+falls back to its built-in AckermannSpeedPID: the model's own speed controller plug-in never
+runs. XML has no
 way to unset a configuration in Humble; UnsetLaunchConfiguration does it here, scoped, so the
 model's defaults apply.
 
