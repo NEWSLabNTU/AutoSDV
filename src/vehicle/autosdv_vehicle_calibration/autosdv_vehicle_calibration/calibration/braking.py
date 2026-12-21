@@ -398,7 +398,7 @@ def format_report(events: Sequence[StopEvent], skipped: Sequence[Skipped],
         f'worst reaction      {rec.worst_reaction:.2f} s   (from {", ".join(rec.reaction_from)})',
         f'worst a_eff         {rec.worst_a_eff:.2f} m/s^2 (from {", ".join(rec.decel_from)})',
         '',
-        'recommended, for board_pursuit_planner.param.yaml:',
+        'recommended stopping envelope:',
         f'  reaction_time:  {rec.reaction_time:.2f}   # worst {rec.worst_reaction:.2f} s '
         f'+ {rec.reaction_margin:.2f} s margin',
         f'  envelope_decel: {rec.envelope_decel:.2f}   # worst a_eff {rec.worst_a_eff:.2f} '
@@ -547,7 +547,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
         prog='braking_report',
         description='Reaction time and deceleration per stop, and the envelope_decel / '
-                    'reaction_time they support (board_pursuit_planner).')
+                    'reaction_time they support.')
     ap.add_argument('bag', nargs='+', help='rosbag2 directories (`just calibration record`)')
     ap.add_argument('--reaction-margin', type=float, default=0.2,
                     help='seconds added to the worst reaction [0.2]')

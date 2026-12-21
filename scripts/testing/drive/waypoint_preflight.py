@@ -78,7 +78,7 @@ MODE_NODES = {
 }
 # nodes that must NOT run: they would be a second publisher of a waypoint-stack topic
 FORBIDDEN = ['/control/trajectory_follower/controller_node_exe', '/dead_reckon_odometry',
-             '/board_pursuit_planner', '/speed_step_planner']
+             '/speed_step_planner']
 
 # topic: (label, fail below [Hz], warn below [Hz], modes)
 IMAGE = '/sensing/camera/zedxm/rgb/color/rect/image'

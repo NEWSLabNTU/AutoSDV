@@ -199,7 +199,7 @@ def test_generate_config(tmp_path):
         assert g[key].endswith('_cpu.json')
 
 
-def test_templates_are_plain_json_and_classroom_sized():
+def test_templates_are_plain_json_and_small_room_sized():
     for d, _, files in os.walk(TEMPLATES):
         for f in files:
             if f.endswith('.json'):

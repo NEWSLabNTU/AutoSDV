@@ -48,7 +48,7 @@ IMU's height below z = 0.
 four layers, later wins, key by key:
 
 1. GLIM's installed defaults, `/opt/ros/humble/share/glim/config/*.json`
-2. `common/` -- the classroom tuning, every sensor
+2. `common/` -- the small-room tuning, every sensor
 3. `vlp16/` or `robin_w/` -- the sensor family, picked from the LiDAR topic
    (`/sensing/lidar/velodyne_points` -> vlp16, `/sensing/lidar/iv_points` -> robin_w)
 4. what only the bag knows: the LiDAR and IMU topics, `T_lidar_imu` from the bag's own
@@ -57,7 +57,7 @@ four layers, later wins, key by key:
 Files here hold only the keys they change, as plain JSON. The generated directory is
 what ran, so read that, not this, when a map looks wrong.
 
-The tuning is for a classroom, about 10 x 15 m, driven at <= 0.8 m/s. GLIM's defaults
+The tuning is for a small indoor room, about 10 x 15 m, driven at <= 0.8 m/s. GLIM's defaults
 are for outdoor mapping over hundreds of metres.
 
 ## common/
@@ -79,7 +79,7 @@ are for outdoor mapping over hundreds of metres.
 | config_global_mapping_{gpu,cpu} | `max_implicit_loop_distance` | **15 m** (100 m) | candidate pairs for submap-to-submap factors; the room's diagonal is ~18 m and the drivable loop smaller, so every overlapping pair qualifies and nothing outside the room does |
 | | `submap_voxel_resolution`, `_max`, `_dmin`, `_dmax` | 0.25, 0.5, 2, 8 (0.5, 1.0, 5, 20) | as for odometry |
 | | `randomsampling_rate` | 0.15 GPU, 0.05 CPU (1.0, 0.2) | submaps are now ~10x denser (3 cm, no cap), so factors sample fewer of their points to keep the same cost |
-| config_global_mapping_pose_graph | `min_travel_dist` | **5 m** (50 m) | not selected by default; if someone switches to the pose-graph back end, its 50 m default gives a classroom loop no loop candidates at all (the golf cart's lesson) |
+| config_global_mapping_pose_graph | `min_travel_dist` | **5 m** (50 m) | not selected by default; if someone switches to the pose-graph back end, its 50 m default gives a small-room loop no loop candidates at all (the golf cart's lesson) |
 | | `max_neighbor_dist`, `vgicp_voxel_resolution`, `gicp_max_correspondence_dist` | 3, 0.5, 1.0 (5, 2.0, 2.0) | scaled to the room |
 
 ## vlp16/, robin_w/
@@ -94,7 +94,7 @@ change goes (the Robin-W's narrow field of view is the likely first one, once a 
 mapping bag exists).
 
 Preprocessing is deliberately left at GLIM's defaults (1.0 m random-grid cell, 10000
-points per scan, 0.5-100 m). Each of the obvious classroom changes was tried on the
+points per scan, 0.5-100 m). Each of the obvious small-room changes was tried on the
 outdoor bag and made odometry worse, measured against stock GLIM (17.4 m net travel,
 parked z jitter 1 mm):
 

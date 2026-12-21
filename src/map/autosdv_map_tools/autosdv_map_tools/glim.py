@@ -4,7 +4,7 @@
         --export--> OUT/raw_map.pcd (x y z intensity, GLIM world frame)
                     OUT/glim_report.yaml
 
-The config is generated per run: GLIM's installed defaults, then the classroom
+The config is generated per run: GLIM's installed defaults, then the small-room
 tuning in config/glim/common/, then the sensor family's files in config/glim/<family>/,
 then what only this bag knows -- its topics and its own LiDAR -> IMU transform.
 config/glim/README.md says what each override does.
