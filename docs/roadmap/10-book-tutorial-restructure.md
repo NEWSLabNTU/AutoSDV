@@ -95,7 +95,7 @@ it works; then take it apart to show what it did.
 The book has 40-odd figures, all of them hardware. The planning simulation page
 says "click **2D Pose Estimate** in the toolbar, then click and drag" and
 "in the AutowareStatePanel, click **AUTO**" — to a reader who has never opened
-RViz, those are names without referents. The original NTU lab deck had exactly
+RViz, those are names without referents. An earlier slide deck had exactly
 these screenshots and they were the most useful slides in it.
 
 ### 7. The install is a long unrewarded slog

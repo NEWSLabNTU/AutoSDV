@@ -205,8 +205,9 @@ that no one else has.
 
 **Upstream, unforked.** Pinned to a tag or a commit that names a stable release.
 There is no branch to follow — following one would silently move the pin — so
-these need no `branch` line in `.gitmodules`. Example: `zed-ros2-wrapper` at
-`humble-v5.0.0`.
+these need no `branch` line in `.gitmodules`. Example:
+`src/vehicle/external/autoware_manual_control` (`evshary/autoware_manual_control`),
+pinned to a commit.
 
 **Our forks** (`NEWSLabNTU/*`, `jerry73204/*`). These carry patches rebased onto
 an upstream stable version or `main`, and the patch series lives on a tracking
@@ -518,7 +519,7 @@ ring points too far up to meet the ground (a low vehicle can otherwise be
 configured with a ring aimed at the sky).
 
 **Map:** needs `occupancy_grid.yaml` + `.pgm` rather than a PCD; build with
-`just map grid-from-pcd` or `map-grid-from-bag`, validate with `just map check`.
+`just map grid-from-pcd` or `just map grid-from-bag`, validate with `just map check`.
 
 Design: `docs/design/mcl-user-setup-ux.md`. Diagnostics: the normaliser reports a
 missing scan, a missing TF, an all-non-finite scan, and an out-of-plane mount --
@@ -897,6 +898,11 @@ pose_source:=cuda_ndt  # Default: CUDA-accelerated NDT (1.3-1.6x faster, 57% les
 pose_source:=ndt       # Autoware NDT (OpenMP CPU, fallback)
 ndt_param_file:=FILE   # built-in NDT's parameters
 cuda_ndt_param_file:=FILE  # CUDA NDT's (empty: cuda_scan_matcher.param.yaml); an Autoware-format file works
+# pose_source_package defaults to "auto" and is derived from pose_source
+# (cuda_ndt -> cuda_ndt_matcher_launch, otherwise built-in NDT). Set it
+# explicitly only to plug in a third-party estimator. See
+# docs/design/localization-method-switching.md.
+pose_source:=mcl       # 2-D Monte-Carlo localization against an occupancy grid
 ```
 
 #### RC planning values follow vehicle_model
@@ -908,13 +914,6 @@ rc`); `vehicle_model:=sample_vehicle` gets Autoware's stock values. One helper,
 `autosdv_launch/vehicle_param.py`, resolves each path; launches reach it by including
 `launch/vehicle_param.launch.py`, not through `$(eval)`, because play_launch evaluates
 `$(eval)` without `__import__`. Control uses stock values.
-```bash
-# pose_source_package defaults to "auto" and is derived from pose_source
-# (cuda_ndt -> cuda_ndt_matcher_launch, otherwise built-in NDT). Set it
-# explicitly only to plug in a third-party estimator. See
-# docs/design/localization-method-switching.md.
-pose_source:=mcl       # 2-D Monte-Carlo localization against an occupancy grid
-```
 
 #### System Features
 ```bash

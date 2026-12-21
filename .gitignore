@@ -47,7 +47,7 @@ docs/tech/*.pdf
 setup/.state.json
 setup/.markers/
 
-# Recordings from `just bag record` and the waypoint recorder
+# Recordings from `just bag record`, `just map record`, `just calibration record` and `just twin record`
 /rosbags/
 
 # Marker surveys from `just aruco-map survey ORIGIN_ID` (dated directories, and latest)

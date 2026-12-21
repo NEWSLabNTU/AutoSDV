@@ -33,10 +33,9 @@ The default track is a 131.5 m straight with a speed profile of
 0 → 2 → 6 → 11 m/s at 2.5 m/s^2, 3 s holds, then a stop on the stop line at
 1.5 m/s^2. The ESC regenerates only lightly (a drag brake: 1.5-2.0 m/s^2 with road
 load, against 3.0-3.5 m/s^2 for its brake), and `AckermannSpeedPID` has no braking
-mode, so the default track brakes at what regeneration gives. Eight model variants
-(mass, friction, battery voltage, motor constant, ESC thresholds) are in
-`vehicle.yaml`; `variant:=` selects one, and coefficients tuned to one exact model
-should be checked against the others.
+mode, so the default track brakes at what regeneration gives. `vehicle.yaml` defines
+one model, `nominal`; the tests check it over a spread of plausible cars
+(`test/conftest.py` `SPREAD`) instead of a list of named variants.
 
 A set of reference coefficients (kp 7, ki 43, kd 1.5, integral limit 100, derivative
 alpha 0.15, `max_pwm_offset` 100, which is what makes 11 m/s reachable at all) are
@@ -48,7 +47,7 @@ alpha 0.15, `max_pwm_offset` 100, which is what makes 11 m/s reachable at all) a
 ```bash
 just sim rc                                                # production coefficients
 just sim rc "speed_controller_params:={kp_speed: 7.0, ki_speed: 43.0}"
-just sim rc track:=tmp/rc_sim/tracks/mine variant:=low_mu
+just sim rc track:=tmp/rc_sim/tracks/mine
 ```
 
 Autoware runs in planning-simulator mode (map, planning, control, system,
