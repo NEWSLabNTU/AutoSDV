@@ -943,7 +943,7 @@ thresholds of `docs/design/esc-pwm-model.md`, servo
 centre and ends, a measured steering ratio), `autosdv_vehicle/speed_controller.param.yaml` (the car's tuning of the default
 speed controller: gains, `esc_deadzone_compensation`, `drive_floor_pwm`; empty
 until tuned; `speed_controller_params:=` overrides it only on the launches that forward
-that argument to the vehicle interface (`just sim rc`, the Lab 2 and coach launches), not
+that argument to the vehicle interface (`just sim rc` and the waypoint follower), not
 on `just launch`, whose chain into Autoware's `vehicle.launch.xml` passes only `vehicle_id`
 and two converter arguments, so on the car edit this file), `autosdv_sensor_kit/` (calibration,
 IMU bias) and `autosdv.preset.yaml` (defaults for `sensor_model`,
