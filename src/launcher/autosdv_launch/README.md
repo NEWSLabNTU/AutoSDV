@@ -33,6 +33,13 @@ under descriptive names. `scripts/launch/diff-autoware-launch.sh --check-headers
 lists IDENTICAL / MODIFIED / MISSING / AUTOSDV-ONLY files and fails on a
 missing upstream file or a modified file without its header.
 
+`autoware/2.1.0/` holds the files that must differ on Autoware 2.1.0, at the same relative
+paths. A 2.1.0 build installs them over the base (`autosdv_cmake`); a 1.5.0 build ignores
+them. Each is 2.1.0's own file with AutoSDV's change applied, so a change to a base file that
+has a copy there goes into both. The same script checks them against the installed 2.1.0, and
+lists base files that differ in 2.1.0 and have no copy. `config/perception/` is not read on
+2.1.0 apart from the files named there: `docs/roadmap/17-autoware-2.1.0/2-launch-layer.md`.
+
 Two pairs of names are easy to confuse: `launch/logging_simulator.launch.xml` and
 `launch/planning_simulator.launch.xml` are the upstream copies, while
 `launch/logging_simulator.launch.yaml` is AutoSDV's own replay entry point (what

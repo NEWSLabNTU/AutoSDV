@@ -54,12 +54,32 @@ published TensorRT engine set is keyed by L4T — so the AGX Orin asset built on
 JetPack 6.2.1 (`orin-agx-orin-R36.4.4-...`) **misses** on a 6.2.2 board and the
 engines build locally until a 36.5 set is published.
 
+### Two Autoware versions, one tree
+
+`autoware.default` is 1.5.0; 2.1.0 is opt-in per checkout or per shell, each with its own
+workspace (`build/`, `install/`, `log/` for 1.5.0; `build-2.1.0/` ... for 2.1.0):
+
+```bash
+echo 2.1.0 > .autoware-version && direnv reload    # this checkout (gitignored)
+AUTOSDV_AUTOWARE_VERSION=2.1.0 direnv reload       # this shell; rm .autoware-version goes back
+just build && just test                            # refuse a shell that carries the other version
+```
+
+`get-version.sh autoware.<key>` reads the selected version's entry. Scripts source
+`scripts/env.sh`, never `/opt/autoware/<v>/setup.bash` or `install/setup.bash`.
+
+`config/` and `launch/` are 1.5.0's on both versions; a file that must differ on 2.1.0 lives
+at the same path under `<package>/autoware/2.1.0/`, and a 2.1.0 build installs it over the
+base (`autosdv_cmake`). **When you edit a base file that has a 2.1.0 copy, edit both.**
+`scripts/launch/diff-autoware-launch.sh --check-headers` checks the overlay against 2.1.0's own
+files. Status and open items: `docs/roadmap/17-autoware-2.1.0/`.
+
 ### Version Helper Scripts
 
 ```bash
 # Get a specific version value
 ./scripts/version/get-version.sh autosdv.version      # Returns "0.2.0"
-./scripts/version/get-version.sh autoware.version     # Returns "1.5.0"
+./scripts/version/get-version.sh autoware.version     # Returns "1.5.0" (the selected version)
 ./scripts/version/get-version.sh autoware.deb_amd64   # Returns the .deb filename
 
 # Export all versions as environment variables (bash; BASH_SOURCE-based)

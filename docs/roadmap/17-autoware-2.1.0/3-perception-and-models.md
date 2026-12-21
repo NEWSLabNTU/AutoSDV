@@ -16,9 +16,9 @@ build once and are reused.
 
 Done on the workstation (RTX 3090, amd64). The Orin half is phase 5.
 
-**Overrides.** 2.1.0's `component_perception` is included as it ships, and our three
-tunings reach it through `<let>` in the including scope, which outranks the nested
-`<arg default>`:
+**Overrides.** `autoware/2.1.0/launch/components/tier4_perception_component.launch.xml` is
+2.1.0's `component_perception`, and our three tunings are launch configurations set in it,
+which outrank the nested launches' `<arg default>`:
 
 | setting | value | how |
 |---|---|---|
@@ -26,9 +26,7 @@ tunings reach it through `<let>` in the including scope, which outranks the nest
 | ground filter | `non_ground_height_threshold` 0.10 | `autoware/2.1.0/config/.../scan_ground_filter.param.yaml`, by `<let scan_ground_filter_node_param_path>` |
 | mapless CenterPoint | `world_frame_id: base_link` | `autoware/2.1.0/config/.../centerpoint_common.param.yaml`, only when `use_mapless_mode` |
 
-Each was checked in the resolved launch model, on the node it is meant for. The 1.5.0
-copies moved to `autoware/1.5.0/config/`; the overlay macro now requires only `launch/`
-to have the same files in every version, since a config tree legitimately differs.
+Each was checked in the resolved launch model, on the node it is meant for.
 
 **Presets.** `lidar_only` and `minimal` run. Everything 2.1.0 has no lidar-only pipeline
 for stops the launch with a named reason (`launch/util/refuse.launch.py`):
@@ -52,9 +50,9 @@ now `autoware.versions."2.1.0".tensorrt_engine_abi`.
 **Simulators.** 2.1.0 moved dummy perception and the simulated perception modules out
 of `tier4_simulator_component` into `planning_simulator/perception_simulation.launch.xml`.
 Without it nothing publishes `/perception/object_recognition/objects`, the behavior path
-planner waits for it forever, and the RC and coach simulators never become autonomous.
-`launch/components/autosdv_simulator_component.launch.xml` (per version, same arguments)
-includes both on 2.1.0 and the stock component on 1.5.0.
+planner waits for it forever, and the RC simulator never becomes autonomous.
+The 2.1.0 overlay's `tier4_simulator_component.launch.xml` keeps 1.5.0's arguments and
+includes both.
 
 **Exit met** on amd64: each preset runs or refuses by name; the engines build once and
 are reused.

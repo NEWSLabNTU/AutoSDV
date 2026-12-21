@@ -44,7 +44,7 @@ exhibition VEHICLE_ID model="centerpoint":
         launch_system:=false \
         launch_map:=false \
         enable_zed_object_detection:=true \
-        rviz_config:="$(pwd)/install/autosdv_launch/share/autosdv_launch/rviz/mapless.rviz" \
+        rviz_config:="${AUTOSDV_WS_INSTALL}/autosdv_launch/share/autosdv_launch/rviz/mapless.rviz" \
         lidar_detection_model:=centerpoint/{{ model }}
 
 # Check that everything the COSS demo needs is present
@@ -53,12 +53,13 @@ check:
     set -uo pipefail
     ok=0
     check() { if eval "$2"; then printf '  \033[32mok\033[0m   %s\n' "$1"; else printf '  \033[31mMISSING\033[0m %s\n' "$1"; ok=1; fi; }
+    ws="{{ repo }}/install$("{{ repo }}/scripts/version/get-version.sh" autoware.workspace_suffix)"
     echo "COSS NDT demo prerequisites:"
     check "rosbag  {{ bag }}"        '[[ -f "{{ bag }}/metadata.yaml" ]]'
     check "map     {{ map }}"        '[[ -f "{{ map }}/pointcloud_map.pcd" ]]'
-    check "workspace built"          '[[ -x "{{ repo }}/install/cuda_ndt_matcher/lib/cuda_ndt_matcher/cuda_ndt_matcher" ]]'
-    if [[ -x "{{ repo }}/install/cuda_ndt_matcher/lib/cuda_ndt_matcher/cuda_ndt_matcher" ]]; then
-        size=$(stat -c%s "{{ repo }}/install/cuda_ndt_matcher/lib/cuda_ndt_matcher/cuda_ndt_matcher")
+    check "workspace built"          '[[ -x "$ws/cuda_ndt_matcher/lib/cuda_ndt_matcher/cuda_ndt_matcher" ]]'
+    if [[ -x "$ws/cuda_ndt_matcher/lib/cuda_ndt_matcher/cuda_ndt_matcher" ]]; then
+        size=$(stat -c%s "$ws/cuda_ndt_matcher/lib/cuda_ndt_matcher/cuda_ndt_matcher")
         if (( size > 50000000 )); then
             printf '  \033[33mwarn\033[0m %s\n' "cuda_ndt_matcher looks like a debug build ($((size/1000000)) MB); run 'just build'"
         else

@@ -74,7 +74,7 @@ vehicle-check:
     just --justfile {{swb}}/src/autoware_isaac_bridge/justfile vehicle-check \
         ego:=$PWD/{{twin}}/isaac/ego.yaml out:=$out \
         spec:=$PWD/{{spec}} vehicle_model:=autosdv_vehicle sensor_model:=autosdv_sensor_kit \
-        config_dir:=$PWD/install/individual_params/share/individual_params/config/twin/autosdv_sensor_kit
+        config_dir:=$AUTOSDV_WS_INSTALL/individual_params/share/individual_params/config/twin/autosdv_sensor_kit
 
 # The COSS world for Isaac, from the scan (scenario-world-bridge scripts/ntu_twin, site coss):
 # the map cloud coloured from the survey's originals, its ground (DTM and orthophoto), the

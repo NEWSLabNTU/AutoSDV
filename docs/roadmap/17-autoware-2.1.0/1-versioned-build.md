@@ -44,7 +44,6 @@
 ## Still hard-coded (left for later phases)
 
 - `docker/desktop/*`: the image is built on 1.5.0.
-- `scripts/testing/lab2/*`: Lab 2 runs on 1.5.0 from its release tags.
 - `scripts/2dlidar/*` (14 files): research scripts.
 - `setup/scripts/install-tensorrt*.sh`: install `nvidia_amd64.tensorrt_engine_abi` (1.5.0's).
 
