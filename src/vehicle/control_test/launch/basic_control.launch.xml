@@ -2,7 +2,7 @@
 <launch>
   <!-- Arguments -->
   <arg name="vehicle_id"
-       description="REQUIRED: which car, car_a, car_b or car_c: individual_params/config/VEHICLE_ID (calibration, autosdv_vehicle/actuator.param.yaml)"/>
+       description="REQUIRED: which car, car_a, car_b or car_c: individual_params/config/VEHICLE_ID (calibration, autosdv_vehicle/actuator.param.yaml and speed_controller.param.yaml)"/>
   <arg name="vehicle_model" default="autosdv_vehicle"/>
   <arg name="sensor_model" default="autosdv_sensor_kit"/>
   <arg name="config_dir" default="$(find-pkg-share individual_params)/config/$(var vehicle_id)/autosdv_sensor_kit"/>
@@ -68,6 +68,10 @@
       <param from="$(find-pkg-share autosdv_vehicle_interface)/params/actuator.yaml"/>
       <param from="$(find-pkg-share autosdv_vehicle_description)/config/vehicle_info.param.yaml"/>
       <param from="$(find-pkg-share individual_params)/config/$(var vehicle_id)/autosdv_vehicle/actuator.param.yaml"/>
+      <!-- the car's tuning of the default speed controller (gains, ESC dead-band
+           compensation), loaded last as vehicle_interface.launch.xml does; empty
+           for a car with no tuning, so actuator.yaml's gains stand -->
+      <param from="$(find-pkg-share individual_params)/config/$(var vehicle_id)/autosdv_vehicle/speed_controller.param.yaml"/>
       <param name="vehicle_id" value="$(var vehicle_id)"/>
       <remap from="~/input/control_cmd" to="/control/command/control_cmd"/>
       <remap from="~/input/velocity_status" to="/vehicle/status/velocity_status"/>
