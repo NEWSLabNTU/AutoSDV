@@ -35,7 +35,7 @@
 # because a shell without them has no `ros2` command at all and the error says
 # only "command not found".
 #
-# Your checkout is mounted at /workspace, and lab work belongs there: it is the
+# Your checkout is mounted at /workspace, and your work belongs there: it is the
 # one directory whose contents survive `--stop`, and your own editor is already
 # looking at it.
 
@@ -97,8 +97,8 @@ REPO="$(cd -P "$(dirname "$_src")/../.." && pwd)"
 # what a user cloned and what their editor has open.
 #
 # Resolved to an absolute path here: `docker run -v` takes a relative path as a
-# VOLUME NAME rather than a directory, so `--workspace ../labs` would silently
-# create an empty named volume called "..labs" instead of failing.
+# VOLUME NAME rather than a directory, so `--workspace ../my_ws` would silently
+# create an empty named volume called "..my_ws" instead of failing.
 WORKSPACE="${WORKSPACE:-$REPO}"
 if [ ! -d "$WORKSPACE" ]; then
     echo "error: --workspace ${WORKSPACE} is not a directory." >&2
@@ -234,7 +234,7 @@ EOF
 # as whatever user the image declares -- root -- however carefully the
 # entrypoint reconciled HOST_UID and dropped to `autosdv` on startup. And every
 # shell this script opens is a `docker exec`, including the second terminal the
-# workshop's own two-terminal workflow needs. Left alone, a colcon build or a
+# logging simulation's two-terminal workflow needs. Left alone, a colcon build or a
 # recorded bag from one of them is root-owned inside the user's own
 # checkout, which is the exact symptom the UID matching exists to prevent:
 # `git status` on the host then refuses with "detected dubious ownership".
@@ -375,8 +375,8 @@ else
       https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html
 
   Without it the container still works -- RViz renders in software, and the
-  CPU paths (pose_source:=ndt, launch_perception:=false) are what the lab
-  uses anyway.
+  CPU paths (pose_source:=ndt, launch_perception:=false) need no GPU
+  at all.
 
 EOF
             exit 1
@@ -406,8 +406,7 @@ EOF
       cudaErrorInsufficientDriver (35)
 
   Either update the driver, or simply leave --gpu off: the CPU path
-  (pose_source:=ndt launch_perception:=false) is what the lab uses and it
-  needs no GPU at all.
+  (pose_source:=ndt launch_perception:=false) needs no GPU at all.
 
 EOF
         fi

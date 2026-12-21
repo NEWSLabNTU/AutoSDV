@@ -1,4 +1,4 @@
-# AutoSDV desktop image: the workshop environment.
+# AutoSDV desktop image: the starter environment for trying AutoSDV.
 #
 # A user opens a browser at http://localhost:6080 and gets a desktop with
 # RViz and a terminal, on Windows, macOS or Linux, with no ROS 2 and no Autoware
@@ -8,7 +8,7 @@
 # run command is identical everywhere; the entrypoint then picks the fastest
 # renderer the host actually exposes (see entrypoint.sh). macOS can never expose
 # a GPU to a container -- Hypervisor.framework has no vGPU -- so software
-# rendering is the floor, and rviz/workshop.rviz exists to make that floor fast.
+# rendering is the floor, and rviz/lightweight.rviz exists to make that floor fast.
 #
 # ---------------------------------------------------------------------------
 # Why an NVIDIA base image, on machines that may have no NVIDIA GPU
@@ -113,9 +113,9 @@ ENV RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 # ten of them, inside the scripts rather than as a prefix the runner controls.
 # The runner no longer asks for it when already root (setup/autosdv_setup/
 # runner.py), but that does not make the package removable: dropping it would
-# mean rewriting every one of those call sites, on the tested install path,
-# days before a class. We are root here, so it resolves to a no-op wrapper
-# rather than a privilege change.
+# mean rewriting every one of those call sites on the tested install path,
+# for no gain. We are root here, so it resolves to a no-op wrapper rather
+# than a privilege change.
 #
 # gosu is the other half of that story, at the other end: the entrypoint starts
 # as root to reconcile the container user with the host's UID/GID, then drops

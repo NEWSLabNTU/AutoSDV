@@ -22,7 +22,7 @@ command -v python3 >/dev/null || {
 }
 
 # Every global IPv4 address, because the machine handing out the files usually
-# has several -- the shared lab link, wifi, docker0 -- and only one of them is
+# has several -- wired ethernet, wifi, docker0 -- and only one of them is
 # the address a user can reach. Printing them all and letting a human pick
 # beats guessing wrong and having many people type a dead address.
 mapfile -t ADDRS < <(

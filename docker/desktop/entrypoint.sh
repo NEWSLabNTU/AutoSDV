@@ -213,10 +213,10 @@ select_renderer() {
     else
         # macOS lands here always: Hypervisor.framework exposes no vGPU, so
         # there is nothing to accelerate onto. Measured at 31 fps with
-        # rviz/workshop.rviz, which is why that config exists.
+        # rviz/lightweight.rviz, which is why that config exists.
         export LIBGL_ALWAYS_SOFTWARE=1
         RENDER_WRAPPER=()
-        say "graphics: software (llvmpipe) -- use rviz/workshop.rviz, not autosdv.rviz"
+        say "graphics: software (llvmpipe) -- use rviz/lightweight.rviz, not autosdv.rviz"
     fi
     # Make the choice available to anything started later in the session.
     printf '%s\n' "${RENDER_WRAPPER[@]:-}" > /run/autosdv-render-wrapper
@@ -336,8 +336,8 @@ else
 fi
 set -u
 
-# Start where the work is. A bind-mounted checkout is the reason this container
-# exists for anything but the workshop, so it wins when it is there.
+# Start where the work is. A bind-mounted checkout is what this container is
+# for, so it wins when it is there.
 if [ -d "${WORKSPACE}" ]; then
     cd "${WORKSPACE}"
 else

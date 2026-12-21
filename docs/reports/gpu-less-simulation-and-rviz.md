@@ -1,12 +1,12 @@
 # Running the simulations without a GPU, and what RViz costs
 
-Measured 2026-09-13, to decide whether a classroom container can run the book's
+Measured 2026-09-13, to decide whether a starter container can run the book's
 tutorial on laptops that have no NVIDIA GPU. This is the gate for
 roadmap 12 (the container image plan, since moved out of this repository); nothing else in that plan is
 worth building if the answer here is no.
 
 **The answer is yes**, but only after fixing a defect in `just sim planning` and
-changing which RViz config the workshop uses. Both are recorded below.
+changing which RViz config the container uses. Both are recorded below.
 
 ## What was measured on
 
@@ -48,7 +48,7 @@ recipe appeared to start:
 
 With no lanelet2 map there is no route graph, so a user cannot set a goal or
 plan — the planning simulation is the tutorial's first verification step and it
-could not have worked in a classroom.
+could not have worked in the container.
 
 Fixed upstream in `9bed531`, which deletes the `repo` variable outright and uses
 the shell's own working directory:
@@ -80,25 +80,25 @@ binding constraint. Drawing the 78 MB `pointcloud_map.pcd` every frame is: it
 holds a **5090** to 10 fps, and turning it off makes *software* rendering three
 times faster than a GPU carrying it.
 
-2 fps is not usable for teaching. 31 fps is comfortable, and it is reached on a
+2 fps is not usable interactively. 31 fps is comfortable, and it is reached on a
 machine with no GPU in play.
 
-### Consequence for the workshop
+### Consequence for the starter container
 
 **Not adopted.** This section's recommendation was overruled on 2026-09-14: the
-simulations use the stock `autoware.rviz`, and `workshop.rviz` is selected by
+simulations use the stock `autoware.rviz`, and `lightweight.rviz` is selected by
 nothing. The reasoning is in `docker/desktop/README.md`, and it is the same
 argument this report makes for the logging simulation two sections down --
-watching the live scan settle onto the map is the lesson, and a layout with the
+watching the live scan settle onto the map is the point, and a layout with the
 map hidden shows a scan floating in nothing. The measurements below stand; only
 the recommendation drawn from them does not.
 
 The original recommendation, kept because the numbers behind it are still true:
 
-Ship a workshop RViz config with the map point cloud disabled rather than
+Ship a lightweight RViz config with the map point cloud disabled rather than
 shipping the stock Autoware one. This is a file, not an architectural change.
 
-The planning simulation loses nothing pedagogically: it has no lidar, the
+The planning simulation loses nothing a user needs: it has no lidar, the
 lanelet2 map, lane centre lines, vehicle pose and the Autoware state panel all
 still render, and the discarded layer is the decorative grey PCD texture.
 
@@ -140,7 +140,7 @@ difference between 3 fps and 31, confirming this report's earlier finding on the
 planning side and answering the question it left open.
 
 But the logging simulation is where the map matters most: watching the live scan
-settle onto the map *is* the lesson, and a layout with the map hidden shows a
+settle onto the map *is* the point, and a layout with the map hidden shows a
 scan floating in nothing. Removing the layer is the wrong trade here, unlike in
 the planning simulation. The options are to decimate it rather than hide it, or
 to display the localization module's own
@@ -265,7 +265,7 @@ sprite at its new pose, and the pen trace of the arc it drove.
 `rqt_graph` also renders, with `/turtlesim` in the node graph.
 
 Neither is a GL-heavy application -- turtlesim is Qt drawing 2D sprites -- so
-the headline 4574 FPS says more about glxgears than about the lab. What the run
+the headline 4574 FPS says more about glxgears than about the container. What the run
 establishes is narrower and sufficient: both tools start, draw and stay
 responsive with no GPU at all.
 

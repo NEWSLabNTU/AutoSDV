@@ -4,21 +4,29 @@ Two images that share a name and nothing else. Read this before editing either.
 
 | Directory | Image | Runs on | Purpose |
 |---|---|---|---|
-| [`desktop/`](desktop/) | `autosdv:desktop` | any laptop — Windows, macOS, Linux | a development environment: a browser desktop with RViz and every AutoSDV prerequisite; your checkout is mounted at `/workspace` and built there |
+| [`desktop/`](desktop/) | `autosdv:desktop` | any laptop — Windows, macOS, Linux | the starter environment: try AutoSDV without a native install — a browser desktop with RViz and every AutoSDV prerequisite; your checkout is mounted at `/workspace` and built there |
 | [`jetson/`](jetson/) | `autosdv:<commit>` | Jetson / L4T only | a target-device image for the AGX Orin |
 
 They are not variants of one another. `jetson/` builds *the vehicle's* software
 on NVIDIA's L4T base and expects the NVIDIA container runtime to mount the Tegra
-driver in from the host. `desktop/` builds a *teaching* environment on plain
+driver in from the host. `desktop/` builds a *starter* environment on plain
 Ubuntu and assumes no GPU at all.
 
 ## `desktop/` — the one users use
+
+The quickest way to try AutoSDV: no ROS 2, Autoware or GPU needed on your
+machine, only Docker.
 
 ```bash
 ./docker/desktop/autosdv.sh        # Linux, macOS; autosdv.ps1 on Windows
 # then open http://localhost:6080, and in the container's terminal:
 just build
+just sim planning                  # or: just sim rc, just demo run
 ```
+
+The newcomer walkthrough is the Quick start at the top of
+[`desktop/README.md`](desktop/README.md); the book
+(<https://newslabntu.github.io/autosdv-book/>) goes further.
 
 The image carries no AutoSDV build of its own. The launcher mounts your checkout
 at `/workspace`, and that is the one you build and run: it survives `docker rm`,
@@ -42,7 +50,7 @@ actually exposes — WSL2's d3d12, VirtualGL on a Linux GPU, or software. macOS
 always lands on software, because Hypervisor.framework exposes no GPU to a
 container and no flag can change that.
 
-That floor is the reason `src/launcher/autosdv_launch/rviz/workshop.rviz`
+That floor is the reason `src/launcher/autosdv_launch/rviz/lightweight.rviz`
 exists. Measurements: [`docs/reports/gpu-less-simulation-and-rviz.md`](../docs/reports/gpu-less-simulation-and-rviz.md).
 
 `compose.yaml` carries the accelerated profiles so nobody memorises device
@@ -61,4 +69,4 @@ build as it stands:
 - the base image is `l4t-tensorrt:r8.6.2`, but Autoware 1.5.0 links
   `libnvinfer.so.10` — TensorRT **10**
 
-Repairing it is its own task and is not part of the workshop work.
+Repairing it is its own task and is not part of the desktop image work.

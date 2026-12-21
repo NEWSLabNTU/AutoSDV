@@ -19,7 +19,7 @@
 # The logging simulation needs two terminals -- one for the stack and one for
 # the rosbag replay -- so running this twice is the normal case, not an error.
 #
-# Your checkout is mounted at /workspace, and lab work belongs there: it is the
+# Your checkout is mounted at /workspace, and your work belongs there: it is the
 # one directory whose contents survive -Stop, and your own editor is already
 # looking at it.
 #
@@ -84,7 +84,7 @@ if (-not $Repo) {
 # what a user cloned and what their editor has open.
 #
 # Resolved to a full path, because `docker run -v` reads a relative path as a
-# VOLUME NAME rather than a directory -- `-Workspace ..\labs` would silently
+# VOLUME NAME rather than a directory -- `-Workspace ..\my_ws` would silently
 # create an empty named volume instead of failing.
 if (-not $Workspace) { $Workspace = $env:AUTOSDV_WORKSPACE }
 if (-not $Workspace) { $Workspace = $Repo }

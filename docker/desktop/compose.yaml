@@ -5,7 +5,7 @@
 #   docker compose --profile dri up      Linux + Intel/AMD
 #   docker compose --profile wsl up      Windows, GPU via WSL2
 #
-# The `desktop` service is the one the workshop teaches. The others exist so
+# The `desktop` service is the one to start with. The others exist so
 # nobody has to memorise device flags; they are the same image with the host's
 # GPU passed through.
 

@@ -124,8 +124,8 @@ cmd_push() {
 
     # A flattened image is a single layer, and a single layer is the wrong shape
     # for a tag users pull: no parallel download, and a pull that dies at 90%
-    # on shared wifi restarts from zero rather than resuming a layer. FLATTEN=1
-    # exists for a `docker save` tarball handed out on USB sticks.
+    # on a slow or shared link restarts from zero rather than resuming a layer.
+    # FLATTEN=1 exists for a `docker save` tarball copied onto USB sticks.
     if [ "$layers" -le 1 ]; then
         cat >&2 <<EOF
 

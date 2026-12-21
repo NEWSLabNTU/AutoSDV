@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Export the AutoSDV images as files, for handing out on a local network or a
-# USB stick instead of having many laptops pull from Docker Hub at once.
+# Export the AutoSDV images as files, for sharing on a local network or a USB
+# stick -- an event, or a site with slow internet -- instead of having many
+# laptops pull from Docker Hub at once.
 #
 #   ./docker/desktop/export-images.sh              both architectures
 #   ./docker/desktop/export-images.sh amd64        just one
@@ -18,25 +19,25 @@
 # "Apple Silicon Mac" rather than "arm64" -- and a READ-ME-FIRST.txt.
 #
 # The variant is the image TAG, and it is what every output name is built from.
-# It defaults to `desktop`, so the commands in README.md and on the slides
+# It defaults to `desktop`, so the commands in README.md and elsewhere
 # produce exactly the files they always did; `AUTOSDV_VARIANT=base` exports
 # jerry73204/autosdv:base beside them without either export overwriting the
 # other. AUTOSDV_IMAGE still names an image outright, and its tag then decides
 # the names.
 #
-# AND the recording the workshop replays:
+# AND the recording the logging simulation and `just demo run` replay:
 #
 #   outdoor_20251226_153115.zip          1.7 GB, 2.8 GB unpacked
 #   outdoor_20251226_153115.zip.sha256
 #
-# The recording is here because the image alone does not finish the lab. Half
-# the workshop is `ros2 bag play`, and a user who has loaded the image and
-# cannot replay anything is stuck in exactly the same way as one who never got
+# The recording is here because the image alone does not get a user through
+# the replay: the logging simulation is `ros2 bag play`, and a user who has
+# loaded the image and cannot replay anything is stuck in exactly the same way as one who never got
 # the image -- except that it looks like their own mistake. Many laptops
 # each fetching 1.7 GB from a Synology share off site all cross one uplink;
 # off the serving laptop the same bytes cross only the local switch.
 #
-# Kept as the .zip under its own name, NOT unpacked and not renamed: the slides
+# Kept as the .zip under its own name, NOT unpacked and not renamed: the docs
 # name this exact file, and the instructions say to unzip it into
 # AutoSDV/data/rosbags/ -- which is the same destination on both installation
 # paths, because autosdv.sh mounts ${REPO}/data into the container.
@@ -65,7 +66,7 @@ read -ra ARCHES <<< "${ARCHES[*]}"
 VARIANT="$(basename "${REPO_IMAGE##*:}")"
 
 # The friendly names are what a user picks from, so `desktop` keeps the
-# exact names README.md and the slides already print. Anything else is
+# exact names README.md and the docs already print. Anything else is
 # qualified, because two exports in one directory both called
 # "AutoSDV-for-Apple-Silicon-Mac.tar.gz" is one export.
 case "$VARIANT" in
@@ -101,7 +102,7 @@ for arch in "${ARCHES[@]}"; do
     docker pull --platform "linux/${arch}" "$tag"
 
     # Saved under the MULTI-ARCH name, not the -amd64/-arm64 one. What the
-    # user loads must carry the tag every script and slide already uses;
+    # user loads must carry the tag every script and doc already uses;
     # otherwise `docker run jerry73204/autosdv:desktop` reports "image not
     # found" on a machine that demonstrably has the image.
     docker tag "$tag" "$REPO_IMAGE"
@@ -154,8 +155,8 @@ place_rosbag() {
     ln -f "$src" "$ROSBAG_OUT" 2>/dev/null || cp "$src" "$ROSBAG_OUT"
 }
 
-# The recording belongs to the workshop, which is the :sim export (the
-# prebuilt workspace; :desktop no longer carries one). :base
+# The recording goes with the desktop export, whose users replay it (in :sim
+# against the prebuilt workspace, in :desktop against their own build). :base
 # is the getting-started export -- turtlesim, no replay -- and spending 1.7 GB of
 # transfer plus a slot in the directory listing on a file nobody unzips is a
 # slow mistake rather than a safe default. ROSBAG=1 still forces it, and
@@ -247,9 +248,9 @@ fi
 # actually placed, for the same reason.
 case "$VARIANT" in
     desktop)
-        README_TITLE="AutoSDV workshop files"
-        # No extra line: the desktop image is what the workshop has always
-        # handed out and the slides describe it.
+        README_TITLE="AutoSDV starter files"
+        # No extra line: the desktop image is the default starter environment
+        # and README.md describes it.
         IMAGE_NOTE=""
         ;;
     base)
@@ -336,8 +337,8 @@ NOTE
 B. The recording
 ----------------
 
-The second half of the workshop replays a drive that was recorded on the
-vehicle.  Without it, \`ros2 bag play\` has nothing to play.
+The logging simulation and \`just demo run\` replay a drive that was
+recorded on the vehicle.  Without it, \`ros2 bag play\` has nothing to play.
 
 1. Download:
 
@@ -368,8 +369,8 @@ echo "  wrote ${OUT_DIR}/READ-ME-FIRST.txt"
 echo
 
 # What the users are told to fetch depends on what is actually there: an
-# export without a recording that still tells the operator to hand one out is how a
-# room ends up looking for a file nobody produced.
+# export without a recording that still tells the operator to share one is how
+# users end up looking for a file nobody produced.
 if [ -f "$ROSBAG_OUT" ]; then
     WHAT_TO_FETCH='  Users then fetch the image for their machine, and the recording
   regardless of machine. Find this laptop'"'"'s address with `ip addr` (Linux)
@@ -381,7 +382,7 @@ else
 fi
 
 cat <<EOF
-  Done. To serve them on the shared lab network, from ${OUT_DIR}:
+  Done. To serve them on your local network, from ${OUT_DIR}:
 
       python3 -m http.server 8000
 

@@ -177,7 +177,7 @@ zed:
 # =============================================================================
 # Container images
 # =============================================================================
-# The desktop (workshop) image builds FROM an NVIDIA CUDA image rather than
+# The desktop (starter) image builds FROM an NVIDIA CUDA image rather than
 # plain Ubuntu, because setup.sh deliberately does not install CUDA or TensorRT
 # -- on the vehicle they come from JetPack, on a workstation from the host image
 # -- and the Autoware debs then refuse to resolve:

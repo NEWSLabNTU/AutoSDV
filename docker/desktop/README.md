@@ -1,4 +1,70 @@
-# The container images
+# AutoSDV starter environment
+
+The desktop image is the quickest way to try AutoSDV. It opens a Linux desktop
+in your browser, with RViz, a terminal, ROS 2 Humble, Autoware 1.5.0 and every
+AutoSDV prerequisite already installed. You build and run your own checkout
+inside it, so nothing but Docker goes onto your machine.
+
+## Quick start
+
+**Prerequisites**
+
+- Docker: Docker Desktop on Windows or macOS, Docker Engine on Linux. On Docker
+  Desktop, give the VM at least 8 GB of memory.
+- Disk space for the image, which is tens of gigabytes.
+- An NVIDIA GPU is optional. Without one RViz renders in software and the
+  CPU paths below run unchanged; Apple Silicon and Intel Macs are both
+  supported.
+
+**Start it**
+
+```bash
+git clone --recurse-submodules https://github.com/NEWSLabNTU/AutoSDV.git
+cd AutoSDV
+./docker/desktop/autosdv.sh            # Linux, macOS
+```
+```powershell
+.\docker\desktop\autosdv.ps1            # Windows (PowerShell)
+```
+
+The first run pulls `jerry73204/autosdv:desktop`. Then open
+<http://localhost:6080>. Your checkout is mounted at `/workspace` in the
+container, and the terminal starts there. Run the script again for a second
+terminal in the same container; `--stop` (`-Stop` on Windows) removes it.
+`--gpu` passes an NVIDIA GPU through on Linux.
+
+**First things to try**, in the container's terminal:
+
+```bash
+just build              # build the workspace (a long first build on a laptop)
+just sim planning       # Autoware planning simulator on the COSS Park map
+just sim rc             # RC car simulator: the real vehicle interface plus a plant model
+just demo run           # COSS NDT replay end to end: fetches the recording (~2.8 GB), launches, reports
+```
+
+In either simulator, set a goal with RViz's **2D Goal Pose** and press
+**Engage**. RViz may draw nothing for about 90 seconds after start-up; that is
+load time, not a failure.
+
+**Without a GPU.** The planning and RC simulators need none. Anything that
+localizes against the map should use the CPU matcher with perception off
+(`pose_source:=ndt launch_perception:=false`), which also skips the 10-30
+minute TensorRT engine build:
+
+```bash
+POSE_SOURCE=ndt just demo run     # the demo defaults to cuda_ndt
+just coss logging-sim             # the recorded drive, CPU path by default;
+just coss play-rosbag             #   replay it from a second terminal
+```
+
+`just coss download-rosbag` fetches the recording if the demo has not already.
+
+**Learning more.** The AutoSDV book, <https://newslabntu.github.io/autosdv-book/>,
+covers the platform, the sensors and the vehicle. The rest of this file is
+reference: how the image is built, published and run, and why it is built
+that way.
+
+## The container images
 
 One Dockerfile, two targets.
 
@@ -76,8 +142,8 @@ Before the first `colcon build` of a full AutoSDV checkout there:
 ./setup.sh --run --only ros-deps range-libc --yes
 ```
 
-A lab workspace needs neither — `colcon build` from `/workspace/labs` sees the
-lab's own packages and nothing else, which is also what keeps a stray
+A workspace of your own packages needs neither — `colcon build` from
+`/workspace/my_ws` sees that workspace's packages and nothing else, which is also what keeps a stray
 `colcon build` from starting an 852-package Autoware build on a laptop.
 
 ```bash
@@ -155,9 +221,10 @@ how it was first reported -- from an Apple Silicon machine, where the VM is the
 only memory there is. It is not a flag the launcher can set for you: it belongs
 to `play_launch`, not to `docker run`.
 
-## Handing the files out offline
+## Sharing the files offline (optional)
 
-Many laptops pulling from Docker Hub at once does not work: the amd64 image is
+For an event, or a site with slow internet: many laptops pulling from Docker
+Hub at once does not work: the amd64 image is
 **14.34 GB compressed** and the arm64 image **5.37 GB** (measured on the
 prebuilt image, now `:sim`; the current `desktop`, which drops the build, has
 not been re-measured), and Docker Hub rate limits per address. Export once,
@@ -170,8 +237,9 @@ OUT_DIR=/srv/autosdv ROSBAG=0 ./docker/desktop/export-images.sh # images only
 ./docker/desktop/serve-images.sh /srv/autosdv                   # serve them
 ```
 
-**The recording comes out with them**, because the image alone does not finish
-the lab: half the workshop is `ros2 bag play`, and a user who has loaded the
+**The recording comes out with them**, because the image alone does not get a
+user through the replay: the logging simulation and `just demo run` are
+`ros2 bag play`, and a user who has loaded the
 image but has no recording is stuck exactly as badly as one who never got the
 image -- except that it looks like their own mistake.
 `outdoor_20251226_153115.zip` is 1.7 GB, and every copy would otherwise cross
@@ -187,7 +255,7 @@ reading the share URL out of `scripts/rosbag/download-test-rosbag.sh` rather
 than repeating it.
 
 `serve-images.sh` lists what it is about to serve, with sizes, so an export that
-did not finish is visible before many people start downloading, and prints the
+did not finish is visible before anyone starts downloading, and prints the
 URL for every usable interface -- a machine handing out files usually has
 several addresses and only one of them is the one users can reach. Docker
 and virtual bridges are filtered out. `PORT=8080` overrides the port.
@@ -198,10 +266,10 @@ matters most on Windows, which ships none.
 
 The saved image is tagged `jerry73204/autosdv:desktop`, the multi-architecture
 name, not `:desktop-amd64`. What a user loads has to carry the tag the
-scripts and slides already use, or `docker run` reports "image not found" on a
+launchers and docs already use, or `docker run` reports "image not found" on a
 machine that demonstrably has the image.
 
-### Handing out a different image
+### Sharing a different image
 
 `AUTOSDV_VARIANT` selects which one, `desktop` by default:
 
@@ -222,7 +290,7 @@ opens. `ROSBAG=1` forces it if a workspace needs both.
 ### User instructions
 
 Two files are published, named for the laptop rather than for the instruction
-set, because "arm64" is not something to ask a room of many users to determine about
+set, because "arm64" is not something to ask users to determine about
 themselves:
 
 | Their laptop | File |
@@ -248,7 +316,7 @@ docker load -i AutoSDV-for-Windows-Linux-and-Intel-Mac.tar.gz
 docker images jerry73204/autosdv
 ```
 
-`SERVER` is the serving laptop's address on the shared lab network -- its real
+`SERVER` is the serving laptop's address on the local network -- its real
 address, not `localhost`. `ip addr` on Linux, `ipconfig getifaddr en0` on
 macOS. They can equally click the link in a browser and load the file from
 their Downloads folder.
@@ -269,7 +337,7 @@ shasum -a 256 -c AutoSDV-for-Windows-Linux-and-Intel-Mac.tar.gz.sha256   # macOS
 Get-FileHash AutoSDV-for-Windows-Linux-and-Intel-Mac.tar.gz -Algorithm SHA256   # Windows
 ```
 
-### One thing to watch when handing these out
+### One thing to watch when sharing these
 
 The file a user needs follows their **processor**, and a Mac shell can
 disagree with Docker about that: under Rosetta a terminal reports `x86_64` on
@@ -393,7 +461,7 @@ index, so amd64 users can start straight away; re-running it when the arm64
 build lands updates the same tag in place, and nobody changes what they type.
 
 `publish.sh` refuses a flattened image. A single layer cannot download in
-parallel or resume, so a pull that dies at 90% on shared wifi starts over --
+parallel or resume, so a pull that dies at 90% on a slow or shared link starts over --
 see the flatten note in `build.sh`.
 
 It uses `docker buildx imagetools create` rather than `docker manifest create`:
@@ -595,12 +663,12 @@ it. `setup/setup.sh` now installs it before handing over to `main.py`.
 ## The simulations use the stock `autoware.rviz`
 
 Decided deliberately, against this repository's own measurements, so do not
-"fix" it by pointing `just sim planning` at `workshop.rviz`.
+"fix" it by pointing `just sim planning` at `lightweight.rviz`.
 
-`workshop.rviz` is the stock layout with the map point cloud display turned off.
+`lightweight.rviz` is the stock layout with the map point cloud display turned off.
 It renders at 31 fps where the stock layout manages 2, and the gap is entirely
 that one display -- it holds even an RTX 5090 to 10 fps. But hiding the map is
-the wrong trade for teaching: watching the live scan settle onto the map is the
+the wrong trade for a first look: watching the live scan settle onto the map is the
 thing the logging simulation exists to show, and a layout with the map hidden
 shows a scan floating in nothing.
 
@@ -609,7 +677,7 @@ which on macOS is every laptop, since Hypervisor.framework exposes no vGPU --
 the viewer runs at 2 fps. The pipeline itself is unaffected; NDT holds its full
 10 Hz on four cores.
 
-`workshop.rviz` stays in the tree for anyone who wants it, and the entrypoint
+`lightweight.rviz` stays in the tree for anyone who wants it, and the entrypoint
 still mentions it when it falls back to software rendering. Nothing selects it
 automatically.
 
