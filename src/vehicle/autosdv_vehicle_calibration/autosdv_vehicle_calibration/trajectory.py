@@ -162,15 +162,35 @@ def velocity_profile(v_command, v_ego, s_stop, p: PlannerParams):
     return vs, accs
 
 
-def build_trajectory(x0, y0, heading, v_command, s_stop, p: PlannerParams, v_ego=0.0):
+def flat_profile(v_command, s_stop, p: PlannerParams):
+    """v_command at every point before s_stop, 0 from there on; accelerations 0.
+
+    For a host that commands the speed at the car's projection (path_tracker's
+    PurePursuit takes path.speed_at(s) and no acceleration): velocity_profile
+    anchors point 0 at the current speed when slowing down, which such a host
+    reads as "keep this speed", so step-downs and stops would coast. Here the
+    lower target is at point 0, and the actuator's speed loop brakes to it.
+    The slowing is still rate-limited, upstream, by clamp_speed's decel_max.
+    """
+    n = point_count(p)
+    vs = [v_command if i * p.path_step < s_stop - 1e-9 else 0.0 for i in range(n)]
+    return vs, [0.0] * n
+
+
+def build_trajectory(x0, y0, heading, v_command, s_stop, p: PlannerParams, v_ego=0.0,
+                     flat=False):
     """The fixed-length straight path from the ego toward `heading`.
 
     Returns a list of (x, y, yaw, v, acc) tuples, always point_count(p) long,
-    with arc length increasing by path_step; v and acc from velocity_profile.
+    with arc length increasing by path_step; v and acc from velocity_profile, or
+    from flat_profile with flat=True.
     The geometry never depends on the stop: only the velocities do.
     """
     c, s = math.cos(heading), math.sin(heading)
-    vs, accs = velocity_profile(v_command, v_ego, s_stop, p)
+    if flat:
+        vs, accs = flat_profile(v_command, s_stop, p)
+    else:
+        vs, accs = velocity_profile(v_command, v_ego, s_stop, p)
     return [(x0 + i * p.path_step * c, y0 + i * p.path_step * s, heading, v, acc)
             for i, (v, acc) in enumerate(zip(vs, accs))]
 

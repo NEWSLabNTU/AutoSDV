@@ -163,3 +163,31 @@ def test_yaw_from_quaternion():
     yaw = 0.7
     assert trajectory.yaw_from_quaternion(0, 0, math.sin(yaw / 2), math.cos(yaw / 2)) == \
         pytest.approx(yaw)
+
+
+# --- flat profile (hosts that command the speed at the car's projection) ------
+
+def test_flat_step_down_commands_the_lower_target_at_point_0():
+    """Slowing from 1.0 to 0.3 m/s: path_tracker reads point 0, which must be 0.3, not v_ego."""
+    pts = build_trajectory(0.0, 0.0, 0.0, 0.3, 10.0, P, v_ego=1.0, flat=True)
+    assert pts[0][3] == pytest.approx(0.3)
+    assert all(p[3] == pytest.approx(0.3) for p in pts[:-1])
+    assert all(p[4] == 0.0 for p in pts)
+    # the ramped profile, by contrast, starts at the ego speed
+    assert build_trajectory(0.0, 0.0, 0.0, 0.3, 10.0, P, v_ego=1.0)[0][3] == pytest.approx(1.0)
+
+
+def test_flat_stop_commands_zero_at_point_0():
+    """The end stop and the max_distance stop: v_command 0 at speed is 0 everywhere."""
+    s_stop = trajectory.stop_distance(0.0, 1.0, P.standoff_min + P.path_length, True, P)
+    assert s_stop > 0.0     # the ramped profile would still drive to it
+    pts = build_trajectory(0.0, 0.0, 0.0, 0.0, s_stop, P, v_ego=1.0, flat=True)
+    assert all(p[3] == 0.0 for p in pts)
+    assert build_trajectory(0.0, 0.0, 0.0, 0.0, s_stop, P, v_ego=1.0)[0][3] == pytest.approx(1.0)
+
+
+def test_flat_zero_past_s_stop_and_fixed_length():
+    pts = build_trajectory(0.0, 0.0, 0.0, 0.6, 2.0, P, flat=True)
+    assert len(pts) == 51
+    assert [p[3] for p in pts[:10]] == [pytest.approx(0.6)] * 10
+    assert all(p[3] == 0.0 for p in pts[10:])

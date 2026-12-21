@@ -24,6 +24,12 @@ It also stops early, with a braking ramp, once the vehicle has travelled
 `max_distance` metres since the start, so a schedule longer than the track ends
 in a stop and not in a wall. The speed cap (v_max) and the rate limits are the
 trajectory shell's. Progress (`step i/n`, `done`, `distance`) goes to the log.
+
+flat_profile (default true) writes the clamped target at every point
+(trajectory.flat_profile), because path_tracker commands the speed at the car's
+projection: the ramps of velocity_profile start at the current speed and only
+brake on a host that uses their acceleration feed-forward. The node refuses to
+start when /planning/trajectory already has another publisher.
 """
 
 import math
@@ -41,8 +47,8 @@ from autosdv_vehicle_calibration.calibration.speed_steps import (
 
 
 class SpeedStepPlanner(Node):
-    def __init__(self):
-        super().__init__('speed_step_planner')
+    def __init__(self, **kwargs):
+        super().__init__('speed_step_planner', **kwargs)
         d = trajectory.PlannerParams()
         defaults = {
             'odom_topic': '/localization/kinematic_state',
@@ -56,6 +62,12 @@ class SpeedStepPlanner(Node):
             # "use hold for every step".
             'holds': [-1.0],
             'max_distance': 25.0,
+            # true: the target speed at every point (trajectory.flat_profile), for a host that
+            # commands the speed at the car's projection (path_tracker, `just calibration
+            # vehicle`). false: velocity_profile's ramps from the current speed, which only a
+            # host braking on the acceleration feed-forward (Autoware's longitudinal
+            # controller) follows; path_tracker would coast through every step-down and stop.
+            'flat_profile': True,
             'v_max': d.v_max,
             'accel_max': d.accel_max,
             'decel_max': d.decel_max,
@@ -79,6 +91,8 @@ class SpeedStepPlanner(Node):
             self.get_logger().warn(
                 f'steps {over} exceed v_max {self.p.v_max:.2f} m/s and will be capped')
         self.max_distance = float(gp('max_distance'))
+        self.flat = bool(gp('flat_profile'))
+        self.trajectory_topic = gp('trajectory_topic')
         self.odom_timeout = float(gp('odom_timeout'))
 
         self.odom = None
@@ -92,7 +106,8 @@ class SpeedStepPlanner(Node):
         self.v_prev = 0.0
         self.t_prev = None
 
-        self.pub_traj = self.create_publisher(Trajectory, gp('trajectory_topic'), 1)
+        # created by start(), once no other publisher of the topic is found
+        self.pub_traj = None
         self.create_subscription(Odometry, gp('odom_topic'), self.on_odom, 1)
         mode_qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
                               durability=DurabilityPolicy.TRANSIENT_LOCAL)
@@ -102,6 +117,14 @@ class SpeedStepPlanner(Node):
         self.get_logger().info(
             f'speed steps: {self.schedule.describe()}; stops after '
             f'{self.max_distance:.1f} m. Waiting for AUTONOMOUS.')
+
+    def other_trajectory_publishers(self) -> int:
+        """Publishers of the trajectory topic other than this node's own."""
+        own = 0 if self.pub_traj is None else 1
+        return self.count_publishers(self.trajectory_topic) - own
+
+    def start(self):
+        self.pub_traj = self.create_publisher(Trajectory, self.trajectory_topic, 1)
 
     def now_sec(self):
         return self.get_clock().now().nanoseconds * 1e-9
@@ -150,6 +173,8 @@ class SpeedStepPlanner(Node):
 
     def on_timer(self):
         now = self.now_sec()
+        if self.pub_traj is None:
+            return
         if self.odom is None or now - self.odom_rx > self.odom_timeout:
             self.get_logger().warn(
                 'no fresh odometry; not publishing a trajectory',
@@ -175,7 +200,7 @@ class SpeedStepPlanner(Node):
         heading = trajectory.yaw_from_quaternion(q.x, q.y, q.z, q.w)
         pts = trajectory.build_trajectory(
             pose.position.x, pose.position.y, heading, v_cmd, s_stop, self.p,
-            v_ego=ego_speed)
+            v_ego=ego_speed, flat=self.flat)
 
         stamp = self.get_clock().now().to_msg()
         frame = self.odom.header.frame_id or 'map'
@@ -196,10 +221,27 @@ class SpeedStepPlanner(Node):
         self.pub_traj.publish(traj)
 
 
+#: How long to let discovery find another trajectory publisher before starting [s].
+DISCOVERY_WAIT = 2.0
+
+
 def main(args=None):
+    import time
+
     rclpy.init(args=args)
     node = SpeedStepPlanner()
     try:
+        deadline = time.monotonic() + DISCOVERY_WAIT
+        while time.monotonic() < deadline:
+            rclpy.spin_once(node, timeout_sec=0.1)
+        others = node.other_trajectory_publishers()
+        if others > 0:
+            node.get_logger().error(
+                f'{node.trajectory_topic} already has {others} other publisher(s) (a planner or '
+                'the waypoint path publisher): two trajectories would fight. Start the car with '
+                '`just calibration vehicle VEHICLE_ID`, which runs no planner. Not starting.')
+            raise SystemExit(1)
+        node.start()
         rclpy.spin(node)
     except (KeyboardInterrupt, rclpy.executors.ExternalShutdownException):
         pass

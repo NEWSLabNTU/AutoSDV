@@ -23,17 +23,27 @@ default:
 # vehicle interface) with no route path publisher, so speed-steps is the only publisher of
 # /planning/trajectory and path_tracker follows it. Its graph is the waypoint graph
 # without the localization monitor's two checks (autosdv-waypoint-ground-truth.yaml):
-# there is no route to measure the deviation from. Other arguments go to the launch.
+# there is no route to measure the deviation from. So losing the ArUco marker fix is NOT
+# gated to an MRM here: localization is only checked for the kinematic_state rate, and a
+# long blind coast drives on odometry. Keep the run short (speed-steps' max_distance) and
+# a hand on the transmitter. `just waypoint preflight` flags /speed_step_planner as an
+# unexpected node; that is expected in this stack. Other arguments go to the launch.
 #   just calibration vehicle car_b
 #   just calibration vehicle car_a sensor_suite:=vlp16_zed
 # On the car: the vehicle stack with no planner, for speed-steps
 [positional-arguments]
 vehicle VEHICLE_ID *ARGS:
     #!/usr/bin/env bash
+    set -euo pipefail
     vid=$1; shift
     case "$vid" in *:=*|-*) echo "usage: just calibration vehicle VEHICLE_ID [KEY:=VALUE ...] (car_a, car_b, car_c)" >&2; exit 2 ;; esac
-    source scripts/env.sh
-    graph="$(ros2 pkg prefix autosdv_launch)/share/autosdv_launch/config/system/diagnostics/autosdv-waypoint-ground-truth.yaml"
+    set +u; source scripts/env.sh; set -u    # ROS's setup hooks read unset variables
+    prefix=$(ros2 pkg prefix autosdv_launch) || {
+        echo "calibration vehicle: autosdv_launch is not found (just build, then source the workspace)" >&2
+        exit 1
+    }
+    graph="$prefix/share/autosdv_launch/config/system/diagnostics/autosdv-waypoint-ground-truth.yaml"
+    [ -f "$graph" ] || { echo "calibration vehicle: $graph is missing" >&2; exit 1; }
     WAYPOINT_WEB_ADDR='{{ web_addr }}' exec just waypoint stack "$vid" launch_path_publisher:=false \
         "diagnostic_graph_aggregator_graph_path:=$graph" "$@"
 
@@ -53,7 +63,8 @@ speed-steps STEPS="0,0.3,0.6,0" HOLD="4.0" MAX_DISTANCE="2.5":
     hold=$(python3 -c "print(float('{{ HOLD }}'))")
     max_distance=$(python3 -c "print(float('{{ MAX_DISTANCE }}'))")
     exec ros2 run autosdv_vehicle_calibration speed_step_planner --ros-args \
-        -p "steps:=$steps" -p "hold:=$hold" -p "max_distance:=$max_distance"
+        -p "steps:=$steps" -p "hold:=$hold" -p "max_distance:=$max_distance" \
+        -p flat_profile:=true
 
 # Saves the running actuator's parameters (init_pwm, brake_pwm, min/max_pwm,
 # vehicle_id) as BAG/actuator_params.yaml first, which fit-motor measures the
