@@ -29,14 +29,14 @@ def test_osm_round_trip_gives_the_marker_pose_back(yaw):
 
 
 def test_duplicate_ids_are_refused(tmp_path):
-    (tmp_path / 'course.yaml').write_text(
+    (tmp_path / 'route.yaml').write_text(
         'markers:\n  - {id: 1, x: 0, y: 0, yaw: 0}\n  - {id: 1, x: 1, y: 0, yaw: 0}\n')
     with pytest.raises(ValueError):
         load_marker_map(str(tmp_path))
 
 
 def test_unknown_dictionary_is_refused(tmp_path):
-    (tmp_path / 'course.yaml').write_text('dictionary: DICT_4X4_50\nmarkers: []\n')
+    (tmp_path / 'route.yaml').write_text('dictionary: DICT_4X4_50\nmarkers: []\n')
     with pytest.raises(ValueError):
         load_marker_map(str(tmp_path))
 
@@ -83,7 +83,7 @@ def test_an_upright_marker_is_unchanged_by_the_tilt_fields():
 
 def test_a_bare_marker_map_needs_no_route(tmp_path):
     # a survey without a route: start_pose, the boards, nothing else
-    (tmp_path / 'course.yaml').write_text(
+    (tmp_path / 'route.yaml').write_text(
         'start_pose: {x: -1.0, y: 0.5, yaw: 0.2}\nmarker_size: 0.38\ndictionary: DICT_5X5_1000\n'
         'markers:\n  - {id: 24, x: 0.0, y: 0.0, z: 0.25, yaw: 0.0}\n'
         '  - {id: 25, x: 2.0, y: 1.0, z: 0.25, yaw: 3.0}\n')
@@ -95,10 +95,10 @@ def test_a_bare_marker_map_needs_no_route(tmp_path):
     assert sorted(parse_osm_landmarks((tmp_path / 'lanelet2_map.osm').read_text())) == ['24', '25']
 
 
-def test_the_package_needs_nothing_of_lab_2():
-    """This package is lab-independent: no import, launch include or manifest entry names
-    a lab package (Lab 2 depends on it, never the reverse)."""
-    lab = ('autosdv_waypoint_lab', 'autosdv_coach_lab', 'autosdv_lab_msgs', 'lab2_config', 'lab2_run')
+def test_the_package_needs_nothing_of_the_waypoint_follower():
+    """This package stands alone: no import, launch include or manifest entry names the
+    waypoint follower or its messages (they depend on it, never the reverse)."""
+    lab = ('autosdv_waypoint_follower', 'autosdv_planning_msgs', 'autosdv_coach_lab')
     offenders = []
     for root, _, files in os.walk(HERE):
         if os.sep + 'test' in root[len(HERE):]:

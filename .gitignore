@@ -52,6 +52,8 @@ setup/.markers/
 
 # Marker surveys from `just lab2 survey ORIGIN_ID` (dated directories, and latest)
 /surveys/
+# Routes from `just waypoint make-uturn` / `make-straight` (default ./routes/)
+/routes/
 
 # Car A twin: the COSS Isaac world, built by `just twin world` (roadmap 15), never committed
 /data/coss-isaac/

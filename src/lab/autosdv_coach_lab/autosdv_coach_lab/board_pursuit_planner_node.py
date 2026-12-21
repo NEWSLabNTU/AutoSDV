@@ -18,7 +18,7 @@ import math
 import rclpy
 from autoware_adapi_v1_msgs.msg import OperationModeState
 from autoware_planning_msgs.msg import Trajectory, TrajectoryPoint
-from autosdv_lab_msgs.msg import CoachState, PursuitDebug
+from autosdv_planning_msgs.msg import CoachState, PursuitDebug
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy

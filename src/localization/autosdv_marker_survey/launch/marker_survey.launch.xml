@@ -6,7 +6,7 @@
     ZED X Mini (rectified image + positional tracking)
       -> marker_survey: detects every marker, places it live (~/markers in
          RViz), and at the end bundle-adjusts the recording
-      -> COURSE_DIR/course.yaml (markers in the frame of marker ORIGIN_ID),
+      -> COURSE_DIR/route.yaml (markers in the frame of marker ORIGIN_ID),
          lanelet2_map.osm, ar_tag.param.yaml, survey_report.yaml,
          survey_data.npz
       -> /marker_survey/debug/image: the frames with the detections drawn
@@ -22,7 +22,7 @@
 -->
 <launch>
   <arg name="origin_id" description="the marker that defines the course frame"/>
-  <arg name="course_dir" description="where to write the course (created if new; an existing course.yaml keeps everything but its markers)"/>
+  <arg name="course_dir" description="where to write the course (created if new; an existing route.yaml keeps everything but its markers)"/>
   <arg name="dictionary" default=""
        description="the printed markers' family; empty: config/boards.yaml of autosdv_aruco_localization (the lab's boards). ARUCO_MIP_36h12 for other markers"/>
   <arg name="marker_size" default="0.0"

@@ -3,7 +3,7 @@
 The stock ar_tag_based_localizer publishes nothing until the EKF has a pose
 to gate its fixes against, and the EKF has no pose until something
 initializes it. On the car Autoware's pose_initializer would ask NDT; this lab
-has none. So the car starts in a taped box whose pose is in course.yaml, and
+has none. So the car starts in a taped box whose pose is in route.yaml, and
 this node hands that pose to the EKF:
 
     /localization/pose_twist_fusion_filter/initialpose3d   (the EKF's initialpose input)

@@ -105,7 +105,7 @@ run_scan() {
 finish_scan() {
     local npz=$DIR/survey_data.npz
     [ -f "$npz" ] || return 0
-    [ -f "$DIR/course.yaml" ] && [ "$DIR/course.yaml" -nt "$npz" ] && return 0
+    [ -f "$DIR/route.yaml" ] && [ "$DIR/route.yaml" -nt "$npz" ] && return 0
     echo "aruco-map: the survey node stopped before it had written the map; solving $npz" >&2
     local a extra=()
     for a in "${ARGS[@]}"; do
@@ -122,9 +122,9 @@ run_align() {
      exec python3 scripts/aruco_map/survey_align.py "$DIR" "${ARGS[@]}")
 }
 
-# How many boards DIR/course.yaml holds, and whether the origin is one: "N yes|no"
+# How many boards DIR/route.yaml holds, and whether the origin is one: "N yes|no"
 scan_result() {
-    python3 - "$DIR/course.yaml" "$1" <<'EOF'
+    python3 - "$DIR/route.yaml" "$1" <<'EOF'
 import sys, yaml
 try:
     c = yaml.safe_load(open(sys.argv[1])) or {}

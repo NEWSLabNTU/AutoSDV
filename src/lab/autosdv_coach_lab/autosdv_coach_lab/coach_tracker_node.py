@@ -1,5 +1,5 @@
 """coach_tracker: /perception/coach/board (PoseStamped, base_link)
--> /perception/coach/state (autosdv_lab_msgs/CoachState) at a fixed rate.
+-> /perception/coach/state (autosdv_planning_msgs/CoachState) at a fixed rate.
 
 Reads /localization/kinematic_state to track the board in the odometry frame
 (see tracker.py for why); without odometry it tracks in base_link.
@@ -12,7 +12,7 @@ crash) is distinguishable from one that hears "no board".
 import math
 
 import rclpy
-from autosdv_lab_msgs.msg import CoachState
+from autosdv_planning_msgs.msg import CoachState
 from geometry_msgs.msg import PoseStamped
 from nav_msgs.msg import Odometry
 from rclpy.node import Node

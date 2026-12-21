@@ -210,7 +210,7 @@ def compare_main(argv=None):
     ap.add_argument('course_dir')
     ap.add_argument('truth')
     args = ap.parse_args(argv)
-    with open(os.path.join(args.course_dir, 'course.yaml')) as f:
+    with open(os.path.join(args.course_dir, 'route.yaml')) as f:
         got = {m['id']: m for m in yaml.safe_load(f)['markers']}
     with open(args.truth) as f:
         want = {m['id']: m for m in yaml.safe_load(f)['markers']}

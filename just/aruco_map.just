@@ -10,8 +10,8 @@
 #   just aruco-map check                      drive by hand, watch the localization
 #
 # survey and scan write surveys/<date>_<time> (or a named DIR) and point
-# surveys/latest at it; align, solve and check read surveys/latest. Lab 2's
-# `just lab2 survey`, `survey-align` and `loc-check` run these with the lab's settings.
+# surveys/latest at it; align, solve and check read surveys/latest.
+# `just waypoint loc-check` and `camera-check` run the localization check on a route.
 
 set working-directory := '..'
 
@@ -20,9 +20,9 @@ default:
     @just --list aruco-map
 
 #   just aruco-map survey 24            a new surveys/<date>_<time>, origin board 24
-#   just aruco-map survey 24 courses/my_hall vehicle_id:=car_c marker_size:=0.25
+#   just aruco-map survey 24 surveys/my_hall vehicle_id:=car_c marker_size:=0.25
 #   just aruco-map survey 24 --align   then align: start box, first leg
-# Writes DIR/course.yaml (the boards in the origin board's frame), the lanelet2
+# Writes DIR/route.yaml (the boards in the origin board's frame), the lanelet2
 # map, ar_tag.param.yaml, survey_report.yaml, survey_data.npz.
 # Survey the boards: drive past every board, Ctrl-C solves (--align: then align)
 [positional-arguments]
@@ -53,7 +53,7 @@ align *ARGS:
     exec scripts/aruco_map/aruco_map.sh align "$@"
 
 #   just aruco-map solve                                   surveys/latest
-#   just aruco-map solve courses/my_hall --origin 3
+#   just aruco-map solve surveys/my_hall --origin 3
 # Solve the scan again from DIR/survey_data.npz, no car
 [positional-arguments]
 solve *ARGS:
@@ -66,7 +66,7 @@ save:
     exec scripts/aruco_map/aruco_map.sh save
 
 #   just aruco-map check                                   surveys/latest
-#   just aruco-map check courses/my_hall vehicle_id:=car_c rviz:=false
+#   just aruco-map check surveys/my_hall vehicle_id:=car_c rviz:=false
 # Start with the car at the map's start_pose; nothing drives (the actuator is a dry run).
 # Localization check: drive BY HAND, watch the trail in RViz
 [positional-arguments]

@@ -12,7 +12,7 @@ You do NOT need to:
   - stop at the standoff floor   the planner does it, after you, and always wins
   - handle a lost board          state.valid is False; the planner stops anyway
 
-`state` fields (autosdv_lab_msgs/CoachState):
+`state` fields (autosdv_planning_msgs/CoachState):
   valid       bool   False -> the board has not been seen recently
   range       m      base_link to board centre
   range_rate  m/s    positive = board pulling away

@@ -19,7 +19,7 @@
         -> /localization/twist_estimator/twist_with_covariance
     ekf_localizer (pose + twist) -> /localization/kinematic_state, TF map->base_link
     twist2accel -> /localization/acceleration
-    start_pose_init -> the EKF's initial pose (course.yaml start_pose: the taped
+    start_pose_init -> the EKF's initial pose (route.yaml start_pose: the taped
                        start box, or where a survey's recording started)
 
   No stop_filter: the EKF's odometry goes straight to kinematic_state. Its
@@ -27,7 +27,7 @@
   in the ArUco stack depends on.
 -->
 <launch>
-  <arg name="course_dir" description="the marker map: course.yaml, lanelet2_map.osm, ar_tag.param.yaml, map_projector_info.yaml (a survey directory, or a Lab 2 course)"/>
+  <arg name="course_dir" description="the marker map: route.yaml, lanelet2_map.osm, ar_tag.param.yaml, map_projector_info.yaml (a survey directory, or a Lab 2 course)"/>
   <arg name="use_ar_tag_localizer" default="true"
        description="false on the bench, where virtual_marker_localizer stands in for the camera and the localizer"/>
   <arg name="image_topic" default="/sensing/camera/zedxm/rgb/color/rect/image"/>

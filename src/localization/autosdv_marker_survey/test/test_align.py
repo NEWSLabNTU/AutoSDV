@@ -12,8 +12,7 @@ from autosdv_marker_survey import align as al
 from autosdv_marker_survey.simulate import stage1_map
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# a route of this package's own (no Lab 2 package needed); Lab 2's routes are tested
-# in autosdv_waypoint_lab/test/test_survey_align_routes.py
+# a route of this package's own, so no waypoint package is needed
 ROUTE = os.path.join(HERE, 'routes', 'test_route')
 
 
@@ -122,7 +121,7 @@ def test_a_sloping_drive_warns_and_a_settling_start_warns():
 def _truth():
     """The route frame's boards (the template), with the anchor board 24 misplaced
     on the floor: turned 3 deg, 0.12 m off, leaning 10 deg back."""
-    with open(os.path.join(ROUTE, 'course.yaml')) as f:
+    with open(os.path.join(ROUTE, 'route.yaml')) as f:
         d = yaml.safe_load(f)
     t = {m['id']: (m['x'], m['y'], 0.25, m['yaw'], 0.0, 0.0) for m in d['markers']}
     x, y, z, yaw, _, _ = t[24]
@@ -160,12 +159,12 @@ def test_written_map_has_no_route_and_a_run_adds_one(tmp_path):
     stage1, T_w_s1 = stage1_map(truth, 24)
     d = tmp_path / 'survey'
     d.mkdir()
-    (d / 'course.yaml').write_text(yaml.safe_dump(
+    (d / 'route.yaml').write_text(yaml.safe_dump(
         {'start_pose': {'x': 0.0, 'y': 0.0, 'yaw': 0.0}, 'marker_size': 0.38,
          'dictionary': 'DICT_5X5_1000', 'survey': {'origin_marker': 24}, 'markers': stage1}))
     assert not al.is_aligned(str(d))
     s1 = al.prepare_stage1(str(d))
-    assert os.path.isfile(os.path.join(s1, 'course.yaml'))
+    assert os.path.isfile(os.path.join(s1, 'route.yaml'))
     T_s1_w = np.linalg.inv(T_w_s1)
     a, written = al.solve_dir(str(d), drive(x0=T_s1_w[0, 3], y0=T_s1_w[1, 3],
                                             yaw0=math.atan2(T_s1_w[1, 0], T_s1_w[0, 0])),
@@ -176,15 +175,15 @@ def test_written_map_has_no_route_and_a_run_adds_one(tmp_path):
     from autosdv_aruco_localization.marker_map import load_marker_map
     c = load_marker_map(str(d))
     assert (c.start_pose.x, c.start_pose.y, c.start_pose.yaw) == (0.0, 0.0, 0.0)
-    y = yaml.safe_load((d / 'course.yaml').read_text())
+    y = yaml.safe_load((d / 'route.yaml').read_text())
     assert len(c.markers) == len(truth)
     assert 'path' not in y and 'route' not in y['alignment'] and not (d / 'path.csv').exists()
     # a run combines it with a route: the route's path byte for byte, its keys, the boards
     run = tmp_path / 'run'
     al.write_route_course(str(d), ROUTE, str(run))
     assert (run / 'path.csv').read_bytes() == open(os.path.join(ROUTE, 'path.csv'), 'rb').read()
-    r = yaml.safe_load((run / 'course.yaml').read_text())
-    route = yaml.safe_load(open(os.path.join(ROUTE, 'course.yaml')))
+    r = yaml.safe_load((run / 'route.yaml').read_text())
+    route = yaml.safe_load(open(os.path.join(ROUTE, 'route.yaml')))
     assert (r['closed'], r['laps'], r['v_ref']) == (route['closed'], route['laps'], route['v_ref'])
     assert r['markers'] == y['markers'] and r['marker_size'] == 0.38
     assert r['alignment']['route'] == 'test_route' and r['alignment']['survey_dir'] == str(d)
@@ -195,15 +194,15 @@ def test_written_map_has_no_route_and_a_run_adds_one(tmp_path):
         al.write_route_course(s1, ROUTE, str(tmp_path / 'run2'))
     off = tmp_path / 'off_route'
     shutil.copytree(ROUTE, off)
-    rc = yaml.safe_load((off / 'course.yaml').read_text())
+    rc = yaml.safe_load((off / 'route.yaml').read_text())
     rc['start_pose'] = {'x': 1.0, 'y': 0.0, 'yaw': 0.0}
-    (off / 'course.yaml').write_text(yaml.safe_dump(rc))
+    (off / 'route.yaml').write_text(yaml.safe_dump(rc))
     with pytest.raises(ValueError, match='start_pose'):
         al.write_route_course(str(d), str(off), str(tmp_path / 'run3'))
     assert (d / 'align_report.txt').read_text().startswith('survey-align ALIGNED')
     # aligned: stage 2 again localizes on the kept stage-1 map, never on its own output
     assert al.prepare_stage1(str(d)) == s1
-    assert yaml.safe_load(open(os.path.join(s1, 'course.yaml')))['markers'] == stage1
+    assert yaml.safe_load(open(os.path.join(s1, 'route.yaml')))['markers'] == stage1
     # a new stage 1 into the same directory drops the alignment
     from autosdv_marker_survey import output
     from autosdv_marker_survey.survey import SurveyedMarker
@@ -281,7 +280,7 @@ def test_solve_main_reuses_the_recorded_multi_board_poses(tmp_path):
     stage1, T_w_s1 = stage1_map(truth, 24)
     d = tmp_path / 'survey'
     d.mkdir()
-    (d / 'course.yaml').write_text(yaml.safe_dump(
+    (d / 'route.yaml').write_text(yaml.safe_dump(
         {'start_pose': {'x': 0.0, 'y': 0.0, 'yaw': 0.0}, 'marker_size': 0.38,
          'dictionary': 'DICT_5X5_1000', 'survey': {'origin_marker': 24}, 'markers': stage1}))
     T = np.linalg.inv(T_w_s1)

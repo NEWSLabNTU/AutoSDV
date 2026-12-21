@@ -14,7 +14,7 @@
   <license>Apache-2.0</license>
 
   <depend>rclpy</depend>
-  <depend>autosdv_lab_msgs</depend>
+  <depend>autosdv_planning_msgs</depend>
   <depend>geometry_msgs</depend>
   <depend>nav_msgs</depend>
   <depend>autoware_planning_msgs</depend>

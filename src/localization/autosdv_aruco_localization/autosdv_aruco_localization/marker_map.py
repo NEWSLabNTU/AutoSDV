@@ -2,14 +2,15 @@
 
 A marker map is a directory holding
 
-    course.yaml           the boards (below); `just aruco-map survey` writes it
-    lanelet2_map.osm      GENERATED from course.yaml (`make_marker_map DIR`)
+    route.yaml           the boards (below); `just aruco-map survey` writes it
+    lanelet2_map.osm      GENERATED from route.yaml (`make_marker_map DIR`)
     ar_tag.param.yaml     GENERATED likewise: the localizer's marker settings
     map_projector_info.yaml   projector_type: local (metres, no GNSS)
 
-The file is called course.yaml because a Lab 2 course is a marker map plus a
-route (path, laps, speed); this module reads only the marker part and ignores
-the rest:
+The file is called route.yaml because a waypoint route is a marker map plus a
+path (path, laps, speed); this module reads only the marker part and ignores
+the rest. A directory written before the rename has course.yaml instead, which
+read_yaml still reads:
 
     start_pose: {x: 0.0, y: 0.0, yaw: 0.0}   # where start_pose_init seeds the EKF (base_link)
     marker_size: 0.48     # [m] black edge, what the detector is told
@@ -122,13 +123,24 @@ class MarkerMap:
         return os.path.join(self.directory, 'ar_tag.param.yaml')
 
 
+MAP_FILE = 'route.yaml'
+OLD_MAP_FILE = 'course.yaml'   # the file's earlier name; marker maps surveyed before still have it
+
+
+def map_file(directory: str) -> str:
+    """DIR/route.yaml, or DIR/course.yaml in a directory written before the rename."""
+    p = os.path.join(directory, MAP_FILE)
+    old = os.path.join(directory, OLD_MAP_FILE)
+    return old if not os.path.isfile(p) and os.path.isfile(old) else p
+
+
 def read_yaml(directory: str) -> dict:
-    with open(os.path.join(directory, 'course.yaml')) as f:
+    with open(map_file(directory)) as f:
         return yaml.safe_load(f) or {}
 
 
 def parse_markers(d: dict, directory: str = '') -> List[Marker]:
-    """course.yaml's `markers`, with `marker_height` as the default z."""
+    """route.yaml's `markers`, with `marker_height` as the default z."""
     height = float(d.get('marker_height', 0.25))
     markers = []
     seen = set()
@@ -166,10 +178,10 @@ def parse_marker_size(d: dict, directory: str) -> float:
     if not d.get('markers'):
         return float(size or 0.0)
     if size is None:
-        raise ValueError(f'{directory}/course.yaml has markers but no marker_size: write the '
+        raise ValueError(f'{directory}/route.yaml has markers but no marker_size: write the '
                          'size the boards were surveyed with (the black square, in metres)')
     if not float(size) > 0.0:
-        raise ValueError(f'{directory}/course.yaml: marker_size {size} must be positive')
+        raise ValueError(f'{directory}/route.yaml: marker_size {size} must be positive')
     return float(size)
 
 
@@ -203,7 +215,7 @@ def make_ar_tag_params(m) -> str:
     else:
         dictionary = m.dictionary
     ids = ', '.join(f"'{k.id}'" for k in sorted(m.markers, key=lambda k: k.id))
-    return ('# GENERATED from course.yaml by make_marker_map; edit that, not this.\n'
+    return ('# GENERATED from route.yaml by make_marker_map; edit that, not this.\n'
             '/**:\n'
             '  ros__parameters:\n'
             f'    dictionary: "{dictionary}"\n'
@@ -246,12 +258,12 @@ PROJECTOR_INFO = 'projector_type: local\n'
 
 
 def generated_files(m) -> List[Tuple[str, str]]:
-    """(path, text) of the two files generated from course.yaml."""
+    """(path, text) of the two files generated from route.yaml."""
     return [(m.map_file, make_osm(m)), (m.ar_tag_param_file, make_ar_tag_params(m))]
 
 
 def write_map_files(directory: str, projector: bool = True) -> List[str]:
-    """Regenerate DIR's lanelet2_map.osm and ar_tag.param.yaml from its course.yaml, and
+    """Regenerate DIR's lanelet2_map.osm and ar_tag.param.yaml from its route.yaml, and
     write map_projector_info.yaml if it is missing (projector=True). Returns the files."""
     m = load_marker_map(directory)
     written = []
@@ -339,7 +351,7 @@ def check_or_write(m, check: bool, log=print) -> bool:
                 old = f.read()
         if check:
             if old != text:
-                log(f'{path}: out of date with course.yaml')
+                log(f'{path}: out of date with route.yaml')
                 stale = True
         elif old != text:
             with open(path, 'w') as f:
@@ -351,7 +363,7 @@ def check_or_write(m, check: bool, log=print) -> bool:
 
 
 def main(argv=None):
-    """make_marker_map <map_dir> [...]: write lanelet2_map.osm and ar_tag.param.yaml from course.yaml."""
+    """make_marker_map <map_dir> [...]: write lanelet2_map.osm and ar_tag.param.yaml from route.yaml."""
     import argparse
     ap = argparse.ArgumentParser(description=main.__doc__)
     ap.add_argument('map_dirs', nargs='+')

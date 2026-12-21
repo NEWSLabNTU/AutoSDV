@@ -29,6 +29,8 @@ mod sim 'just/sim.just'
 mod tool 'just/tool.just'
 # ArUco map: survey the boards into a marker map, check the ArUco localization on it
 mod aruco-map 'just/aruco_map.just'
+# Waypoint follower: a route, pure pursuit and ArUco localization, on the car or the bench
+mod waypoint 'just/waypoint.just'
 # Field calibration: speed steps, motor fit, braking and detector reports
 mod coach 'just/coach.just'
 # RC override arbiter firmware (XIAO RP2350): host tests, build, flash

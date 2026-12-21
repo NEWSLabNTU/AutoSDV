@@ -30,7 +30,7 @@ from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
-# OpenCV names for the course.yaml dictionary names (autosdv_aruco_localization.marker_map).
+# OpenCV names for the route.yaml dictionary names (autosdv_aruco_localization.marker_map).
 # The bundle adjustment's evaluation cap: 300 stopped short on a 44-keyframe, 6-board survey
 # (car C, 2026-10-20), which converged within 2000.
 MAX_NFEV = 2000
@@ -46,7 +46,7 @@ OPENCV_DICTIONARY = {
 
 
 def opencv_dictionary(name: str):
-    """cv2.aruco dictionary for a course.yaml dictionary name, or an OpenCV DICT_* name."""
+    """cv2.aruco dictionary for a route.yaml dictionary name, or an OpenCV DICT_* name."""
     import cv2
     if name == 'ALL_DICTS':
         raise ValueError('a survey needs one dictionary, not ALL_DICTS: name the printed family '
@@ -413,7 +413,7 @@ class SurveyedMarker:
     tilt_deg: float               # lean: angle between the marker's normal and the horizontal plane
     views: int
     reproj_rms_px: float
-    pitch: float = 0.0            # top leaning back (course.yaml's convention)
+    pitch: float = 0.0            # top leaning back (route.yaml's convention)
     roll: float = 0.0             # turned in its own plane, counter-clockwise from the front
     sd_xy: Optional[float] = None   # [m] 1-sigma, worst horizontal direction
     sd_yaw_deg: Optional[float] = None

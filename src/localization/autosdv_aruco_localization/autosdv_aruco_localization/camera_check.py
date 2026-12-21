@@ -7,7 +7,7 @@ Run on the car, stack up, NOT engaged, car still. Collects for `--duration`
 seconds and reports:
 
   fixes      the AR-tag localizer's accepted fixes: rate, and their mean and
-             spread against the start box pose in course.yaml. A mean far from
+             spread against the start box pose in route.yaml. A mean far from
              the box means the box or the markers are surveyed wrong; a large
              spread means the markers are too far or too oblique for the camera.
 

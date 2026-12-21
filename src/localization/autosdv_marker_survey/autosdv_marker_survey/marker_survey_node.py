@@ -17,7 +17,7 @@ convention).
        ~/debug/image                  the processed frames with the detections drawn
                                       (only while something subscribes; viewer:=true
                                       in the launch file opens rqt_image_view on it)
-       course_dir/course.yaml, lanelet2_map.osm, ar_tag.param.yaml,
+       course_dir/route.yaml, lanelet2_map.osm, ar_tag.param.yaml,
        survey_report.yaml, survey_data.npz (re-solve with marker_survey_solve)
 """
 

@@ -40,7 +40,7 @@ MAX_START_YAW_DIFF away from where it then drove.
 No route takes part: the drive measures the start box, and every route taped from
 that box (start_pose (0, 0, 0), first leg along +x) runs on the result.
 
-Writes, into the survey directory, the ALIGNED map: course.yaml (start_pose
+Writes, into the survey directory, the ALIGNED map: route.yaml (start_pose
 (0, 0, 0), the measured boards in the start-box frame, an `alignment` block; no
 path), the lanelet2 map and ar_tag.param.yaml
 (autosdv_aruco_localization.marker_map), map_projector_info.yaml, and
@@ -78,7 +78,7 @@ FLOOR_SLOPE_WARN_DEG = 2.0      # deg: the drive climbs against the stage-1 floo
 CORRELATION_LENGTH = 0.25       # m: EKF pose errors along the drive are this correlated
 
 STAGE1_DIR = 'stage1'
-STAGE1_FILES = ('course.yaml', 'lanelet2_map.osm', 'ar_tag.param.yaml', 'map_projector_info.yaml',
+STAGE1_FILES = ('route.yaml', 'lanelet2_map.osm', 'ar_tag.param.yaml', 'map_projector_info.yaml',
                 'survey_report.yaml')
 POSES_FILE = 'align_poses.csv'
 PNP_FILE = 'align_pnp.csv'
@@ -443,7 +443,7 @@ def pose_from_markers(detections, K, corners: dict, T_base_cam: np.ndarray,
 # ------------------------------------------------------------ the boards
 
 def transform_markers(markers: Sequence[dict], a: Alignment) -> List[dict]:
-    """course.yaml marker entries (stage 1) in the start-box frame: x, y and yaw
+    """route.yaml marker entries (stage 1) in the start-box frame: x, y and yaw
     move; z, pitch and roll are relative to the floor and the board's own yaw, and
     stay."""
     out = []
@@ -505,7 +505,7 @@ def write_samples(path: str, samples: Sequence[Sample]) -> None:
 
 
 def is_aligned(course_dir: str) -> bool:
-    p = os.path.join(course_dir, 'course.yaml')
+    p = os.path.join(course_dir, 'route.yaml')
     if not os.path.isfile(p):
         return False
     with open(p) as f:
@@ -520,13 +520,13 @@ def prepare_stage1(survey_dir: str) -> str:
     survey_dir = os.path.abspath(survey_dir)
     s1 = os.path.join(survey_dir, STAGE1_DIR)
     if is_aligned(survey_dir):
-        if not os.path.isfile(os.path.join(s1, 'course.yaml')):
-            raise ValueError(f'{survey_dir} is aligned but has no {STAGE1_DIR}/course.yaml: '
+        if not os.path.isfile(os.path.join(s1, 'route.yaml')):
+            raise ValueError(f'{survey_dir} is aligned but has no {STAGE1_DIR}/route.yaml: '
                              'survey again (`just aruco-map scan ID`)')
         return s1
-    src = os.path.join(survey_dir, 'course.yaml')
+    src = os.path.join(survey_dir, 'route.yaml')
     if not os.path.isfile(src):
-        raise ValueError(f'{survey_dir} has no course.yaml: run `just aruco-map scan ID` first')
+        raise ValueError(f'{survey_dir} has no route.yaml: run `just aruco-map scan ID` first')
     with open(src) as f:
         d = yaml.safe_load(f) or {}
     if not d.get('markers'):
@@ -550,12 +550,12 @@ def write_aligned(survey_dir: str, a: Alignment, report: str,
     """The aligned map in survey_dir (see the module docstring). Returns the files."""
     survey_dir = os.path.abspath(survey_dir)
     s1 = os.path.join(survey_dir, STAGE1_DIR)
-    with open(os.path.join(s1, 'course.yaml')) as f:
+    with open(os.path.join(s1, 'route.yaml')) as f:
         stage1 = yaml.safe_load(f) or {}
     # an alignment written before alignments lost their route copied the route's path in;
-    # it is not this map's, so it goes with the old course.yaml
+    # it is not this map's, so it goes with the old route.yaml
     try:
-        with open(os.path.join(survey_dir, 'course.yaml')) as f:
+        with open(os.path.join(survey_dir, 'route.yaml')) as f:
             old = yaml.safe_load(f) or {}
     except (OSError, yaml.YAMLError):
         old = {}
@@ -586,13 +586,13 @@ def write_aligned(survey_dir: str, a: Alignment, report: str,
     }
     course['markers'] = transform_markers(stage1.get('markers') or [], a)
     header = (f'# ALIGNED {stamp} by `just aruco-map align` (autosdv_marker_survey/align.py).\n'
-              f'# The markers are the stage-1 survey ({STAGE1_DIR}/course.yaml) in the START-BOX\n'
+              f'# The markers are the stage-1 survey ({STAGE1_DIR}/route.yaml) in the START-BOX\n'
               '# frame: origin at the car\'s start pose, x along the straight drive, y to its\n'
               '# left, z up. No route: a run adds its own (write_route_course).\n'
               f'# {REPORT_FILE} says how well the drive fixed it. Re-surveying (`just aruco-map scan`)\n'
               '# into this directory drops the alignment; align again after it.\n')
     written = []
-    p = os.path.join(survey_dir, 'course.yaml')
+    p = os.path.join(survey_dir, 'route.yaml')
     with open(p, 'w') as f:
         f.write(header)
         yaml.safe_dump(course, f, sort_keys=False, default_flow_style=None)
@@ -618,18 +618,18 @@ MAP_FILES = ('lanelet2_map.osm', 'ar_tag.param.yaml', 'map_projector_info.yaml')
 def write_route_course(survey_dir: str, route_dir: str, out_dir: str) -> List[str]:
     """A course to run: the aligned survey's boards and map with the route's path.
 
-    out_dir/course.yaml holds the route template's ROUTE_KEYS (path, laps, v_ref,
+    out_dir/route.yaml holds the route template's ROUTE_KEYS (path, laps, v_ref,
     start_pose, ...), the survey's markers, marker_size, dictionary and survey block,
     and the survey's `alignment` block with `route` and `survey_dir` added (bag_meta
     names the route from it); out_dir/<path> is the template's path, byte for byte, and
     the map files are the survey's. Raises ValueError when the survey is not aligned or
     the route does not start at the start box."""
     survey_dir = os.path.abspath(survey_dir)
-    with open(os.path.join(survey_dir, 'course.yaml')) as f:
+    with open(os.path.join(survey_dir, 'route.yaml')) as f:
         survey = yaml.safe_load(f) or {}
     if not isinstance(survey.get('alignment'), dict):
         raise ValueError(f'{survey_dir} is not aligned: `just aruco-map align {survey_dir}` first')
-    with open(os.path.join(route_dir, 'course.yaml')) as f:
+    with open(os.path.join(route_dir, 'route.yaml')) as f:
         route = yaml.safe_load(f) or {}
     sp = route.get('start_pose') or {}
     if any(abs(float(sp.get(k, 0.0))) > 1e-9 for k in ('x', 'y', 'yaw')):
@@ -649,7 +649,7 @@ def write_route_course(survey_dir: str, route_dir: str, out_dir: str) -> List[st
     course['markers'] = survey.get('markers') or []
     os.makedirs(out_dir, exist_ok=True)
     written = []
-    p = os.path.join(out_dir, 'course.yaml')
+    p = os.path.join(out_dir, 'route.yaml')
     with open(p, 'w') as f:
         f.write(f'# GENERATED for a run: the aligned survey {survey_dir} (its boards, map and\n'
                 f'# alignment) with route {course["alignment"]["route"]} (its path, laps, v_ref and\n'
@@ -732,7 +732,7 @@ def solve_dir(survey_dir: str, samples: Sequence[Sample], force: bool = False,
               log=print, pnp: Optional[Sequence[PnpSample]] = None) -> Tuple[Alignment, List[str]]:
     """Align, print the report, and write the aligned course if it passed."""
     a = align(samples, min_distance, max_lateral, force, pnp)
-    with open(os.path.join(survey_dir, STAGE1_DIR, 'course.yaml')) as f:
+    with open(os.path.join(survey_dir, STAGE1_DIR, 'route.yaml')) as f:
         stage1 = yaml.safe_load(f) or {}
     markers = transform_markers(stage1.get('markers') or [], a) if not math.isnan(a.heading) else None
     text = report_text(a, survey_dir, markers, stage1.get('markers'))
@@ -751,8 +751,8 @@ def solve_dir(survey_dir: str, samples: Sequence[Sample], force: bool = False,
 
 
 def route_template(route: str) -> str:
-    """A route directory, or a route NAME: config/courses/NAME in any installed package's
-    share (Lab 2 ships its routes in autosdv_waypoint_lab). A route is a course.yaml with
+    """A route directory, or a route NAME: config/routes/NAME in any installed package's
+    share (autosdv_waypoint_follower ships its routes there). A route is a route.yaml with
     `path` (default path.csv) and start_pose (0, 0, 0), plus that path file."""
     if os.path.isdir(route):
         return os.path.abspath(route)
@@ -761,8 +761,8 @@ def route_template(route: str) -> str:
         try:
             from ament_index_python.packages import get_package_share_directory, get_packages_with_prefixes
             for pkg in sorted(get_packages_with_prefixes()):
-                d = os.path.join(get_package_share_directory(pkg), 'config', 'courses', route)
-                if os.path.isfile(os.path.join(d, 'course.yaml')):
+                d = os.path.join(get_package_share_directory(pkg), 'config', 'routes', route)
+                if os.path.isfile(os.path.join(d, 'route.yaml')):
                     found.append(d)
         except Exception:
             pass
@@ -771,8 +771,8 @@ def route_template(route: str) -> str:
     if len(found) > 1:
         raise ValueError(f'route {route!r} is in more than one package ({", ".join(found)}): '
                          'name its directory')
-    raise ValueError(f'no route {route!r}: name a route directory, or a config/courses/NAME '
-                     'of an installed package (e.g. lab2_uturn, autosdv_waypoint_lab\'s)')
+    raise ValueError(f'no route {route!r}: name a route directory, or a config/routes/NAME '
+                     'of an installed package (e.g. hall_demo, autosdv_waypoint_follower\'s)')
 
 
 def solve_main(argv=None) -> int:

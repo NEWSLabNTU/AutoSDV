@@ -1,6 +1,6 @@
 """A reference path to compare a localization trail with. No ROS.
 
-A marker map may carry a path (course.yaml `path:`, default path.csv; `closed`):
+A marker map may carry a path (route.yaml `path:`, default path.csv; `closed`):
 a Lab 2 route does, a bare survey does not. loc_check draws it and reports how
 far the trail runs from it. The CSV is `x, y[, v]` rows; a header row and `#`
 comment lines are allowed, and any column after y is ignored.
@@ -57,7 +57,7 @@ class Polyline:
 
 def map_path(directory: str) -> Tuple[Optional[Polyline], str]:
     """(the map's path or None, the path file it names)."""
-    with open(os.path.join(directory, 'course.yaml')) as f:
+    with open(os.path.join(directory, 'route.yaml')) as f:
         d = yaml.safe_load(f) or {}
     path_file = os.path.join(directory, str(d.get('path', 'path.csv')))
     if not os.path.exists(path_file):

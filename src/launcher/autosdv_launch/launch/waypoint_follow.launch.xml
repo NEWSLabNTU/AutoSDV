@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Lab 2: ArUco localization and waypoint following on the vehicle.
-  `just lab2 vehicle`.
+  The waypoint follower: ArUco localization and waypoint following on the vehicle.
+  `just waypoint stack VEHICLE_ID`.
 
     ZED left image -> ar_tag_based_localizer -> pose fix ┐
     velocity_report + ZED IMU -> gyro_odometer -> twist ─┴> ekf_localizer
                                                   -> /localization/kinematic_state
-    course path.csv -> waypoint_path_publisher -> /planning/trajectory
-                    -> path_tracker [the TA's PathTracker] -> control_cmd
+    route path.csv -> waypoint_path_publisher -> /planning/trajectory
+                    -> path_tracker [tracker_class, pure pursuit] -> control_cmd
                     -> vehicle_cmd_gate -> <vehicle_model>_launch vehicle interface -> PWM
 
   autosdv.launch.yaml with map, localization, perception, planning, control,
@@ -32,10 +32,10 @@
 
   The vehicle interface runs as in the coach lab (brake on any MRM, the graph
   owns operation-mode availability), plus actuator_param_overrides: the lab's
-  steering ratio, which must be MEASURED per car (actuator_lab2.param.yaml).
+  steering ratio, which must be MEASURED per car (actuator_steering.param.yaml).
 
-  Two switches, both defaulting to the car, so Lab 2 Part 1 (the simulated
-  car) can run this same stack:
+  Two switches, both defaulting to the car, so a simulated car can run
+  this same stack:
 
     localization:=ground_truth   no zed_aruco, aruco_localization or
                                  localization_monitor; the graph defaults to
@@ -60,28 +60,24 @@
   path_param_file, vehicle_cmd_gate_param_path, output_emergency_cmd,
   tracker_control_topic, tracker_lockstep, use_sim_time.
 
-  Design: ntu-sdv-course 2026/labs/Lab2/lab2-system-design.md.
-  What runs and why: docs/guides/lab2-waypoint-stack.md.
+  The routes and their generators: autosdv_waypoint_follower.
 -->
 <launch>
   <!-- the car: which instance, then its preset. vehicle_id first, and the preset
        included BEFORE sensor_model, vehicle_model and sensor_suite are declared,
        so the preset's defaults win over this file's and the command line wins
        over both (as autosdv.launch.yaml does; Autoware's model / instance split:
-       docs/design/vehicle-variants-and-instances.md). The benches and Part 1 pass
+       docs/design/vehicle-variants-and-instances.md). The benches pass
        sim, the simulated nominal car. -->
   <arg name="vehicle_id"
        description="REQUIRED: which car, car_a, car_b or car_c: individual_params/config/VEHICLE_ID (sensor calibration, autosdv_vehicle/actuator.param.yaml, autosdv.preset.yaml)"/>
   <include file="$(find-pkg-share individual_params)/config/$(var vehicle_id)/autosdv.preset.yaml"/>
 
-  <!-- the course -->
-  <!-- `route` is the name the Lab 2 handout uses (a "course" reads as a class);
-       `course` stays, so older commands keep working. -->
-  <arg name="route" default="hall_demo" description="a directory under autosdv_waypoint_lab/config/courses"/>
-  <arg name="course" default="$(var route)" description="old name of route"/>
-  <arg name="course_dir" default="$(find-pkg-share autosdv_waypoint_lab)/config/courses/$(var course)"
-       description="or any course directory, e.g. one surveyed on site"/>
-  <arg name="laps" default="0" description="0: the course's own"/>
+  <!-- the route -->
+  <arg name="route" default="hall_demo" description="a directory under autosdv_waypoint_follower/config/routes"/>
+  <arg name="route_dir" default="$(find-pkg-share autosdv_waypoint_follower)/config/routes/$(var route)"
+       description="or any route directory, e.g. one surveyed on site"/>
+  <arg name="laps" default="0" description="0: the route's own"/>
 
   <!-- the switches (see the header) -->
   <arg name="localization" default="aruco" description="aruco | ground_truth"/>
@@ -100,21 +96,20 @@
   <arg name="sensor_suite" default="robin_zed" description="autosdv.launch.yaml sensor suite; default: the vehicle_id preset's"/>
   <arg name="rviz" default="false"/>
   <!-- live_view: RViz with the route (white), the trail the localizer has put the car on
-       (red) and the marker fixes, on viewer_display; `just lab2 run` turns it on when it
-       has a display. The stack itself never has one (the ZED: scripts/camera_display.sh). -->
+       (red) and the marker fixes, on viewer_display; off by default.
+       The stack itself never has a display (the ZED: scripts/camera_display.sh). -->
   <arg name="live_view" default="false"/>
   <arg name="viewer_display" default="$(env DISPLAY '')" description="the X display the live view opens on"/>
   <arg name="actuator_param_overrides"
-       default="$(find-pkg-share autosdv_waypoint_lab)/config/actuator_lab2.param.yaml"
+       default="$(find-pkg-share autosdv_waypoint_follower)/config/actuator_steering.param.yaml"
        description="the measured steering ratio for this car"/>
 
-  <!-- the path tracker (the TA's) and the speed controller -->
-  <arg name="tracker_class" default="autosdv_waypoint_lab.reference.path_tracker:PathTracker"/>
-  <arg name="tracker_param_file" default="$(find-pkg-share autosdv_waypoint_lab)/config/path_tracker.param.yaml"/>
+  <!-- the path tracker and the speed controller -->
+  <arg name="tracker_class" default="autosdv_waypoint_follower.pure_pursuit:PurePursuit"/>
+  <arg name="tracker_param_file" default="$(find-pkg-share autosdv_waypoint_follower)/config/path_tracker.param.yaml"/>
   <!-- The vehicle model's own speed controller and tuning by default: the model
-       (vehicle_model, below) is the submission, and its vehicle_interface.launch.xml
-       picks the class. A class given here is passed on (TA tools, Part 1's
-       controller-only runs); empty passes nothing. -->
+       (vehicle_model, below) picks the class in its vehicle_interface.launch.xml.
+       A class given here is passed on (controller-only runs); empty passes nothing. -->
   <arg name="speed_controller_class" default=""
        description="empty: the vehicle model's own; else package.module:ClassName, passed to the model's vehicle interface"/>
   <arg name="speed_controller_params" default=""
@@ -123,15 +118,15 @@
   <arg name="is_simulation" default="false" description="actuator dry run: no PWM (hardware:=sim ignores it)"/>
   <!-- the models (packages); default: the vehicle_id preset's. vehicle_model is
        Autoware's: <model>_launch/launch/vehicle_interface.launch.xml is the vehicle
-       interface, <model>_description the geometry. Lab 2: autosdv_vehicle (the
-       reference) or a team's, e.g. team3_vehicle (`just lab2 new-team 3`). -->
+       interface, <model>_description the geometry: autosdv_vehicle, or any other
+       model package. -->
   <arg name="vehicle_model" default="autosdv_vehicle"/>
   <arg name="sensor_model" default="autosdv_sensor_kit"/>
   <arg name="use_sim_time" default="false"/>
 
   <!-- parameter files and topics a simulated run changes; the defaults are the car's -->
   <arg name="path_param_file"
-       default="$(find-pkg-share autosdv_waypoint_lab)/config/waypoint_path_publisher.param.yaml"/>
+       default="$(find-pkg-share autosdv_waypoint_follower)/config/waypoint_path_publisher.param.yaml"/>
   <arg name="vehicle_cmd_gate_param_path"
        default="$(find-pkg-share autoware_launch)/config/control/vehicle_cmd_gate/vehicle_cmd_gate.param.yaml"
        description="loaded after autoware_launch's; the default is that file again (no change)"/>
@@ -147,9 +142,9 @@
        description="false: something else publishes the marker fixes (the bench's virtual_marker_localizer)"/>
   <arg name="launch_velocity_report" default="true"/>
 
-  <!-- ground_truth: the waypoint graph without the marker checks (Part 1's) -->
+  <!-- ground_truth: the waypoint graph without the marker checks -->
   <arg name="diagnostic_graph_aggregator_graph_path"
-       default="$(eval &quot;'$(find-pkg-share autosdv_launch)/config/system/diagnostics/autosdv-waypoint-main.yaml' if $(var use_aruco) else '$(find-pkg-share autosdv_waypoint_lab)/config/part1/part1-diagnostics.yaml'&quot;)"/>
+       default="$(eval &quot;'$(find-pkg-share autosdv_launch)/config/system/diagnostics/autosdv-waypoint-main.yaml' if $(var use_aruco) else '$(find-pkg-share autosdv_launch)/config/system/diagnostics/autosdv-waypoint-ground-truth.yaml'&quot;)"/>
   <arg name="component_state_monitor_topic_path"
        default="$(find-pkg-share autosdv_launch)/config/system/component_state_monitor/topics-waypoint.yaml"/>
 
@@ -270,13 +265,13 @@
   <let name="ar_tag_container" value="/sensing/camera/zedxm/zed_container" if="$(var launch_zed)"/>
   <let name="ar_tag_container" value="" unless="$(var launch_zed)"/>
   <include file="$(find-pkg-share autosdv_aruco_localization)/launch/aruco_localization.launch.xml" if="$(var use_aruco)">
-    <arg name="course_dir" value="$(var course_dir)"/>
+    <arg name="course_dir" value="$(var route_dir)"/>
     <arg name="use_ar_tag_localizer" value="$(var use_ar_tag_localizer)"/>
     <arg name="ar_tag_container" value="$(var ar_tag_container)"/>
   </include>
 
   <include file="$(find-pkg-share autosdv_aruco_localization)/launch/loc_check.launch.xml" if="$(var live_view)">
-    <arg name="course_dir" value="$(var course_dir)"/>
+    <arg name="course_dir" value="$(var route_dir)"/>
     <arg name="rviz" value="true"/>
     <arg name="viewer_display" value="$(var viewer_display)"/>
     <arg name="use_sim_time" value="$(var use_sim_time)"/>
@@ -291,8 +286,8 @@
     <arg name="vehicle_cmd_gate_param_path" value="$(var vehicle_cmd_gate_param_path)"/>
   </include>
 
-  <include file="$(find-pkg-share autosdv_waypoint_lab)/launch/waypoint_nodes.launch.xml">
-    <arg name="course_dir" value="$(var course_dir)"/>
+  <include file="$(find-pkg-share autosdv_waypoint_follower)/launch/waypoint_nodes.launch.xml">
+    <arg name="route_dir" value="$(var route_dir)"/>
     <arg name="laps" value="$(var laps)"/>
     <arg name="tracker_class" value="$(var tracker_class)"/>
     <arg name="tracker_param_file" value="$(var tracker_param_file)"/>

@@ -5,6 +5,7 @@ AutoSDV/play_log
 AutoSDV/tmp
 AutoSDV/rosbags
 AutoSDV/surveys
+AutoSDV/routes
 AutoSDV/data/autoware_data
 AutoSDV/data/leodrive-busood
 AutoSDV/data/coss-isaac

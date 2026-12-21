@@ -3,7 +3,7 @@
 # Every default reads this file (autosdv_aruco_localization.boards): the survey
 # node and its launch file, the synthetic survey bag, the Lab 2 course
 # generators and the mock camera. A marker map does NOT read it at run time: a
-# survey writes the size it was taken with into its own course.yaml (and
+# survey writes the size it was taken with into its own route.yaml (and
 # survey_data.npz), and the localizer uses that recorded value. So changing
 # this file changes new surveys and generated courses, not existing maps; to
 # correct a map surveyed with a wrong size, re-solve it:

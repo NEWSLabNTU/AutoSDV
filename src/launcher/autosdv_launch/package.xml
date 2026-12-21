@@ -32,9 +32,8 @@
 
   <!-- The lab packages; reworked when they are split (platform tidy). -->
   <exec_depend>autosdv_coach_lab</exec_depend>
-  <exec_depend>autosdv_lab_msgs</exec_depend>
   <!-- waypoint_follow*.launch.xml, the bench of aruco_survey_align.launch.xml -->
-  <exec_depend>autosdv_waypoint_lab</exec_depend>
+  <exec_depend>autosdv_waypoint_follower</exec_depend>
   <!-- aruco_loc_check.launch.xml, aruco_survey_align.launch.xml, waypoint_follow*.launch.xml -->
   <exec_depend>autosdv_aruco_localization</exec_depend>
   <exec_depend>autosdv_rc_sim</exec_depend>

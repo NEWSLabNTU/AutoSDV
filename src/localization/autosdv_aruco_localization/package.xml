@@ -4,13 +4,13 @@
   <name>autosdv_aruco_localization</name>
   <version>0.1.0</version>
   <description>
-    ArUco localization on a surveyed marker map: the map files (course.yaml to
+    ArUco localization on a surveyed marker map: the map files (route.yaml to
     a lanelet2 marker map and the localizer's settings), the launch that wires
     the ZED, Autoware's AR-tag localizer and EKF, start_pose_init, the
     localization check (loc_check) and the camera check, and two stand-ins for
     the camera (mock_aruco_camera, virtual_marker_localizer) for testing
     without a car. Lab-independent: autosdv_marker_survey writes its maps, and
-    Lab 2 (autosdv_waypoint_lab) builds on it.
+    the waypoint follower (autosdv_waypoint_follower) builds on it.
   </description>
   <maintainer email="jerry73204@gmail.com">aeon</maintainer>
   <license>Apache-2.0</license>

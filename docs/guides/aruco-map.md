@@ -67,7 +67,7 @@ check with the car where the scan began.
 
 | file | |
 | --- | --- |
-| `course.yaml` | the boards, `marker_size`, `dictionary`, `start_pose`, and a `survey` block (origin board, date, frame, keyframes, reprojection RMS). Named after Lab 2's course file, which is this plus a route |
+| `route.yaml` | the boards, `marker_size`, `dictionary`, `start_pose`, and a `survey` block (origin board, date, frame, keyframes, reprojection RMS). Named after Lab 2's course file, which is this plus a route |
 | `lanelet2_map.osm` | one lanelet2 `pose_marker` polygon per board, what the AR-tag localizer reads |
 | `ar_tag.param.yaml` | the localizer's `dictionary`, `marker_size`, `target_tag_ids` |
 | `map_projector_info.yaml` | `projector_type: local` |
@@ -122,7 +122,7 @@ EKF's odometry, and the distance from the route, every 10 s and into
 
 A survey is a complete map for localization. A taped **route** has its own
 frame: the start box at the origin, the first leg along +x (a route's
-`course.yaml` has `start_pose` (0, 0, 0)). `align` puts the survey into that
+`route.yaml` has `start_pose` (0, 0, 0)). `align` puts the survey into that
 START-BOX frame:
 
 ```bash
@@ -155,7 +155,7 @@ Lab 2: `just lab2 survey-align` is this with the lab's car, and every
 ```bash
 # a rendered recording of a known hall, its truth, and the survey of it
 ros2 run autosdv_marker_survey marker_survey_synthetic_bag tmp/synth \
-    --course src/lab/autosdv_waypoint_lab/config/courses/hall_demo --origin 10
+    --course src/planning/autosdv_waypoint_follower/config/routes/hall_demo --origin 10
 just aruco-map survey 10 tmp/synth/map marker_size:=0.38 launch_camera:=false use_sim_time:=true &
 ros2 bag play tmp/synth/bag --clock
 kill -INT %1
@@ -167,10 +167,10 @@ max 4.9 cm, yaw max 1.3°.
 
 The localization runs on Lab 2's vehicle bench with `mock_aruco_camera`, which
 renders a map's boards from the simulated car's true pose for the real
-localizer: `just lab2 bench camera:=mock course_dir:=DIR`, and
-`loc_check.launch.xml course_dir:=DIR` beside it. On `lab2_uturn` at rest:
+localizer: `just waypoint bench camera:=mock route_dir:=DIR`, and
+`loc_check.launch.xml course_dir:=DIR` beside it. On the default U-turn (`just waypoint make-uturn`) at rest:
 15 fixes/s, fix vs odometry p95 0.5 cm. The alignment on the bench:
-`python3 scripts/testing/lab2/align_bench.py --run` (Lab 2's harness).
+`python3 scripts/testing/localization/align_bench.py --run`.
 
 ## Where things are
 

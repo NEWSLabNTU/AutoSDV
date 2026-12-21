@@ -121,12 +121,12 @@ def test_writes_a_marker_map_the_localization_can_load(result, tmp_path):
 
 
 def test_an_existing_course_keeps_its_path_and_settings(result, tmp_path):
-    (tmp_path / 'course.yaml').write_text('path: my_path.csv\nlaps: 5\nv_ref: 0.6\n'
+    (tmp_path / 'route.yaml').write_text('path: my_path.csv\nlaps: 5\nv_ref: 0.6\n'
                                           'start_pose: {x: 1.0, y: 2.0, yaw: 0.5}\nmarkers: []\n')
     _, sv, _ = result
     finish(sv, 24, 'DICT_5X5_1000', str(tmp_path), log=lambda *a: None)
     import yaml
-    d = yaml.safe_load((tmp_path / 'course.yaml').read_text())
+    d = yaml.safe_load((tmp_path / 'route.yaml').read_text())
     assert d['path'] == 'my_path.csv' and d['laps'] == 5 and d['v_ref'] == 0.6
     assert d['start_pose'] == {'x': 1.0, 'y': 2.0, 'yaw': 0.5}
     assert len(d['markers']) == len(BOARDS)
@@ -273,7 +273,7 @@ def test_a_rotated_marker_round_trips_through_the_lanelet_map(tmp_path):
         assert np.allclose(lm.position, Tc[:3, 3], atol=2e-3)
         for got, col in ((lm.x_axis, 0), (lm.y_axis, 1), (lm.z_axis, 2)):
             assert np.allclose(got, Tc[:3, col], atol=2e-3), (mk.id, col)
-    assert yaml.safe_load((tmp_path / 'course.yaml').read_text())['markers']
+    assert yaml.safe_load((tmp_path / 'route.yaml').read_text())['markers']
 
 
 # ------------------------------------------------------------------ a car on a stand

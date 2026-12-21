@@ -250,7 +250,7 @@ just --list             # Show all available commands
 
 Grouped commands live in justfile modules under `just/`, so the top-level list
 stays short: `arbiter`, `aruco-map`, `bag`, `coach`, `control`, `coss`, `map`,
-`sim`, `tool`, `twin`, plus `demo` in `demo/`.
+`sim`, `tool`, `twin`, `waypoint`, plus `demo` in `demo/`.
 `just <module>` lists that module's recipes, and both spellings work —
 `just bag play` and `just bag::play`.
 
@@ -334,6 +334,18 @@ that board, x the way it faces, z up, y = z × x. Lab-independent (settings on
 the command line only, default `vehicle_id:=sim`; nothing drives). Packages:
 `src/localization/autosdv_marker_survey`, `src/localization/autosdv_aruco_localization`.
 Guide: `docs/guides/aruco-map.md`.
+
+### Waypoint follower
+```bash
+just waypoint stack car_b                 # on the car: ArUco localization, route hall_demo, pure pursuit
+just waypoint bench                       # the same stack on a workstation, a plant for the car (vehicle_id sim)
+just waypoint make-uturn 1.1 --write      # generate a route dir (routes/uturn); make-straight likewise
+```
+Package `src/planning/autosdv_waypoint_follower` (messages: `autosdv_planning_msgs`).
+A route is a directory with `route.yaml`, `path.csv` and the marker map generated
+from them (`route:=NAME` under the package's `config/routes/`, or `route_dir:=DIR`).
+The tracker is `tracker_class:=package.module:Class`, default
+`autosdv_waypoint_follower.pure_pursuit:PurePursuit`.
 
 ### Rosbag
 ```bash

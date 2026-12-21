@@ -31,8 +31,8 @@ def test_the_bench_needs_its_truth():
         sa.parse(['--bench'])
 
 
-def test_nothing_of_lab_2_is_read():
-    lab = re.compile(r'^\s*(import|from)\s+(lab2_\w+|autosdv_waypoint_lab|autosdv_coach_lab)\b|lab2\.yaml'
+def test_nothing_of_the_waypoint_follower_is_read():
+    lab = re.compile(r'^\s*(import|from)\s+(lab2_\w+|autosdv_waypoint_follower|autosdv_coach_lab)\b|lab2\.yaml'
                      r'|lab2_config\.(sh|py)|sys\.path.*lab2|source scripts/testing/lab2', re.M)
     for f in sorted(HERE.glob('*.py')) + sorted(HERE.glob('*.sh')):
         if f.name.startswith('test_'):

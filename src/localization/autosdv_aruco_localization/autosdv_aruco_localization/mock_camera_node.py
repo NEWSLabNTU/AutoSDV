@@ -27,7 +27,7 @@ facing away, or beyond `max_range` is skipped; one partly in view is clipped
 by the image edge. What the localizer then makes of it (its range limit,
 its EKF gate) is the localizer's.
 
-Prototype and its measurements: scripts/testing/lab2/synthetic_camera/.
+Prototype and its measurements: scripts/testing/localization/synthetic_camera/.
 """
 
 import array

@@ -30,7 +30,7 @@ calibration).
   3. you drive the car STRAIGHT along the taped first leg, by transmitter or
      by hand, 2 m or more (under 1 m is refused), stops, and presses Ctrl-C.
   4. the stack stops; the poses go to SURVEY_DIR/align_poses.csv; the aligned
-     map (course.yaml, the lanelet2 map, ar_tag.param.yaml) and align_report.txt
+     map (route.yaml, the lanelet2 map, ar_tag.param.yaml) and align_report.txt
      are written into SURVEY_DIR. A refused alignment writes only the report;
      `marker_survey_align_solve SURVEY_DIR --force` aligns the recorded drive
      again without the car.
@@ -43,7 +43,7 @@ pose of --truth DIR (the field as it really is), mock_aruco_camera renders that
 course's boards, and bench_straight_driver stands in for the driver (it drives
 --distance m at --speed m/s once this says READY, and refuses to run where the
 actuator publishes); the run ends by itself when the driver has stopped. The
-bench is Lab 2's (autosdv_coach_lab's plant, autosdv_waypoint_lab's driver).
+bench is the vehicle bench's (autosdv_coach_lab's plant, autosdv_waypoint_follower's driver).
 
 Exit status: 0 aligned, 1 refused or failed, 2 usage.
 """
@@ -384,8 +384,8 @@ def main(argv=None) -> int:
     truth = None
     if a.bench:
         truth = Path(a.truth).resolve()
-        if not (truth / 'course.yaml').is_file():
-            print(f'aruco-map align: --truth {truth} has no course.yaml', file=sys.stderr)
+        if not (truth / 'route.yaml').is_file():
+            print(f'aruco-map align: --truth {truth} has no route.yaml', file=sys.stderr)
             return 2
     tty = sys.stdout.isatty()
 

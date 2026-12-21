@@ -3,7 +3,7 @@
 Map the ArUco markers around the car with its ZED X Mini, and write the marker
 map they define. Place the boards wherever the hall allows, name one of them as
 the origin, drive or push the car past all of them, stop: the map
-(`course.yaml`, the lanelet2 marker map, the localizer's marker settings) is
+(`route.yaml`, the lanelet2 marker map, the localizer's marker settings) is
 written for you, in the **origin board's frame**, and
 `autosdv_aruco_localization` localizes on it. Lab-independent; the user-facing
 tool is `just aruco-map` (`docs/guides/aruco-map.md`).
@@ -61,7 +61,7 @@ every distance in the map. Two boards seen so far:
 The default lives in one file, `autosdv_aruco_localization/config/boards.yaml`;
 the survey node, its launch file, the synthetic bag, the course generators and
 the mock camera read it. A survey writes the size it used into its own
-`course.yaml` and `survey_data.npz`, and the localizer uses that recorded
+`route.yaml` and `survey_data.npz`, and the localizer uses that recorded
 size, so editing `boards.yaml` changes new surveys, not existing maps. A map
 with markers but no `marker_size` is refused rather than given a default.
 
@@ -110,7 +110,7 @@ class on 4.7 and later.
    - y = z × x: to the right of someone facing the origin board (along the
      board's own x axis), so the origin board itself has yaw 0.
 
-   `course.yaml` gets every marker's `id, x, y, z, yaw, pitch, roll`, plus
+   `route.yaml` gets every marker's `id, x, y, z, yaw, pitch, roll`, plus
    `marker_size` and `dictionary`. A board is rarely exactly upright, and the
    localizer reads each marker's full orientation from its corners, so the
    measured tilt goes into the map: `pitch` is the top leaning back, `roll`
@@ -121,7 +121,7 @@ class on 4.7 and later.
    the horizontal plane, and ignores `roll`. Left out, a 3°
    tilt alone would put every fix from that marker about 5 cm off at 1 m. A new map also gets the recording's start as its
    `start_pose` (where `start_pose_init` seeds the EKF); an existing
-   `course.yaml` keeps everything but those fields.
+   `route.yaml` keeps everything but those fields.
 
 `survey_report.yaml` lists each marker's views, reprojection error, 1σ position
 and yaw uncertainty, and lean from vertical (`tilt_deg`; the orientation also split into `pitch_deg` and
@@ -156,7 +156,7 @@ measurements with `marker_survey_compare COURSE_DIR truth.yaml`.
 
 ```bash
 ros2 run autosdv_marker_survey marker_survey_synthetic_bag tmp/synth \
-    --course src/lab/autosdv_waypoint_lab/config/courses/hall_demo --origin 10
+    --course src/planning/autosdv_waypoint_follower/config/routes/hall_demo --origin 10
 just aruco-map survey 10 tmp/synth/course marker_size:=0.38 launch_camera:=false use_sim_time:=true &
 ros2 bag play tmp/synth/bag --clock
 kill -INT %1          # Ctrl-C: the survey solves (or `just aruco-map save`)

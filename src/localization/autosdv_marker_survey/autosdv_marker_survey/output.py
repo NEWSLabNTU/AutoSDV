@@ -1,6 +1,6 @@
 """Write a survey into a course directory. No ROS.
 
-    course.yaml          created, or updated in place: `markers`, `marker_size`,
+    route.yaml          created, or updated in place: `markers`, `marker_size`,
                          `dictionary` and `survey` are replaced; everything else
                          (start_pose, and a Lab 2 course's path, laps, v_ref, ...)
                          is kept. A new map gets the recording's start as its
@@ -26,7 +26,7 @@ def write_course(course_dir: str, markers: List[SurveyedMarker], origin_id: int,
                  dictionary: str, marker_size: float, start_pose: Optional[dict],
                  info: dict) -> List[str]:
     os.makedirs(course_dir, exist_ok=True)
-    path = os.path.join(course_dir, 'course.yaml')
+    path = os.path.join(course_dir, 'route.yaml')
     if os.path.exists(path):
         with open(path) as f:
             course = yaml.safe_load(f) or {}

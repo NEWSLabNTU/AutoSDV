@@ -19,7 +19,7 @@ T_BASE_CAM = make_T(R_BASE_OPT, [0.20, 0.0, 0.25])
 
 
 def marker_T(x, y, z, yaw, pitch=0.0, roll=0.0) -> np.ndarray:
-    """A board at (x, y, z) facing yaw; tilted like course.yaml's pitch and roll."""
+    """A board at (x, y, z) facing yaw; tilted like route.yaml's pitch and roll."""
     from autosdv_aruco_localization.marker_map import Marker
     xa, ya, za = Marker(0, x, y, z, yaw, pitch, roll).axes()
     return make_T(np.column_stack([xa, ya, za]), [x, y, z])
@@ -94,7 +94,7 @@ def stage1_map(truth: Dict[int, Tuple[float, ...]], origin_id: int):
     `truth` = {id: (x, y, z, yaw, pitch, roll)} in a level world frame, noise aside:
     the floor normal from the car's poses (the world's z), the origin below the
     origin board's centre, x the horizontal part of the way it faces. Returns
-    (course.yaml marker entries, T_world_stage1)."""
+    (route.yaml marker entries, T_world_stage1)."""
     from autosdv_marker_survey.survey import course_frame, to_course
     Ts = {mid: marker_T(*p) for mid, p in truth.items()}
     frame = course_frame(Ts[origin_id], np.zeros(3), np.array([0.0, 0.0, 1.0]))

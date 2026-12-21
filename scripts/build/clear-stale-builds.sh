@@ -3,7 +3,7 @@
 #
 # Under --symlink-install, colcon symlinks every source file of a Python package
 # into build/<pkg>/. When a file moves to another package (the ArUco launch files
-# left autosdv_waypoint_lab for autosdv_aruco_localization), the old symlink stays
+# left the waypoint package for autosdv_aruco_localization), the old symlink stays
 # behind, dangling, and the next build of that package fails with
 #   error: can't copy 'build/<pkg>/launch/<file>': doesn't exist or not a regular file
 # Removing that one package's build and install trees is the fix; this does it

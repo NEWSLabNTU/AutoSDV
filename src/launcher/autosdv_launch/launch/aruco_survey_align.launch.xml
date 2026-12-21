@@ -16,7 +16,7 @@
       the transmitter, the selector switch on the joystick.
 
     bench (bench:=true), no car (Lab 2's vehicle bench: autosdv_coach_lab's
-    plant, autosdv_waypoint_lab's straight driver):
+    plant, autosdv_waypoint_follower's straight driver):
       vehicle_bench_plant (starts at truth_dir's start_pose)
         -> mock_aruco_camera renders truth_dir's boards from the TRUE pose
         -> the real ar_tag_based_localizer on the stage-1 map (course_dir)
@@ -40,7 +40,7 @@
   <arg name="speed" default="0.3" description="bench: m/s"/>
   <arg name="camera_rate" default="15.0"/>
   <arg name="actuator_param_overrides"
-       default="$(find-pkg-share autosdv_waypoint_lab)/config/actuator_lab2.param.yaml"/>
+       default="$(find-pkg-share autosdv_waypoint_follower)/config/actuator_steering.param.yaml"/>
   <arg name="vehicle_info_param_file"
        default="$(find-pkg-share autosdv_vehicle_description)/config/vehicle_info.param.yaml"/>
   <arg name="imu_corrector_param_file"
@@ -107,7 +107,7 @@
       <param from="$(var vehicle_info_param_file)"/>
       <param from="$(find-pkg-share autosdv_vehicle_interface)/params/velocity_report.yaml"/>
       <param from="$(var imu_corrector_param_file)"/>
-      <param name="start_pose_file" value="$(var truth_dir)/course.yaml"/>
+      <param name="start_pose_file" value="$(var truth_dir)/route.yaml"/>
     </node>
 
     <node pkg="autosdv_aruco_localization" exec="mock_aruco_camera" name="mock_aruco_camera" output="screen">
@@ -115,7 +115,7 @@
       <param name="rate" value="$(var camera_rate)"/>
     </node>
 
-    <node pkg="autosdv_waypoint_lab" exec="bench_straight_driver" name="bench_straight_driver" output="screen">
+    <node pkg="autosdv_waypoint_follower" exec="bench_straight_driver" name="bench_straight_driver" output="screen">
       <param from="$(find-pkg-share autosdv_vehicle_interface)/params/actuator.yaml"/>
       <param from="$(var actuator_param_overrides)"/>
       <param from="$(find-pkg-share individual_params)/config/$(var vehicle_id)/autosdv_vehicle/actuator.param.yaml"/>

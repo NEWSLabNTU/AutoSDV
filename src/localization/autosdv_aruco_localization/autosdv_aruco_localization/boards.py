@@ -4,7 +4,7 @@
     boards.MARKER_SIZE, boards.DICTIONARY, boards.PLATE_SIZE
 
 These are DEFAULTS for things that create a map or a picture of one (a survey,
-a generated course, the mock camera). A map's own course.yaml records the
+a generated course, the mock camera). A map's own route.yaml records the
 marker_size it was surveyed with, and that recorded value is what the localizer
 uses; nothing reads these at run time in its place.
 """

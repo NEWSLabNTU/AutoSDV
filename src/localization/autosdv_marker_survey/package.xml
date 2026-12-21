@@ -6,7 +6,7 @@
   <description>
     Map the ArUco markers around the car with its ZED camera: drive past them,
     name one marker as the origin, and get a marker map in that board's frame
-    (course.yaml, lanelet2 marker map, localizer settings) from a bundle
+    (route.yaml, lanelet2 marker map, localizer settings) from a bundle
     adjustment of the recording linked by the camera's own tracking. Optionally
     align it to a route's start box from one straight drive (align.py).
     `just aruco-map`.

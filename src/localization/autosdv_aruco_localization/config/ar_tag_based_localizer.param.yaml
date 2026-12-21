@@ -7,7 +7,7 @@
   ros__parameters:
     # dictionary, marker_size and target_tag_ids are the map's: each marker
     # map (a survey, a Lab 2 course) carries an ar_tag.param.yaml, generated
-    # from its course.yaml (make_marker_map, `just aruco-map survey`) and
+    # from its route.yaml (make_marker_map, `just aruco-map survey`) and
     # loaded after this file.
 
     # Constant in practice: the node scales it by max(1, (d/5)^3) where d is
