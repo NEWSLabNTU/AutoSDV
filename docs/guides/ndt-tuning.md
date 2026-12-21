@@ -44,7 +44,39 @@ moving parts, less GPU contention, faster runs.
 
 NDT does not estimate a pose from nothing. It refines the prior the EKF hands
 it. If that prior is stale, the match degrades no matter what the matcher does.
-Check, in order:
+Run a short check alongside a live NDT or CUDA NDT stack. Use the same ROS
+domain and middleware as the stack. The tool only observes the graph and
+messages. It does not set a pose or change the running stack.
+
+```bash
+just tool localization-check
+just tool localization-check --raw-topic /sensing/lidar/iv_points --window 10
+just tool localization-check --use-sim-time --input-pointcloud /sensing/lidar/top/pointcloud_raw_ex
+```
+
+The default is 5 seconds after discovery. Each stream reports its receive rate,
+longest silence and maximum message age. A gap or age over `--timeout` (default
+1 second) fails the check. The map and initialization state are latched and
+checked once. The tool checks TF availability from the observed sensor frames
+to `base_link` and from `map` to `base_link` after initialization.
+
+- With the standard concatenated input, the tool also samples raw LiDAR if it
+  discovers one known driver topic. Use `--raw-topic` to require a specific
+  driver even when it has no publisher. Use `--no-raw` to reduce traffic.
+  Cloud subscriptions read only the header and dimensions in Python, but DDS
+  still transports the entire message.
+- For an active logging simulation, match `--input-pointcloud` to the launch
+  argument and use `--use-sim-time` with a running `/clock`. The sampling
+  window uses wall time so it ends even when replay is paused. Planning-only
+  simulations do not run this pipeline.
+- Start with the first FAIL. For example, if the input cloud is arriving but
+  the filtered cloud and NDT are silent, inspect preprocessing first. A
+  publisher with no samples can also indicate incompatible QoS. Host UDP
+  drops and over-current events give context but cannot pinpoint a topic.
+  Exit 1 indicates a failed check. Exit 0 can include warnings or skipped
+  probes. Healthy rates alone do not establish pose accuracy.
+
+To inspect individual topics and transforms, check them in order.
 
 ```bash
 ros2 topic hz /sensing/imu/imu_data                          # IMU corrected?
