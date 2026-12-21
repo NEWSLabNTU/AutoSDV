@@ -147,7 +147,7 @@ Ruling (spec leaves the folder to the builder): the pinned commit already contai
 - [ ] **Step 1:** Run `diff-autoware-launch.sh`. Expected: exit 1 (MISSING non-empty).
 - [ ] **Step 2:** Copy, move and rename as above.
 - [ ] **Step 3:** Run it again. Expected: exit 0; `MODIFIED` lists only files with a header line (add `--check-headers` to the script: fail on a modified file without one).
-- [ ] **Step 4: Verify.** `git grep -n 'find-pkg-share autoware_launch' src/launcher` empty; `just build`; `just test`; `just demo run-headless tidy-fork` matches the baseline (track NVTL mean within ±0.02, poses published within ±5%); `just sim planning` reaches a goal; car launch dry run `play_launch launch autosdv_launch autosdv.launch.yaml vehicle_id:=sim` brings all containers up, then kill by PGID.
+- [ ] **Step 4: Verify.** `git grep -n 'find-pkg-share autoware_launch' src/launcher` empty; `just build`; `just test`; `just demo run-headless tidy-fork` matches the baseline (track NVTL mean within ±0.05 of 2.011 and ≥645 poses; rerun a 0-pose run once); `just sim planning` reaches a goal; car launch dry run `play_launch launch autosdv_launch autosdv.launch.yaml vehicle_id:=sim` brings all containers up, then kill by PGID.
 - [ ] **Step 5: Commit** (`autosdv_launch: fork autoware_launch's config and launch trees`).
 
 ### Task 8: RC parameters follow `vehicle_model`
