@@ -5,9 +5,9 @@
 Reads CLOUD (glim's raw_map.pcd, or the .ply GLIM's offline_viewer exports), keeps
 one point per V-metre voxel -- the mean position and the mean intensity of the points
 in it -- and writes MAP_DIR/pointcloud_map.pcd, plus map_projector_info.yaml
-(projector_type: Local) if the folder has none. Students do the same with stock PCL
+(projector_type: Local) if the folder has none. Users do the same with stock PCL
 (pcl_ply2pcd, pcl_voxel_grid, pcl_convert_pcd_ascii_binary); this is the scripted path
-for the TA simulation. The choice of V is the user's: larger is smaller and faster to
+for the operator simulation. The choice of V is the user's: larger is smaller and faster to
 load, but every voxel averages away detail NDT matches against.
 """
 

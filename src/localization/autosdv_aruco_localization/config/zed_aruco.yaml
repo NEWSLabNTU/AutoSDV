@@ -40,7 +40,7 @@
       sensors_image_sync: false
       sensors_pub_rate: 100.0
       publish_imu: true
-      # the sensor kit's zed_tf_only.launch.xml publishes this edge (the lab
+      # the sensor kit's zed_tf_only.launch.xml publishes this edge (the waypoint stack
       # runs the kit with its drivers off); two publishers would fight
       publish_imu_tf: false
       publish_imu_raw: false

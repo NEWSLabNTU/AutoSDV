@@ -1,6 +1,5 @@
-# Component state monitor topics for the waypoint lab (Lab 2).
-# Read by diagnostics/waypoint-follower-main.yaml. The coach-pursuit lab's set
-# (topics-pursuit.yaml) without its two coach entries: the trajectory, control,
+# Component state monitor topics for the waypoint follower.
+# Read by diagnostics/waypoint-follower-main.yaml: the trajectory, control,
 # vehicle, emergency and map->base_link checks, and kinematic_state, which the
 # EKF publishes here. Marker fixes are not a rate check: they arrive only
 # while a marker is in view, so localization_monitor judges their age instead.
@@ -90,7 +89,7 @@
 # 20 Hz, engage refused). kinematic_state, below, is published in the same
 # callback as that transform, so it is the liveness check; preflight still
 # looks the transform up through tf2.
-# AutoSDV lab: the EKF's odometry, which vehicle_cmd_gate waits for.
+# AutoSDV waypoint stack: the EKF's odometry, which vehicle_cmd_gate waits for.
 - module: localization
   mode: [online, logging_simulation, planning_simulation]
   type: autonomous

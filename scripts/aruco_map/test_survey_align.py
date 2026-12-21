@@ -1,4 +1,4 @@
-"""scripts/aruco_map: settings from the command line only, nothing of Lab 2."""
+"""scripts/aruco_map: settings from the command line only, nothing of the waypoint follower."""
 import re
 import subprocess
 import sys
@@ -32,12 +32,11 @@ def test_the_bench_needs_its_truth():
 
 
 def test_nothing_of_the_waypoint_follower_is_read():
-    lab = re.compile(r'^\s*(import|from)\s+(lab2_\w+|autosdv_waypoint_follower|autosdv_vehicle_bench)\b|lab2\.yaml'
-                     r'|lab2_config\.(sh|py)|sys\.path.*lab2|source scripts/testing/lab2', re.M)
+    pat = re.compile(r'^\s*(import|from)\s+(autosdv_waypoint_follower|autosdv_vehicle_bench)\b', re.M)
     for f in sorted(HERE.glob('*.py')) + sorted(HERE.glob('*.sh')):
         if f.name.startswith('test_'):
             continue
-        assert not lab.search(f.read_text()), f
+        assert not pat.search(f.read_text()), f
 
 
 def test_the_command_lists_its_commands():

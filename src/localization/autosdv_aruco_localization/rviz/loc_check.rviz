@@ -1,5 +1,5 @@
 # ArUco localization check (just aruco-map check): the map from above.
-#   white      the course path (path.csv)
+#   white      the route path (path.csv)
 #   red        where the localizer has put the car (the trail)
 #   green      the surveyed markers (the localizer's own map)
 #   arrows     the latest marker fixes; the car's pose and the camera view
@@ -19,7 +19,7 @@ Visualization Manager:
       Color: 80; 80; 80
       Reference Frame: map
     - Class: rviz_default_plugins/Path
-      Name: Course path
+      Name: Route path
       Enabled: true
       Color: 255; 255; 255
       Line Style: Billboards

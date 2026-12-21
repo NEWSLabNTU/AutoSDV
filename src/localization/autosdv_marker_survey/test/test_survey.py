@@ -62,7 +62,7 @@ def test_the_origin_marker_defines_the_frame(result):
 def test_the_start_pose_is_where_the_drive_began(result):
     truth, _, res = result
     # the drive starts at the world origin heading +x; marker 24 at (8, 1.5) faces -x,
-    # so the course x axis is world -x and its y axis world -y
+    # so the route x axis is world -x and its y axis world -y
     sp = res['start_pose']
     assert sp['x'] == pytest.approx(8.0, abs=0.05)
     assert sp["y"] == pytest.approx(1.5, abs=0.05)

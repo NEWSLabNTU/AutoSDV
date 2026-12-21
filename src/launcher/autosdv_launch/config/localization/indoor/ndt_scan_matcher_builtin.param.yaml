@@ -1,4 +1,4 @@
-# Lab 3, either matcher (run.sh passes it as ndt_param_file:= and cuda_ndt_param_file:=):
+# Indoor, either matcher (pass it as ndt_param_file:= and cuda_ndt_param_file:=):
 # autosdv_launch's ndt_scan_matcher.param.yaml (config/localization/ndt_scan_matcher/;
 # Autoware's defaults but for the NVTL gate, 2.0 against 2.3) with ONE change,
 # required_distance 10 -> 3.
@@ -25,7 +25,7 @@
 
       # Required distance of input sensor points. [m]
       # If the max distance of input sensor points is lower than this value, the scan matching will not be performed.
-      required_distance: 3.0  # Lab 3 (default 10.0): see the header
+      required_distance: 3.0  # indoor (default 10.0): see the header
 
 
     ndt:

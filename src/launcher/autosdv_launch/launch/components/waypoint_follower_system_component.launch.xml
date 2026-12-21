@@ -1,13 +1,12 @@
 <?xml version="1.0"?>
 <!--
-  System for the coach-pursuit lab (Lab 2): the MRM path and the health checks
+  System for the waypoint follower: the MRM path and the health checks
   that gate autonomous, and nothing else. Used by waypoint_follow.launch.xml
-  (the coach-pursuit launches that also shared it moved to the course
-  repository), which runs it in place of the stock tier4_system_component.
+  which runs it in place of the stock tier4_system_component.
 
-  Kept, each because something in the lab reads it:
+  Kept, each because something in the stack reads it:
 
-    aggregator_node, converter_node   autosdv-pursuit-main.yaml -> graph ->
+    aggregator_node, converter_node   waypoint-follower-main.yaml -> graph ->
                                       /system/operation_mode/availability,
                                       which ADAPI engage and the MRM handler read
     topic_state_monitor_* (10)        the rate checks that graph is made of
@@ -24,21 +23,21 @@
     logging_diag_graph                prints which check blocks autonomous; the
                                       only place a refused engage says why
 
-  Left out, with the reason. Nothing in the lab graph or the lab nodes reads
+  Left out, with the reason. Nothing in the waypoint graph or the waypoint nodes reads
   them, and tier4_system_launch's system.launch.xml has no switch for most, so
   this file includes the per-package launches directly instead:
 
     StateMonitor (component_state_monitor/component)
         its only reader is the ADAPI AutowareStateNode, which does not run
     processing_time_checker, pipeline_latency_monitor
-        metrics for planning/perception pipelines the lab does not run
+        metrics for planning/perception pipelines the stack does not run
     service_log_checker
         feeds only /autoware/debug/tools, which no mode links
     hazard_status_converter
         /system/emergency/hazard_status; read by deprecated API adaptors only
     system_monitor, dummy_diag_publisher
-        already off in both lab launches; the dummy publisher's names match no
-        unit in the lab graph
+        already off in both waypoint launches; the dummy publisher's names match no
+        unit in the waypoint graph
 
   Parameter files are the ones tier4_system_component passes, so a kept node
   behaves exactly as it does in the stock stack. Re-fork from

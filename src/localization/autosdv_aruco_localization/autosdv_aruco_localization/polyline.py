@@ -1,7 +1,7 @@
 """A reference path to compare a localization trail with. No ROS.
 
 A marker map may carry a path (route.yaml `path:`, default path.csv; `closed`):
-a Lab 2 route does, a bare survey does not. loc_check draws it and reports how
+a waypoint route does, a bare survey does not. loc_check draws it and reports how
 far the trail runs from it. The CSV is `x, y[, v]` rows; a header row and `#`
 comment lines are allowed, and any column after y is ignored.
 """

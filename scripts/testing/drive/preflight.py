@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Drive preflight: why won't the car engage, or why won't it move?
 
-Run it beside a running autosdv.launch.yaml stack (or `just sim rc`, the Lab 3
+Run it beside a running autosdv.launch.yaml stack (or `just sim rc`, the indoor
 planning sim, a logging simulation), in another terminal:
 
     just tool preflight

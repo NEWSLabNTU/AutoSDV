@@ -29,7 +29,7 @@
        description="true: the board pose initializer serves /api/localization/initialize (RViz's Initialize with GNSS button)"/>
   <!-- AutoSDV: the shared pointcloud_container was started unconditionally.
        A stack with no sensing-side preprocessing and no Autoware perception
-       (the coach-pursuit lab) leaves it hosting only a glog component. -->
+       (the waypoint follower) leaves it hosting only a glog component. -->
   <arg name="launch_shared_pointcloud_container" default="true" description="start the shared pointcloud_container"/>
   <!-- Global parameters -->
   <arg name="use_sim_time" default="false" description="use_sim_time"/>
@@ -134,7 +134,7 @@
        value="$(eval &quot;'$(find-pkg-share autosdv_launch)/config/system/diagnostics/mcl-main.yaml' if '$(var pose_source)' == 'mcl' else '$(find-pkg-share autosdv_launch)/config/system/diagnostics/autoware-main.yaml'&quot;)"/>
   <!-- AutoSDV: an empty value means "resolve from pose_source", so a parent
        launch can forward the argument unconditionally (autosdv.launch.yaml
-       does, defaulting to empty) and a lab launch can name its own graph. -->
+       does, defaulting to empty) and another launch can name its own graph. -->
   <arg name="diagnostic_graph_aggregator_graph_path" default="" description="diagnostic graph config; empty resolves it from pose_source"/>
   <let name="resolved_diagnostic_graph_path" value="$(eval &quot;'$(var diagnostic_graph_aggregator_graph_path)' or '$(var diagnostic_graph_default)'&quot;)"/>
   <let name="component_state_monitor_topic_default"
@@ -147,7 +147,7 @@
   <arg name="rviz_config" default="$(find-pkg-share autosdv_launch)/rviz/$(var rviz_config_name)" description="rviz config path"/>
   <arg name="rviz_respawn" default="true"/>
   <arg name="viewer_display" default="$(env DISPLAY '')"
-       description="the X display RViz opens on. A launch that opens the ZED runs without DISPLAY (scripts/camera_display.sh) and hands the viewer its display here (just lab2 stack)"/>
+       description="the X display RViz opens on. A launch that opens the ZED runs without DISPLAY (scripts/camera_display.sh) and hands the viewer its display here (just waypoint stack)"/>
   <!-- Perception -->
   <arg name="perception_mode" default="lidar" description="select perception mode. camera_lidar_radar_fusion, camera_lidar_fusion, lidar_radar_fusion, lidar, radar"/>
   <arg name="traffic_light_recognition/enable_fine_detection" default="true" description="enable traffic light fine detection"/>

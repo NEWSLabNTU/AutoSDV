@@ -37,7 +37,7 @@
        asked. -->
   <arg name="ndt_param_file" default="$(var loc_config_path)/ndt_scan_matcher/ndt_scan_matcher.param.yaml" description="NDT parameter file; override for a tuning run"/>
   <!-- AutoSDV: the NDT input chain's downsampling, for a sensor or a site the 360-degree
-       outdoor values do not suit (Lab 3: a Robin-W indoors). Default the shipped files. -->
+       outdoor values do not suit (a Robin-W indoors, for one). Default the shipped files. -->
   <arg name="ndt_voxel_grid_param_file" default="$(var loc_config_path)/ndt_scan_matcher/pointcloud_preprocessor/voxel_grid_filter.param.yaml"
        description="the NDT input voxel grid's parameters"/>
   <arg name="ndt_random_downsample_param_file" default="$(var loc_config_path)/ndt_scan_matcher/pointcloud_preprocessor/random_downsample_filter.param.yaml"

@@ -9,7 +9,7 @@ Starts `play_launch launch autosdv_rc_sim rc_sim.launch.xml rviz:=false` in its 
 session (output in tmp/rc_sim_smoke_stack.log), waits until sim_pose_init has
 initialized the localization, sets the route to the track's goal (the stop line),
 waits until autonomous mode is available, engages, and watches /rc_sim/state.
-PASS: the car exceeded 9 m/s (the lab profile peaks at 11), then came to rest
+PASS: the car exceeded 9 m/s (the default track peaks at 11), then came to rest
 (|v| < 0.05 m/s for 2 s of simulated time) within STOP_TOLERANCE (1 m) of the stop line,
 in the lane (|y| < 0.5 m),
 with no MRM and no loss of autonomous availability after the engage (Task 18b), and with the

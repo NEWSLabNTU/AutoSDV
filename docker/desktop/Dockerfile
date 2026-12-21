@@ -1,6 +1,6 @@
 # AutoSDV desktop image: the workshop environment.
 #
-# A student opens a browser at http://localhost:6080 and gets a desktop with
+# A user opens a browser at http://localhost:6080 and gets a desktop with
 # RViz and a terminal, on Windows, macOS or Linux, with no ROS 2 and no Autoware
 # installed on their laptop.
 #
@@ -31,7 +31,7 @@
 # It stays `devel` even though the image could now be made smaller without it --
 # cuda_ffi learned to build as a stub when no toolkit is present, so a `runtime`
 # base would compile. That is a DELIBERATE decision, not an oversight: the image
-# is meant to be usable for development later, and a student who wants to change
+# is meant to be usable for development later, and a user who wants to change
 # CUDA code should find a toolchain rather than a stub. `pose_source:=cuda_ndt`
 # is also the default, and shipping it stubbed would make the default silently
 # not what it says. Do not swap this for `runtime` to save space.
@@ -50,13 +50,13 @@
 # ---------------------------------------------------------------------------
 # Two targets, one file
 #
-#   --target base      prerequisites, no workspace. The course development
-#                      container: the student's own checkout is bind-mounted at
+#   --target base      prerequisites, no workspace. The development
+#                      container: the user's own checkout is bind-mounted at
 #                      /workspace and built there, so their code survives
 #                      `docker rm` and their own editor works on it.
 #   --target desktop   base + the two setup steps that read the source tree
 #                      (ros-deps, range-libc), the tree deleted afterwards.
-#                      What students pull; it can BUILD a mounted checkout and
+#                      What users pull; it can BUILD a mounted checkout and
 #                      carries none. The old base-plus-built-workspace image
 #                      is frozen as jerry73204/autosdv:sim (see publish.sh).
 #
@@ -125,7 +125,7 @@ ENV RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 #
 # Deliberately minimal. Anything a setup step needs belongs in that step, not
 # here: a package added here to get the build moving would hide the same gap on
-# a student's clean laptop, which is the machine this image exists to stand in
+# a user's clean laptop, which is the machine this image exists to stand in
 # for. Cython and python3-dev used to be here for exactly that reason; they now
 # live in the range-libc step, where they are actually required.
 #
@@ -199,7 +199,7 @@ RUN rm -rf setup/.markers setup/.state.json
 #                      which cannot happen here.
 #   the build caches   ~/.cargo/registry is downloaded crate source and rustdoc
 #                      is documentation. The toolchain itself stays, so a
-#                      student can still rebuild a Rust package.
+#                      user can still rebuild a Rust package.
 #
 # The Autoware .deb lands in a CACHE MOUNT rather than in the image. Two things
 # follow, both wanted:
@@ -254,9 +254,9 @@ RUN find /usr/local -maxdepth 1 -type d -name 'cuda-*' \
 # --- graphics ---------------------------------------------------------------
 # TurboVNC supplies the X server and the VNC transport; VirtualGL is used only
 # when the host actually exposes a GPU. noVNC turns that into a browser tab, so
-# the student installs no VNC client.
-# scrot is here for a deliverable, not for convenience: Lab 0 asks every student
-# to submit an rqt_graph screenshot, and nothing in this image could take one.
+# the user installs no VNC client.
+# scrot is here for screenshots (an rqt_graph capture, for one), which nothing
+# else in this image could take.
 # It is also what verifies the display from outside the container. It costs
 # ~50 KB and pulls NOTHING -- imlib2 is already present -- which is why it wins
 # over imagemagick or ffmpeg, either of which would add ~100 MB to an image 50
@@ -282,7 +282,7 @@ COPY docker/desktop/rootfs/root/.vnc/xstartup.turbovnc /root/.vnc/xstartup.turbo
 
 # --- the account the entrypoint hands over to -------------------------------
 # UID 1000 because that is the first id a single-user Linux install hands out,
-# so the overwhelming majority of students need no adjustment at all and the
+# so the overwhelming majority of users need no adjustment at all and the
 # entrypoint's usermod is a no-op. The rest are bent to fit at start-up.
 #
 # `getent` first: creating a group that already exists is a build failure, and
@@ -292,7 +292,7 @@ COPY docker/desktop/rootfs/root/.vnc/xstartup.turbovnc /root/.vnc/xstartup.turbo
 # NOPASSWD sudo because the documented way to build the mounted checkout is
 # `./setup.sh --run --only ros-deps range-libc --yes`, and those steps install
 # apt packages. This is a disposable container with no secrets in it; the
-# alternative is a student stuck at a password prompt for an account that has
+# alternative is a user stuck at a password prompt for an account that has
 # no password.
 RUN getent group 1000 >/dev/null || groupadd -g 1000 autosdv \
     && getent passwd 1000 >/dev/null || useradd -u 1000 -g 1000 -m -s /bin/bash autosdv \
@@ -314,11 +314,11 @@ CMD ["bash"]
 # desktop: base, able to build a MOUNTED checkout -- and carrying none itself
 #
 # Until 2026-09-24 this stage copied the repository in and ran `just build`, so
-# the image shipped a second AutoSDV at /opt/AutoSDV beside the student's own
+# the image shipped a second AutoSDV at /opt/AutoSDV beside the user's own
 # at /workspace. That was the single most confusing thing about the image: two
 # checkouts, one of which was nobody's, and the sourced one was the wrong one.
 # The prebuilt image survives as jerry73204/autosdv:sim for the optional
-# simulation and the TA's live demo; everyone else mounts and builds.
+# simulation and a live demo; everyone else mounts and builds.
 #
 # What this stage still needs the source for: the two setup steps that read
 # the tree. ros-deps runs rosdep over every package.xml, and range-libc builds

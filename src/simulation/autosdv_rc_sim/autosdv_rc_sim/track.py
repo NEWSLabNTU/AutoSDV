@@ -1,4 +1,4 @@
-"""The graded straight: its length follows from the speed profile it must hold.
+"""The test straight: its length follows from the speed profile it must hold.
 
     L = sum (v_i^2 - v_{i-1}^2) / (2a) + sum v_i T + v_top^2 / (2d) + run-out
 
@@ -17,7 +17,7 @@ map loader, and track.yaml with the profile and the start and goal poses.
 Refused: speeds that do not rise, a speed the model cannot hold with 5 %
 headroom, an acceleration beyond the rear grip or the motor. Warned: a
 deceleration the rear brake cannot reach (stop_overshoot says how far past
-the stop line that puts the car; the grader's stop error does not allow for
+the stop line that puts the car; a stop-error check does not allow for
 it).
 """
 import argparse
@@ -281,7 +281,7 @@ def load_track(directory) -> TrackProfile:
 
 def track_poses(directory) -> dict:
     """The start and goal poses from track.yaml. A map folder without one (any Autoware
-    map, e.g. a Lab 3 team's) starts the car at the origin facing +x, with no goal: the
+    map, e.g. an indoor loop's) starts the car at the origin facing +x, with no goal: the
     route is the user's (RViz's 2D Pose Estimate moves the car, then 2D Goal Pose)."""
     if not (Path(directory) / 'track.yaml').is_file():
         return {'start_pose': {'x': 0.0, 'y': 0.0, 'yaw': 0.0}, 'goal_pose': None}
@@ -298,7 +298,7 @@ def default_track_dir() -> Path:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description='Size and write the graded straight.')
+    ap = argparse.ArgumentParser(description='Size and write the test straight.')
     ap.add_argument('--speeds', default='2,6,11', help='speeds to hold [m/s], rising')
     ap.add_argument('--hold', type=float, default=3.0, help='hold time per speed [s]')
     ap.add_argument('--accel', type=float, default=2.5, help="the planner's acceleration [m/s^2]")

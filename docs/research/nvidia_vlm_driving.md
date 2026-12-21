@@ -220,7 +220,7 @@ Alpamayo is trained on:
 Alpamayo-R1-10B is designed as a **teacher model**. For edge deployment:
 
 ```
-Teacher Model (10B)          Student Model (distilled)
+Teacher Model (10B)          Distilled Model (small)
 ┌─────────────────┐          ┌─────────────────┐
 │  Alpamayo-R1    │          │  Distilled      │
 │  (10B params)   │─────────>│  Model          │

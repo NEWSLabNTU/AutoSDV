@@ -1,12 +1,12 @@
 # Autoware's ar_tag_based_localizer with AutoSDV's ArUco-localization
-# parameters (`just aruco-map check`, Lab 2's waypoint stack). The node is AutoSDV's fork, which adds only `dictionary`
+# parameters (`just aruco-map check`, the waypoint stack). The node is AutoSDV's fork, which adds only `dictionary`
 # (src/localization/external/autoware_ar_tag_based_localizer). The bench's
 # virtual_marker_localizer loads this same file, so the gate and covariance it
 # models are the ones the car runs.
 /**:
   ros__parameters:
     # dictionary, marker_size and target_tag_ids are the map's: each marker
-    # map (a survey, a Lab 2 course) carries an ar_tag.param.yaml, generated
+    # map (a survey, a route) carries an ar_tag.param.yaml, generated
     # from its route.yaml (make_marker_map, `just aruco-map survey`) and
     # loaded after this file.
 

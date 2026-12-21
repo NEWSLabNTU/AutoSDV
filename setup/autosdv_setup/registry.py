@@ -267,7 +267,7 @@ STEPS: list[Step] = [
             "governor; below 0.10.0 the pose initializer's array parameters "
             "render as strings and the node dies at startup; below 0.15.0 "
             "arguments from an XML include never reach a YAML launch file, "
-            "which Lab 2's launch relies on.",
+            "which the waypoint follower's launch relies on.",
         group="Toolchain",
         run=[_S("install-play-launch.sh")],
         profiles=_on(*EVERY),
@@ -855,7 +855,7 @@ CONTAINER_EXCLUDED = {
 CONTAINER_EXTRA = {
     "turbovnc-virtualgl":
         "the image is driven entirely over noVNC, which is the whole reason a "
-        "student on Windows or macOS can see RViz at all. It is opt-in for a "
+        "user on Windows or macOS can see RViz at all. It is opt-in for a "
         "workstation because a workstation has a screen.",
 }
 

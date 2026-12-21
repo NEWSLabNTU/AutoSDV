@@ -4,7 +4,7 @@
 #   scripts/testing/localization/synthetic_camera/run.sh [ROUTE_DIR] X Y YAW [EKF_DX]
 #
 # Starts the route's map loaders and Autoware's ar_tag_based_localizer with the
-# lab's parameters, renders what a forward camera at base_link (0.20, 0, 0.25)
+# waypoint stack's parameters, renders what a forward camera at base_link (0.20, 0, 0.25)
 # would see from the car pose (X, Y, YAW) -- every marker of the route, in
 # the route's dictionary (ARUCO_MIP_36h12 for ALL_DICTS), warped onto its
 # surveyed corners -- and publishes it

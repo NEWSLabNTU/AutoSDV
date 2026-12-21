@@ -1,7 +1,7 @@
 # What AutoSDV costs a host machine, measured
 
 The figures behind the book's "What Machine You Need" page. They live here
-rather than there because a student choosing a laptop needs one table and a
+rather than there because a user choosing a laptop needs one table and a
 yes/no about the GPU; the methodology, the per-workload breakdown and the
 reasons a number is what it is are ours to maintain, not theirs to read.
 

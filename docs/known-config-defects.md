@@ -288,11 +288,11 @@ unmeasured number for another. To settle it, on the vehicle:
    The δ at ±50 is the true `max_steer_angle`, which belongs in
    `vehicle_info.param.yaml`.
 
-**The procedure is now a tool:** `just lab2 steer-hold OFFSET` holds the PWM,
-`just lab2 steer-fit OFFSET:RADIUS ...` fits it, and
-`docs/guides/lab2-field-calibration.md` ("Car gate: steering ratio and lock")
+**The procedure is now a tool:** `just waypoint steer-hold OFFSET` holds the PWM,
+`just waypoint steer-fit OFFSET:RADIUS ...` fits it, and
+`docs/guides/vehicle_calibration.md` ("Steering ratio and lock")
 says where the values go. This defect stays open until a car has been
-measured; Lab 2 loads a -143 stand-in meanwhile.
+measured; the waypoint launch loads a -143 stand-in meanwhile.
 
 ---
 

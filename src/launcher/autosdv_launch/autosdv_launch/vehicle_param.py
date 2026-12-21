@@ -21,10 +21,13 @@ used; otherwise autosdv_launch's (Autoware's stock values). The RC car's
 planning changes live in autosdv_vehicle_description this way, so they apply
 whenever ``vehicle_model:=autosdv_vehicle`` and never to ``sample_vehicle``.
 
-Launch use::
+Launch use, through launch/vehicle_param.launch.py (not $(eval): play_launch
+evaluates $(eval) without __import__)::
 
-    $(eval "__import__('autosdv_launch.vehicle_param', fromlist=['_'])
-            .vehicle_param_path('$(var vehicle_model)', '<sub_path>')")
+    <include file="$(find-pkg-share autosdv_launch)/launch/vehicle_param.launch.py">
+      <arg name="vehicle_param_name" value="vehicle_velocity_smoother_param_path"/>
+      <arg name="vehicle_param_sub_path" value="planning/.../velocity_smoother.param.yaml"/>
+    </include>
 """
 
 import os

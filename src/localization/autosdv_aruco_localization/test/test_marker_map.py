@@ -98,7 +98,7 @@ def test_a_bare_marker_map_needs_no_route(tmp_path):
 def test_the_package_needs_nothing_of_the_waypoint_follower():
     """This package stands alone: no import, launch include or manifest entry names the
     waypoint follower or its messages (they depend on it, never the reverse)."""
-    lab = ('autosdv_waypoint_follower', 'autosdv_planning_msgs', 'autosdv_vehicle_bench')
+    forbidden = ('autosdv_waypoint_follower', 'autosdv_planning_msgs', 'autosdv_vehicle_bench')
     offenders = []
     for root, _, files in os.walk(HERE):
         if os.sep + 'test' in root[len(HERE):]:
@@ -109,6 +109,6 @@ def test_the_package_needs_nothing_of_the_waypoint_follower():
             p = os.path.join(root, f)
             for n, line in enumerate(open(p, errors='replace'), 1):
                 code = line.split('#', 1)[0] if f.endswith('.py') else line
-                if any(x in code for x in lab) and ('import' in code or '<' in code or 'pkg' in code):
+                if any(x in code for x in forbidden) and ('import' in code or '<' in code or 'pkg' in code):
                     offenders.append(f'{os.path.relpath(p, HERE)}:{n}: {line.strip()}')
     assert not offenders, offenders

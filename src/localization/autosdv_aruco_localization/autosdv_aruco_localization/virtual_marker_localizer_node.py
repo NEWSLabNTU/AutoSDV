@@ -1,6 +1,6 @@
 """virtual_marker_localizer: the ZED + ar_tag_based_localizer, for the bench.
 
-Reads the plant's TRUE pose and the course map (the same lanelet2 OSM the
+Reads the plant's TRUE pose and the route map (the same lanelet2 OSM the
 real localizer loads), and publishes on the real localizer's output topic
 what it would publish: one PoseWithCovarianceStamped per camera frame in which
 a marker is detected and the fix passes the EKF gate. The model, and how it

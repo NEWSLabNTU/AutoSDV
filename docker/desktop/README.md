@@ -4,18 +4,18 @@ One Dockerfile, two targets.
 
 | target | what it is | who uses it |
 |---|---|---|
-| `base` | prerequisites, **no workspace**. The student's own checkout is bind-mounted at `/workspace` and built there. | the course development container, from Lab 0 onward |
+| `base` | prerequisites, **no workspace**. The user's own checkout is bind-mounted at `/workspace` and built there. | the development container for a workspace that is not a full AutoSDV checkout |
 | `desktop` | `base` plus the two setup steps that read the source tree (`ros-deps`, `range-libc`), after which the tree is deleted again -- **still no workspace** | anyone building a full AutoSDV checkout at `/workspace` |
 
 Both open a browser onto a desktop with RViz and a terminal, with no ROS 2, no
-Autoware and no AutoSDV build on the student's own laptop -- and, since
+Autoware and no AutoSDV build on the user's own laptop -- and, since
 2026-09-24, none in the image either. The code is yours in both: it lives in
 your checkout, your own editor is already looking at it, and it survives
-`docker rm`. Everything a student writes in a lab belongs in that mount.
+`docker rm`. Everything a user writes belongs in that mount.
 
 **Which to reach for.** `desktop` if the mount is an AutoSDV checkout: `just
-build` works in it with no further install step. `base` if the mount is a lab
-workspace that needs neither of the two extra steps (Lab 0). Neither gives you a
+build` works in it with no further install step. `base` if the mount is a
+workspace that needs neither of the two extra steps (a plain ROS 2 workspace). Neither gives you a
 simulation without a build; for that there is a third, frozen image:
 
 ```bash
@@ -23,12 +23,12 @@ simulation without a build; for that there is a third, frozen image:
 ```
 
 `jerry73204/autosdv:sim` is the desktop image as it was before 2026-09-24,
-`/opt/AutoSDV` built in, preserved unchanged for the optional Lab 0 simulation
-appendix and the TA's live demo. It is a re-pointed manifest of the old
+`/opt/AutoSDV` built in, preserved unchanged for a quick simulation
+walkthrough and a live demo. It is a re-pointed manifest of the old
 per-architecture images, not a rebuild, and nothing here rebuilds it -- if it
 ever must be, the recipe is the old `desktop` stage in git history. Until that
 date `desktop` **was** `:sim`: two checkouts in one container, `/opt/AutoSDV`
-(nobody's) and `/workspace` (the student's), and the sourced one was the wrong
+(nobody's) and `/workspace` (the user's), and the sourced one was the wrong
 one. That is why the workspace came out.
 
 ```bash
@@ -110,7 +110,7 @@ Composable node '/map/lanelet2_map_loader' crashed: killed by signal 11
 ```
 
 `lanelet2_map_loader` **segfaults** on a missing map rather than reporting one,
-so the first line a student reads is a crash, not the cause. `compose.yaml`
+so the first line a user reads is a crash, not the cause. `compose.yaml`
 carries the mount already; this plain `docker run` form is the one that needs it
 spelled out.
 
@@ -171,11 +171,11 @@ OUT_DIR=/srv/autosdv ROSBAG=0 ./docker/desktop/export-images.sh # images only
 ```
 
 **The recording comes out with them**, because the image alone does not finish
-the lab: half the workshop is `ros2 bag play`, and a student who has loaded the
+the lab: half the workshop is `ros2 bag play`, and a user who has loaded the
 image but has no recording is stuck exactly as badly as one who never got the
 image -- except that it looks like their own mistake.
 `outdoor_20251226_153115.zip` is 1.7 GB, so fifty copies is another 85 GB that
-would otherwise cross the campus uplink one student at a time.
+would otherwise cross the campus uplink one user at a time.
 
 The script looks for the archive in four places before it will download
 anything: `ROSBAG_ZIP=`, the output directory, `data/rosbags/`, and an unpacked
@@ -189,15 +189,15 @@ than repeating it.
 `serve-images.sh` lists what it is about to serve, with sizes, so an export that
 did not finish is visible before fifty people start downloading, and prints the
 URL for every usable interface -- a machine handing out files usually has
-several addresses and only one of them is the one students can reach. Docker
+several addresses and only one of them is the one users can reach. Docker
 and virtual bridges are filtered out. `PORT=8080` overrides the port.
 
 gzip rather than zstd or xz, though both compress better: `docker load`
-decompresses gzip itself, so a student needs no decompression tool -- which
+decompresses gzip itself, so a user needs no decompression tool -- which
 matters most on Windows, which ships none.
 
 The saved image is tagged `jerry73204/autosdv:desktop`, the multi-architecture
-name, not `:desktop-amd64`. What a student loads has to carry the tag the
+name, not `:desktop-amd64`. What a user loads has to carry the tag the
 scripts and slides already use, or `docker run` reports "image not found" on a
 machine that demonstrably has the image.
 
@@ -210,16 +210,16 @@ OUT_DIR=/srv/autosdv AUTOSDV_VARIANT=base ./docker/desktop/export-images.sh
 ```
 
 The files are then `autosdv-base-<arch>.tar.gz` and
-`AutoSDV-base-for-…​.tar.gz`, so two handouts can share one directory without
+`AutoSDV-base-for-…​.tar.gz`, so two exports can share one directory without
 either being mistaken for the other. Setting `AUTOSDV_IMAGE` instead works too;
 the variant is read back out of it, so the name on the file and the bytes in it
 cannot disagree.
 
-The recording is fetched only for `desktop`. `base` is the Lab 0 handout and
-turtlesim replays nothing, so it would be 1.7 GB of a file nobody in that lab
-opens. `ROSBAG=1` forces it if a later lab needs both.
+The recording is fetched only for `desktop`. `base` is the getting-started export and
+turtlesim replays nothing, so it would be 1.7 GB of a file nobody using it
+opens. `ROSBAG=1` forces it if a workspace needs both.
 
-### Student instructions
+### User instructions
 
 Two files are published, named for the laptop rather than for the instruction
 set, because "arm64" is not something to ask a room of fifty to determine about
@@ -230,10 +230,10 @@ themselves:
 | Windows, Linux, **Intel** Mac | `AutoSDV-for-Windows-Linux-and-Intel-Mac.tar.gz` |
 | **Apple Silicon** Mac (M1-M4) | `AutoSDV-for-Apple-Silicon-Mac.tar.gz` |
 
-Apple menu > About This Mac settles which Mac they have. For a `base` handout
+Apple menu > About This Mac settles which Mac they have. For a `base` export
 the same two rows read `AutoSDV-base-for-…` instead.
 
-Plus `outdoor_20251226_153115.zip`, which everyone needs -- including students
+Plus `outdoor_20251226_153115.zip`, which everyone needs -- including users
 installing natively on Ubuntu 22.04, who take no image at all. It unzips into
 `AutoSDV/data/rosbags/`, the same destination on both installation paths,
 because `autosdv.sh` mounts the repository's `data` directory into the
@@ -257,7 +257,7 @@ The third command should show a line tagged `desktop`. After that,
 `autosdv.sh` / `autosdv.ps1` finds the image locally and pulls nothing.
 
 `READ-ME-FIRST.txt` is written into the same directory and repeats all of the
-above, for a student who reaches the file listing with no other context.
+above, for a user who reaches the file listing with no other context.
 
 **If `docker load` fails with a tar or gzip error, the download was
 incomplete** -- download it again rather than retrying the load. A checksum is
@@ -271,9 +271,9 @@ Get-FileHash AutoSDV-for-Windows-Linux-and-Intel-Mac.tar.gz -Algorithm SHA256   
 
 ### One thing to watch when handing these out
 
-The file a student needs follows their **processor**, and a Mac shell can
+The file a user needs follows their **processor**, and a Mac shell can
 disagree with Docker about that: under Rosetta a terminal reports `x86_64` on
-an Apple Silicon machine. A student who checks with `uname -m` and picks the
+an Apple Silicon machine. A user who checks with `uname -m` and picks the
 Intel file gets a working but emulated image that runs at a fraction of the
 speed, with nothing on screen to say why. "About This Mac" does not have that
 failure mode, which is why the table above asks for that instead.
@@ -356,7 +356,7 @@ base-image choice, not about the machine doing the building.
 
 ## Publishing: one tag, every platform
 
-A student types the same line on every machine they own:
+A user types the same line on every machine they own:
 
 ```bash
 docker pull jerry73204/autosdv:desktop
@@ -389,7 +389,7 @@ same thing in both places. Neither machine has to reach the other, or even be
 up at the same time.
 
 **Publish amd64 first and link it alone.** `link` writes a valid single-entry
-index, so amd64 students can start straight away; re-running it when the arm64
+index, so amd64 users can start straight away; re-running it when the arm64
 build lands updates the same tag in place, and nobody changes what they type.
 
 `publish.sh` refuses a flattened image. A single layer cannot download in
@@ -430,17 +430,17 @@ and sets the second.
 a setup step is broken on a clean machine, the fix goes in the step, not here.
 There were two `COLCON_IGNORE` workarounds during development and both were
 removed once the underlying packages learned to skip themselves. A package
-added here to get the build moving hides the same gap on a student's laptop,
+added here to get the build moving hides the same gap on a user's laptop,
 which is the machine this image exists to stand in for.
 
 **The workspace is not built in** -- reversed on 2026-09-24. It used to be, so
-that a student reached a running simulation in minutes rather than watching
+that a user reached a running simulation in minutes rather than watching
 colcon for forty; the cost was two checkouts in one container, `/opt/AutoSDV`
-(nobody's) and `/workspace` (the student's), with the sourced one the wrong one,
-and that confusion outweighed the forty minutes. Students, TAs and every later
-lab mount their own checkout and build it. The prebuilt image is frozen as
+(nobody's) and `/workspace` (the user's), with the sourced one the wrong one,
+and that confusion outweighed the forty minutes. Every user mounts
+their own checkout and builds it. The prebuilt image is frozen as
 `jerry73204/autosdv:sim` for the one audience that wants the simulation without
-a build -- the optional Lab 0 appendix and the TA's live demo.
+a build -- a quick simulation walkthrough and a live demo.
 
 **Graphics are decided at run time.** The container always runs TurboVNC and
 serves it over noVNC, so the run command is identical everywhere; the
@@ -503,7 +503,7 @@ Everything in this section was measured on the image that still carried the
 build, now `:sim`. The current `desktop` drops `src/`, `build/` and `install/`
 as well and has not been re-measured.
 
-The first working image was **34.8 GB**, which is not a number a student pulls.
+The first working image was **34.8 GB**, which is not a number a user pulls.
 Measured from inside it, most of that was not the workspace:
 
 | What | Size | Why it was there |
@@ -604,7 +604,7 @@ the wrong trade for teaching: watching the live scan settle onto the map is the
 thing the logging simulation exists to show, and a layout with the map hidden
 shows a scan floating in nothing.
 
-The cost is real and lands on the student: on a laptop with no graphics path --
+The cost is real and lands on the user: on a laptop with no graphics path --
 which on macOS is every laptop, since Hypervisor.framework exposes no vGPU --
 the viewer runs at 2 fps. The pipeline itself is unaffected; NDT holds its full
 10 Hz on four cores.
@@ -637,14 +637,14 @@ built but not re-verified end to end with a mounted checkout.
   Microsoft's documented requirements, never run on a Windows host.
 - **`autosdv.ps1` failed on the PowerShell Windows actually ships.** It was
   written and tested on PowerShell 7.x, where it works; on Windows PowerShell
-  5.1 -- the default, the one a student has -- `$ErrorActionPreference = 'Stop'`
+  5.1 -- the default, the one a user has -- `$ErrorActionPreference = 'Stop'`
   turns a native command's stderr into a terminating `NativeCommandError`, and
-  every `docker ... 2>$null` here writes to stderr as a matter of course. The
+  every `docker ... 2>$null` here writes to stderr routinely. The
   preference is now `Continue` and the exit codes are checked explicitly, which
   they already were. **Not verified on 5.1 from this side** -- there is no
   Windows machine here -- so the next Windows tester is the confirmation.
 - **No 4-core measurement.** Most performance numbers are from a 32-thread
-  workstation, four to eight times a student laptop. The one laptop-shaped
+  workstation, four to eight times a user laptop. The one laptop-shaped
   measurement is 8 cores and 8 GB, below -- still not four.
 - **`--container-mode observable` is what a laptop needs**, measured in an
   arm64 container pinned to 8 cores and 8 GB: all nodes ready in **7 s against

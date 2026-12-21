@@ -409,7 +409,7 @@ findings from the golf cart side:
   2026-09-11, ABI 4, which is *after* the 0.10.0 release.
 
 With a build at or past `8adc52ad`, the Rust parser resolves every golf cart
-entry point to the same node model as the Python one (indoor sim 83, NTU sim 81,
+entry point to the same node model as the Python one (indoor sim 83, campus sim 81,
 logging sim 130, planning sim 118, aruco sim 124 nodes).
 
 **Done**: the floor is `0.10.0` in `install-play-launch.sh`, the `setup/justfile`
@@ -462,7 +462,7 @@ Adaptations, each a place a straight copy would have been wrong:
   depends on `imu_source` — `/sensing/camera/zedxm/imu/data` for the ZED,
   `/sensing/imu/mpu9250/imu_raw` for the MPU9250 — so it is now `--raw-topic`,
   defaulting to the ZED's.
-- The pose pair wrote to `config/ntu_initial_poses/`, resolved three directories
+- The pose pair wrote to a campus initial-poses directory under `config/`, resolved three directories
   up. AutoSDV has no root `config/`, and one more directory level, so both now
   use `data/initial_poses/`.
 - `ndt_timeseries.py` wrote to `/tmp`; it now resolves a relative `--out`
@@ -702,7 +702,7 @@ declares the one it tracks. `autoware_manual_control` is the exception and stays
 bare — it is `evshary`'s repository, not a fork of ours.
 
 Worth recording because it was not obvious: `zed-ros2-wrapper`'s pin describes
-as `humble-v5.0.0-225-g458c725` but lives on a branch called `ntust-workshop`.
+as `humble-v5.0.0-225-g458c725` but lives on a named fork branch (now `autosdv-5.4.1`).
 The describe output names the upstream tag the patches sit on, not the branch
 they are on, so nothing in this repo said where to commit a fix.
 

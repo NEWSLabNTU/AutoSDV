@@ -1,4 +1,4 @@
-"""The topic files students pass to ros2 bag record match what the tools read."""
+"""The topic files users pass to ros2 bag record match what the tools read."""
 
 from pathlib import Path
 

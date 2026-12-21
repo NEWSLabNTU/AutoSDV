@@ -1,4 +1,5 @@
-# COPY of autoware_launch config/system/diagnostics/autoware-main.yaml (Autoware 1.5.0)
+# COPY of autoware_launch config/system/diagnostics/autoware-main.yaml (Autoware 1.5.0),
+# its includes resolved in autosdv_launch, the fork of autoware_launch (byte-identical copies),
 # for the rc_sim interactive stack, with timeout: 3.0 on the three diagnostics that
 # the /adapi nodes publish once per second: /autoware/localization/state,
 # /autoware/planning/routing/state and /adapi/mrm_request/delegate.
@@ -12,11 +13,11 @@
 # tick alignment. Whether the wall-clock `just sim planning` flaps was not measured.
 # Re-diff against upstream after an Autoware upgrade (test_diagnostics_graph.py fails until you do).
 files:
-  - { path: $(find-pkg-share autoware_launch)/config/system/diagnostics/control.yaml }
-  - { path: $(find-pkg-share autoware_launch)/config/system/diagnostics/map.yaml }
-  - { path: $(find-pkg-share autoware_launch)/config/system/diagnostics/perception.yaml }
-  - { path: $(find-pkg-share autoware_launch)/config/system/diagnostics/system.yaml }
-  - { path: $(find-pkg-share autoware_launch)/config/system/diagnostics/vehicle.yaml }
+  - { path: $(find-pkg-share autosdv_launch)/config/system/diagnostics/control.yaml }
+  - { path: $(find-pkg-share autosdv_launch)/config/system/diagnostics/map.yaml }
+  - { path: $(find-pkg-share autosdv_launch)/config/system/diagnostics/perception.yaml }
+  - { path: $(find-pkg-share autosdv_launch)/config/system/diagnostics/system.yaml }
+  - { path: $(find-pkg-share autosdv_launch)/config/system/diagnostics/vehicle.yaml }
   - { path: $(dirname)/localization.yaml }
   - { path: $(dirname)/planning.yaml }
 

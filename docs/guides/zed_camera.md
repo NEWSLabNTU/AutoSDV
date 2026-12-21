@@ -8,7 +8,7 @@ This guide covers ZED camera setup, configuration, and troubleshooting.
 |-----------|---------|
 | ZED SDK | 5.4.1 |
 | ZED Link Duo Driver | 1.3.2 for L4T 36.3.0 |
-| ZED ROS2 Wrapper | 5.4.1 (our `ntust-workshop` branch, rebased onto `v5.4.1`) |
+| ZED ROS2 Wrapper | 5.4.1 (our `autosdv-5.4.1` branch, rebased onto `v5.4.1`) |
 | Supported models | ZED, ZED M, ZED 2, ZED 2i, ZED X, ZED X Mini, ZED X Nano |
 
 Source: `src/sensor_component/external/zed-ros2-wrapper/`, versions in
@@ -120,7 +120,7 @@ An empty `DISPLAY=` or a `DISPLAY` with no X server behind it (`DISPLAY=:0` when
 the desktop is `:1`) makes Argus fail, and the ZED wrapper then waits forever at
 `=== CAMERA OPENING ===`. Unset it or point it at a live server: `unset DISPLAY`,
 or `export DISPLAY=:1` (check with `xdpyinfo`). `just aruco-map survey` and
-`check` (and Lab 2's `survey` and `loc-check`, which run them) test the
+`check` (and `just waypoint loc-check`) test the
 connection, warn, and unset `DISPLAY` for the launch, handing a working one to
 the viewers only; they also take VirtualGL's `libvglfaker` out of `LD_PRELOAD`
 (`scripts/camera_display.sh`).

@@ -22,7 +22,6 @@ Implementation status and timelines
 - [Golf Cart Backport](roadmap/6-golfcart-backport.md) - ✅ Complete (all 10 phases)
 - [Backport Verification](roadmap/7-backport-verification.md) - 📋 Proposed (what to run, in what order, to see it working)
 - [Book Revision (v0.2 release)](roadmap/8-book-revision.md) - ✅ Phases 0-4 done, EN + zh-TW; **tag held** pending roadmap 10
-- [Workshop: Laptop Onboarding](roadmap/9-workshop-laptop-onboarding.md) - 📝 Planned (2-hour class; blocked on roadmap 10)
 - [Book: Tutorial Restructure](roadmap/10-book-tutorial-restructure.md) - 🚧 **Active** (concepts + tutorial written; rebased onto upstream; cuts book tag `0.2-1`)
 - [Isaac VSLAM](roadmap/1-isaac_vslam.md) - 🗄️ Retired (shipped, then removed; see the note in the file)
 - [Visual Global Localization](roadmap/2-visual_global_localization.md) - 🗄️ Retired (removed with Isaac; kept as the record)

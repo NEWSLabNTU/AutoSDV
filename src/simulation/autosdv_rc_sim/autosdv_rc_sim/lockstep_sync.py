@@ -34,7 +34,7 @@ before they are in. Under lockstep each edge message is marked complete up to th
 follows (hal.SimGPIO), and velocity_report holds a report until its edges are complete. Its
 acks carry late_edges=<n>, edges that still arrived after a report covering them (0 expected).
 
-Lab 2 Part 1 adds path_tracker, the target's source: the actuator also holds a tick until the
+A stack may add path_tracker, the target's source: the actuator also holds a tick until the
 control command stamped with the tracker's latest deadline at or before it has come through
 the forwarder and vehicle_cmd_gate (both keep the stamp), and says so in its ack (cmd=<ns>,
 cgate=1); an older one counts in stale_commands. The tracker's 30 Hz deadlines are off the

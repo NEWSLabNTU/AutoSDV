@@ -2,7 +2,7 @@
 
 **Status:** planned. **Needs:** nothing. **Runs beside:** phase 1.
 
-[← Phase 1](1-submodule-gate-benchmark.md) · [Overview](README.md) · [Phase 3 →](3-scale-and-course.md)
+[← Phase 1](1-submodule-gate-benchmark.md) · [Overview](README.md) · [Phase 3 →](3-scale-and-track.md)
 
 ## Goal
 
@@ -14,7 +14,7 @@ the limit is a guess (spec, anti-goals).
 
 `src/param/autoware_individual_params/individual_params/config/<car>/autosdv_vehicle/vehicle_spec.yaml`
 for `car_a`, `car_b`, `car_c`, plus `twin` (car A's, with the twin's photo-estimated mounts)
-and `sim` (derived from car A's; read only by the race sim, never by the lab simulators).
+and `sim` (derived from car A's; read only by the race sim, never by the RC simulators).
 Every value carries a provenance tag (`measured`, `estimate`, `literature`) as the twin's
 spec does. These are new files: nothing existing in `individual_params` changes.
 

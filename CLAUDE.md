@@ -342,7 +342,7 @@ just aruco-map align [DIR]                           # optional: into the start-
 just aruco-map solve [DIR] [--origin ID]             # re-solve the recording, no car
 ```
 A survey's map is in the **origin board's frame**: origin on the floor below
-that board, x the way it faces, z up, y = z × x. Lab-independent (settings on
+that board, x the way it faces, z up, y = z × x. Independent of any route (settings on
 the command line only, default `vehicle_id:=sim`; nothing drives). Packages:
 `src/localization/autosdv_marker_survey`, `src/localization/autosdv_aruco_localization`.
 Guide: `docs/guides/aruco-map.md`.
@@ -357,7 +357,19 @@ Package `src/planning/autosdv_waypoint_follower` (messages: `autosdv_planning_ms
 A route is a directory with `route.yaml`, `path.csv` and the marker map generated
 from them (`route:=NAME` under the package's `config/routes/`, or `route_dir:=DIR`).
 The tracker is `tracker_class:=package.module:Class`, default
-`autosdv_waypoint_follower.pure_pursuit:PurePursuit`.
+`autosdv_waypoint_follower.pure_pursuit:PurePursuit`. `just waypoint steer-hold` /
+`steer-fit` measure the steering ratio and lock.
+
+### Field calibration
+```bash
+just calibration vehicle car_b            # the car without a planner (waypoint stack, no route)
+just calibration record [NAME]            # bag + the running actuator's parameters
+just calibration speed-steps              # scripted speeds; starts at `just waypoint engage`
+just calibration fit-motor <bag> -o tmp/motor_plant.yaml   # MotorPlantParams
+just calibration braking-report <bag>...  # reaction time and deceleration per stop
+```
+Package `src/vehicle/autosdv_vehicle_calibration`. Guide (steering, motor, braking,
+detector): `docs/guides/vehicle_calibration.md`.
 
 ### Rosbag
 ```bash
@@ -376,9 +388,10 @@ just bag download       # Download test rosbag (~2.8 GB)
 ```bash
 just sim rc             # RC car simulator: Autoware + the real vehicle interface (hardware:=sim) + plant
 ```
-The RC simulator's vehicle model and limits: `docs/guides/rc-sim.md`.
-The course labs (Lab 2, Lab 3) and their grading live in the `ntu-sdv-course`
-repository, which builds against a pinned AutoSDV.
+The RC simulator's vehicle model and speed-controller coefficients: `docs/guides/rc-sim.md`
+(package `src/simulation/autosdv_rc_sim`). It runs `vehicle_model:=autosdv_vehicle`,
+so the RC planning values apply (below). Tuning the RC car's planning and control files:
+`docs/guides/planning-rc-tuning.md`.
 See `docs/guides/simulation_testing.md` for the full simulation guide
 (planning sim, rosbag replay, CARLA integration).
 
@@ -981,7 +994,7 @@ file loads last into the actuator and gear manager. The simulators (`just sim
 rc`) pin `sim`, because their plant models
 `actuator.yaml`; the vehicle benches (dry runs, no motor) default to `sim`;
 the logging simulation defaults to `default` (it also carries
-`sample_sensor_kit`). Tools take `--vehicle-id`. A team adds its cars
+`sample_sensor_kit`). Tools take `--vehicle-id`. Another fleet adds its cars
 in its own `individual_params`, never in ours. Design:
 `docs/design/vehicle-variants-and-instances.md`.
 

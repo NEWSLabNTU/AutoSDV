@@ -85,8 +85,7 @@ launch:
 
 ```bash
 just launch vehicle_id:=car_b                  # everything car B is
-just launch vehicle_id:=car_b use_gnss:=true   # any preset value still overridable
-just lab2 run car:=B                           # lab2's car key becomes vehicle_id:=car_b
+just launch "vehicle_id:=car_b use_gnss:=true" # any preset value still overridable
 ```
 
 `vehicle_id` gets no default and no environment variable (Autoware's
@@ -108,15 +107,13 @@ physical car. `car_a` was this car until it was measured).
 - `autosdv.launch.yaml`: include `config/$(var vehicle_id)/autosdv.preset.yaml`
   first; the suite and GNSS defaults come from it.
 - `vlp16_zed` suite in `autosdv_sensor_kit_launch`.
-- Rename every `car_profile:=` in launches, recipes, lab2 (`car:=B` maps to
-  `vehicle_id:=car_b`), the tools' `--car-profile` (`--vehicle-id`), docs.
+- Rename every `car_profile:=` in launches, recipes, the tools' `--car-profile` (`--vehicle-id`), docs.
 - Three submodules (individual_params, vehicle_launch, sensor_kit), pushed
   before the superproject pin.
 
-## The lab2 stack's arguments, Autoware convention
+## The waypoint stack's arguments, Autoware convention
 
-`waypoint_follow.launch.xml` (the Lab 2 stack, `just lab2 vehicle` / `just lab2
-stack VEHICLE_ID`) and the `autosdv.launch.yaml` it includes now sort their
+`waypoint_follow.launch.xml` (the waypoint stack, `just waypoint stack VEHICLE_ID`) and the `autosdv.launch.yaml` it includes now sort their
 vehicle and sensor arguments into Autoware's layers. Both declare `vehicle_id`
 first and include `individual_params/config/<vehicle_id>/autosdv.preset.yaml`
 before the arguments it defaults, so a preset value beats the file's default
@@ -131,18 +128,17 @@ and the command line beats both.
 | actuator PWM file | `car_profile:=` (optional at parse, refused at start) -> `autosdv_vehicle_interface/params/cars/<car>.param.yaml` | `individual_params/config/<vehicle_id>/autosdv_vehicle/actuator.param.yaml`, from `vehicle_id` | instance |
 | `sensor_suite` | file default (`robin_zed` in waypoint_follow, loc-check, survey-align; `vlp32c_zed_imu` in autosdv.launch.yaml) | preset default (car A `vlp16_zed`, B and C `robin_zed`); loc-check and survey-align take the preset's | preset |
 | `use_gnss` | autosdv.launch.yaml: empty (the suite's) | preset default; waypoint_follow still passes `false` (indoor hall, ArUco) | preset |
-| `camera_model zedxm`, `imu_source zed`, `use_ntrip false`, the `launch_*` switches | hardcoded at the include | unchanged: what the lab needs, not what the car is | per-launch (lab) |
-| `route` / `course` / `course_dir`, `laps` | per launch | unchanged | per-launch |
+| `camera_model zedxm`, `imu_source zed`, `use_ntrip false`, the `launch_*` switches | hardcoded at the include | unchanged: what the stack needs, not what the car is | per-launch (stack) |
+| `route` / `route_dir` / `course_dir`, `laps` | per launch | unchanged | per-launch |
 | `localization` (aruco, ground_truth), `hardware` (car, sim), `is_simulation` | per launch | unchanged | per-launch |
-| `tracker_class`, `tracker_param_file`, `speed_controller_*`, `actuator_param_overrides` (the lab's measured ratio) | per launch | unchanged | per-launch |
-| `rviz`, `viewer_display`, `use_sim_time`, the bench switches | per launch | unchanged; `just lab2 stack` hands RViz `viewer_display` (the ZED runs without DISPLAY) | per-launch |
+| `tracker_class`, `tracker_param_file`, `speed_controller_*`, `actuator_param_overrides` (the stack's measured ratio) | per launch | unchanged | per-launch |
+| `rviz`, `viewer_display`, `use_sim_time`, the bench switches | per launch | unchanged; `just waypoint stack` hands RViz `viewer_display` (the ZED runs without DISPLAY) | per-launch |
 
 Commands:
 
 ```bash
-just lab2 stack car_b                            # car B's preset, hall_demo, reference laws
-just lab2 stack car_a sensor_suite:=vlp16_zed    # a preset value on the command line
-just lab2 vehicle                                # the graded stack: car:=B in ~/lab2/lab2.yaml -> vehicle_id:=car_b
+just waypoint stack car_b                            # car B's preset, hall_demo, reference laws
+just waypoint stack car_a sensor_suite:=vlp16_zed    # a preset value on the command line
 ```
 
 ## Not part of this

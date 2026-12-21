@@ -1,11 +1,11 @@
-"""marker_survey: map the ArUco markers around the car while it is driven, write the course.
+"""marker_survey: map the ArUco markers around the car while it is driven, write the map.
 
 Drive or push the car slowly around the room. Every processed frame is
 matched to the camera's tracking pose (the ZED's odometry); frames that move
 or show a new marker become keyframes, and every marker is placed in the map
 the moment it is first seen -- the log names each new id, and ~/markers shows
 the live map in RViz. At the end (Ctrl-C, or the ~/save service) the whole
-recording is bundle-adjusted and the course is written to `course_dir`, in
+recording is bundle-adjusted and the map is written to `course_dir`, in
 the frame of the marker `origin_id` (survey.py's docstring has the
 convention).
 
@@ -100,8 +100,8 @@ class MarkerSurveyNode(Node):
         self.origin_id = int(gp('origin_id'))
         self.course_dir = gp('course_dir')
         if self.origin_id < 0 or not self.course_dir:
-            raise RuntimeError('set origin_id (the marker that defines the course frame) and course_dir')
-        # empty / 0 (the launch file's defaults): the lab's boards, config/boards.yaml
+            raise RuntimeError('set origin_id (the marker that defines the map frame) and course_dir')
+        # empty / 0 (the launch file's defaults): the fleet's boards, config/boards.yaml
         self.dictionary = gp('dictionary') or boards.DICTIONARY
         marker_size = float(gp('marker_size')) or boards.MARKER_SIZE
         if marker_size < 0.0:
@@ -148,10 +148,10 @@ class MarkerSurveyNode(Node):
         self.create_timer(5.0, self.on_status)
         self.get_logger().info(
             f'surveying {self.dictionary} markers; marker_size {self.settings.marker_size} m is the '
-            "edge of the BLACK SQUARE, not the board: measure it (the lab's boards: "
+            "edge of the BLACK SQUARE, not the board: measure it (the fleet's boards: "
             f'{boards.MARKER_SIZE:g} m, config/boards.yaml). A wrong size scales every distance. '
-            f'Origin marker {self.origin_id}; course -> {self.course_dir}. Drive slowly past '
-            'every marker; Ctrl-C (or the ~/save service) solves and writes the course.')
+            f'Origin marker {self.origin_id}; map -> {self.course_dir}. Drive slowly past '
+            'every marker; Ctrl-C (or the ~/save service) solves and writes the map.')
 
     # ------------------------------------------------------------ inputs
     def on_info(self, msg):

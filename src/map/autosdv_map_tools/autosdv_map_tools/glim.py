@@ -403,9 +403,9 @@ def generate_config(out_dir: str, family: str, lidar_topic: str, imu_topic: str,
     return merged
 
 
-# The ready config directories under config/glim/ for the students' own
+# The ready config directories under config/glim/ for the users' own
 # `ros2 run glim_ros glim_rosbag BAG --ros-args -p config_path:=...`: what generate_config
-# writes for the Lab 3 cars' topics and LiDAR -> IMU transform, with GLIM's GPU modules
+# writes for the Robin-W cars' topics and LiDAR -> IMU transform, with GLIM's GPU modules
 # (robin_w_ready/) or its CPU ones (robin_w_ready_cpu/). Cars B and C carry the same
 # sensor set on the same mount, so one config serves both; it is chained from car B's
 # calibration, which car C's equals.

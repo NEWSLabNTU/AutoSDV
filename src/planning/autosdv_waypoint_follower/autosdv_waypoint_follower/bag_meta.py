@@ -1,6 +1,6 @@
 """What a recorded waypoint run's bag says about itself, and which topics it holds.
 
-No ROS imports at module level, so the grader and the checker unit-test
+No ROS imports at module level, so the checker and its tests run
 without a ROS environment.
 
 `record_waypoint_run` writes the metadata twice: as one latched std_msgs/String
@@ -18,9 +18,8 @@ surveyed route from a doctored one. Two hashes are stored:
                   it. This is what the checker compares.
     dir_hash      route.yaml bytes + path.csv bytes, for the record.
 
-Bags recorded before the course -> route rename carry course_name and
-course_hash for dir_name and dir_hash; the readers below fall back to
-course_name, so those bags keep their label.
+Older bags carry the directory name and hash under earlier key names; the
+readers below fall back to them, so those bags keep their label.
 """
 
 import hashlib
@@ -57,7 +56,7 @@ PID = '/autosdv/actuator_node/debug/pid_values'
 ACT_CONTROL = '/autosdv/actuator_node/debug/control_values'
 TRUE_POSE = '/vehicle_bench_plant/odometry'      # bench only
 
-# Without these a bag cannot be graded or used for the report.
+# Without these a bag cannot be checked or used for the report.
 REQUIRED_TOPICS = [
     KINEMATIC, MARKER_FIXES, VELOCITY, GATE_CMD, TRACKER_CMD, PWM, PID,
     PROGRESS, MRM, MODE, '/tf', '/tf_static', CAMERA_TOPIC, META_TOPIC,
@@ -250,7 +249,7 @@ def classify_route(route_dir: str) -> Optional[str]:
 
 
 def route_label(meta: Optional[dict]) -> Optional[str]:
-    """What the bag says it drove, graded or not: route_kind, else the directory name
+    """What the bag says it drove, recognised kind or not: route_kind, else the directory name
     (dir_name; bags recorded before the rename: course_name)."""
     if not meta:
         return None
@@ -259,7 +258,7 @@ def route_label(meta: Optional[dict]) -> Optional[str]:
 
 
 def route_name(meta: Optional[dict]) -> Optional[str]:
-    """The route's name, graded or not: route_name, else dir_name, else (bags recorded
+    """The route's name, recognised kind or not: route_name, else dir_name, else (bags recorded
     before the rename, data on disk) course_name."""
     if not meta:
         return None
@@ -268,7 +267,7 @@ def route_name(meta: Optional[dict]) -> Optional[str]:
 
 
 def route_from_meta(meta: Optional[dict]) -> Optional[str]:
-    """The graded route a bag drove, or None (no metadata, or not a graded route)."""
+    """The recognised route kind a bag drove, or None (no metadata, or not a recognised kind)."""
     if not meta:
         return None
     if meta.get('route_kind') in ROUTES:

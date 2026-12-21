@@ -212,7 +212,7 @@ report run_dir="":
     python3 "{{ repo }}/scripts/testing/localization/summarize_ndt_run.py" "$dir" 2>/dev/null \
         | grep -vE "^\[INFO|^\[WARN"
 
-# Heading-vs-course yaw bias for a run (default: the most recent)
+# Heading-vs-ground-track yaw bias for a run (default: the most recent)
 yaw-bias run_dir="":
     #!/usr/bin/env bash
     set -o pipefail   # not -u: ROS setup scripts reference unset vars

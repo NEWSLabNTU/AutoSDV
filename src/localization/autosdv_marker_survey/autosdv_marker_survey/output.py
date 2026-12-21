@@ -1,8 +1,8 @@
-"""Write a survey into a course directory. No ROS.
+"""Write a survey into a map directory. No ROS.
 
     route.yaml          created, or updated in place: `markers`, `marker_size`,
                          `dictionary` and `survey` are replaced; everything else
-                         (start_pose, and a Lab 2 course's path, laps, v_ref, ...)
+                         (start_pose, and a route's path, laps, v_ref, ...)
                          is kept. A new map gets the recording's start as its
                          start_pose, and nothing of a route: a bare survey is a
                          marker map in the origin board's frame.
@@ -29,32 +29,32 @@ def write_course(course_dir: str, markers: List[SurveyedMarker], origin_id: int,
     path = os.path.join(course_dir, 'route.yaml')
     if os.path.exists(path):
         with open(path) as f:
-            course = yaml.safe_load(f) or {}
+            marker_map = yaml.safe_load(f) or {}
     else:
-        course = {'start_pose': start_pose or {'x': 0.0, 'y': 0.0, 'yaw': 0.0}}
-    if course.pop('alignment', None) is not None:
+        marker_map = {'start_pose': start_pose or {'x': 0.0, 'y': 0.0, 'yaw': 0.0}}
+    if marker_map.pop('alignment', None) is not None:
         # survey-align had put the markers into the start-box frame; these are in the
         # origin board's again, so the alignment no longer holds
         print(f'WARNING: {path} was aligned (`just aruco-map align`); this survey replaces its '
               'markers in the origin board\'s frame and drops the alignment. Run '
               '`just aruco-map align` again before any run.')
     stamp = datetime.datetime.now().astimezone().isoformat(timespec='seconds')
-    course['marker_size'] = float(marker_size)
-    course['dictionary'] = dictionary
-    course['survey'] = {
+    marker_map['marker_size'] = float(marker_size)
+    marker_map['dictionary'] = dictionary
+    marker_map['survey'] = {
         'origin_marker': int(origin_id), 'date': stamp,
         'frame': 'origin on the floor below the origin marker centre, x the way it faces '
                  '(horizontal), z up (the floor normal), y = z cross x',
         'keyframes': info.get('keyframes'), 'reproj_rms_px': round(info.get('reproj_rms_px', 0.0), 3),
     }
-    course['markers'] = [
+    marker_map['markers'] = [
         {'id': m.id, 'x': round(m.x, 4), 'y': round(m.y, 4), 'z': round(m.z, 4),
          'yaw': round(m.yaw, 4), 'pitch': round(m.pitch, 4), 'roll': round(m.roll, 4)}
         for m in markers]
     order = ['path', 'closed', 'laps', 'v_ref', 'start_pose', 'marker_size', 'dictionary',
              'marker_height', 'survey', 'markers']
-    ordered = {k: course[k] for k in order if k in course}
-    ordered.update({k: v for k, v in course.items() if k not in ordered})
+    ordered = {k: marker_map[k] for k in order if k in marker_map}
+    ordered.update({k: v for k, v in marker_map.items() if k not in ordered})
     header = (f'# Markers surveyed {stamp} by autosdv_marker_survey (origin marker {origin_id}).\n'
               '# Re-running the survey replaces `markers`, `marker_size`, `dictionary` and\n'
               '# `survey`; the rest of this file is yours.\n')

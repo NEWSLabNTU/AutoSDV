@@ -1,10 +1,9 @@
-# Diagnostic graph for the waypoint lab (Lab 2): ArUco markers + EKF
-# localization, the TA's course as the trajectory, the student PathTracker in
+# Diagnostic graph for the waypoint follower: ArUco markers + EKF
+# localization, the operator's route as the trajectory, the user PathTracker in
 # place of trajectory_follower. No route, no Autoware perception or planning.
 #
-# The same modes and the same stock system/vehicle modules as the coach-pursuit
-# graph (autosdv-pursuit-main.yaml, whose header explains the pattern); what
-# differs is four lab modules:
+# The stock modes and the stock system/vehicle modules; what differs is four
+# modules:
 #
 #   localization   -> localization-waypoint.yaml  EKF alive (kinematic_state,
 #                     map->base_link) AND a marker fix within the last 5 s
@@ -12,8 +11,8 @@
 #                     cannot be engaged; a long blind coast is an MRM stop.
 #   perception     -> perception-waypoint.yaml    nothing to check: OK.
 #   planning       -> planning-waypoint.yaml      trajectory rate AND the car
-#                     within 0.8 m of the course (localization_monitor).
-#   control        -> control-waypoint.yaml       the pursuit one, with
+#                     within 0.8 m of the route (localization_monitor).
+#   control        -> control-waypoint.yaml       the stock one, with
 #                     path_tracker's tracker_state in place of
 #                     trajectory_follower's control_state.
 #
@@ -86,7 +85,7 @@ units:
       - { type: link, link: /autoware/vehicle }
       - { type: link, link: /autoware/system }
 
-  # /autoware/debug/tools (service_log_checker) is not defined: the lab system
+  # /autoware/debug/tools (service_log_checker) is not defined: the waypoint system
   # component does not run service_log_checker, and no mode linked it. The
   # unit system.yaml declares for it stays unlinked.
 

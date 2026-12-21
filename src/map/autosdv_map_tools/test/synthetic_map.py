@@ -154,7 +154,7 @@ def lanelet_osm(clockwise=True, width=1.0, radius=1.6, gap=False,
     m = len(centre)
     lid = [osm.node(*p) for p in left]
     rid = [osm.node(*p) for p in right]
-    # junctions on the long straights only, the way a student would split them; a
+    # junctions on the long straights only, the way a user would split them; a
     # junction in the short straight between two corners (1.2-1.6 m corners on a 4 m
     # side) put a curvature spike in Autoware's trajectory and stopped the lap
     (cx, cy), (hx, hy) = LOOP_CENTRE, LOOP_HALF

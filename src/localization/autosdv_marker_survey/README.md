@@ -5,23 +5,22 @@ map they define. Place the boards wherever the hall allows, name one of them as
 the origin, drive or push the car past all of them, stop: the map
 (`route.yaml`, the lanelet2 marker map, the localizer's marker settings) is
 written for you, in the **origin board's frame**, and
-`autosdv_aruco_localization` localizes on it. Lab-independent; the user-facing
+`autosdv_aruco_localization` localizes on it. Independent of any route; the user-facing
 tool is `just aruco-map` (`docs/guides/aruco-map.md`).
 
-That is the survey (Lab 2 calls it stage 1): it fixes where the boards stand
+That is the survey (stage 1): it fixes where the boards stand
 relative to one another. **Optionally**, `just aruco-map align` puts the
 result into the START-BOX frame from one straight drive along the taped first
 leg (`autosdv_marker_survey/align.py`). No route takes part: every route taped
 from that start box runs on the result, and `align.write_route_course` combines
-it with one route's path for a run. Lab 2 does that for its routes (`just lab2
-survey-align`, then `just lab2 run route:=NAME`; the field procedure is in
-`docs/guides/lab2-waypoint-stack.md`, "On the field").
+it with one route's path for a run (`just aruco-map align`, then
+`just waypoint stack VEHICLE_ID route:=NAME`).
 
 ```bash
-just aruco-map survey 24 courses/my_hall   # origin: marker 24; the black square's edge, measured
+just aruco-map survey 24 maps/my_hall      # origin: marker 24; the black square's edge, measured
 #   ...drive slowly past every marker; the log names each new one...
 #   Ctrl-C, or in another terminal: just aruco-map save
-just aruco-map check courses/my_hall         # drive by hand, watch the localization
+just aruco-map check maps/my_hall            # drive by hand, watch the localization
 ```
 
 Ctrl-C ends the recording: the node writes `survey_data.npz`, then solves. A long
@@ -45,7 +44,7 @@ the image is published only while someone watches.
 
 Arguments after the origin go to the launch file:
 `dictionary:=ARUCO_MIP_36h12 marker_size:=0.25` for the printed markers
-(default: the lab's boards, set once in `autosdv_aruco_localization/config/boards.yaml`), and
+(default: the fleet's boards, set once in `autosdv_aruco_localization/config/boards.yaml`), and
 `vehicle_id:=car_c` for that car's camera mount (default `sim`, the nominal
 car).
 
@@ -56,10 +55,10 @@ every distance in the map. Two boards seen so far:
 | board | plate | black square (`marker_size`) |
 | --- | --- | --- |
 | LCTK 600 mm calibration board | 0.60 m | 0.48 m |
-| **the lab's boards** (Lab 2) | 0.60 m | **0.48 m**, measured 2026-10-27 (was 0.4667, 7 of 9 cells assumed): the default, from `config/boards.yaml` |
+| **the fleet's boards** | 0.60 m | **0.48 m**, measured 2026-10-27 (was 0.4667, 7 of 9 cells assumed): the default, from `config/boards.yaml` |
 
 The default lives in one file, `autosdv_aruco_localization/config/boards.yaml`;
-the survey node, its launch file, the synthetic bag, the course generators and
+the survey node, its launch file, the synthetic bag, the route generators and
 the mock camera read it. A survey writes the size it used into its own
 `route.yaml` and `survey_data.npz`, and the localizer uses that recorded
 size, so editing `boards.yaml` changes new surveys, not existing maps. A map
@@ -150,17 +149,17 @@ without the car (another `--origin` re-expresses the map in that board's frame).
 | The same bag through `just aruco-map survey 10 ... launch_camera:=false use_sim_time:=true`, Ctrl-C, the map re-solved from `survey_data.npz` (hall_demo, 11 boards, 179 keyframes) | median 3.4 cm, max 4.9 cm | max 1.3° |
 
 Not yet measured on the real ZED; compare a real survey against tape
-measurements with `marker_survey_compare COURSE_DIR truth.yaml`.
+measurements with `marker_survey_compare MAP_DIR truth.yaml`.
 
 ## Without the car
 
 ```bash
 ros2 run autosdv_marker_survey marker_survey_synthetic_bag tmp/synth \
-    --course src/planning/autosdv_waypoint_follower/config/routes/hall_demo --origin 10
-just aruco-map survey 10 tmp/synth/course marker_size:=0.38 launch_camera:=false use_sim_time:=true &
+    --map-dir src/planning/autosdv_waypoint_follower/config/routes/hall_demo --origin 10
+just aruco-map survey 10 tmp/synth/map marker_size:=0.38 launch_camera:=false use_sim_time:=true &
 ros2 bag play tmp/synth/bag --clock
 kill -INT %1          # Ctrl-C: the survey solves (or `just aruco-map save`)
-ros2 run autosdv_marker_survey marker_survey_compare tmp/synth/course tmp/synth/truth.yaml
+ros2 run autosdv_marker_survey marker_survey_compare tmp/synth/map tmp/synth/truth.yaml
 ```
 
 ## Notes

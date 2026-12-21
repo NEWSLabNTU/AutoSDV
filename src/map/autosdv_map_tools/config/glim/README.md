@@ -35,14 +35,14 @@ regenerate, from `src/map/autosdv_map_tools` (`test_glim.py` fails until then):
 Car C's file also still holds the kit's placeholder camera position, so its `T_lidar_imu`
 differs from car B's.
 
-**GLIM's map frame.** Measured on the TA simulation's mapping bag: the origin is the IMU's
+**GLIM's map frame.** Measured on the operator simulation's mapping bag: the origin is the IMU's
 position at the bag's first scans, z is up (gravity, from the first seconds of data: `initialization_window_size`),
 and the horizontal axes are the LiDAR's own at that moment, not the car's. The Robin-W
 frame is x up, y right, z forward, so the map's +x points BACKWARD from the car's starting
 heading and +y to its RIGHT (the first IMU pose has yaw 180 deg). The floor lies about the
 IMU's height below z = 0.
 
-## Per-run configs for `glim` (TA)
+## Per-run configs for `glim`
 
 `glim` writes a complete GLIM config directory per run (`<out>/glim_config/`), in
 four layers, later wins, key by key:

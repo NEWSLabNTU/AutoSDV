@@ -160,7 +160,7 @@ cov_xx=3.909 m²  cov_yy=3.909 m²  cov_yaw=1.0 rad²
 - **Yaw: 1.81 rad** (≈104°) — large, and expected: `use_gnss_ins_orientation`
   is `false` here (no dedicated GNSS-INS orientation topic exists on this
   site), so `gnss_poser` falls back to
-  `get_quaternion_by_position_difference()` — a course-over-ground heading
+  `get_quaternion_by_position_difference()` — a ground-track heading
   from consecutive fixes. The vehicle moved only ~0.05 m between the two
   fixes used (0.986 s apart, near-stationary at bag start), so that
   heading estimate is dominated by GNSS position noise, not real motion.
@@ -249,7 +249,7 @@ actually produce" — this is the headline result of this task.
 
 ## 6. What remains unestablished / deferred
 
-- **Yaw seeding relies on course-over-ground heading, which is unreliable
+- **Yaw seeding relies on ground-track heading, which is unreliable
   near-stationary.** `use_gnss_ins_orientation=false` was used because
   this site's bag carries no dedicated GNSS-INS orientation topic; the
   resulting 1.81 rad yaw seed error (§3) is real and would be worse on a

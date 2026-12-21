@@ -9,7 +9,7 @@ VelocityEstimator and ActuatorCore are the classes velocity_report and the
 actuator run on the car (autosdv_vehicle_interface). The actuator's
 parameters come from the same files the launch loads: actuator.yaml,
 vehicle_info.param.yaml and config/actuator_rc_sim.param.yaml, with
-speed_controller_dt_source 'loop' as the Lab 2 launches use. No wall clock, no
+speed_controller_dt_source 'loop' as `just sim rc` uses. No wall clock, no
 messages, no libm (see detmath): a run is bit-identical on any machine.
 """
 import csv
@@ -108,7 +108,7 @@ def pursuit(x: float, y: float, yaw: float, v: float, wheel_base: float, max_ang
 
 
 class ProfileScenario:
-    """The graded run: the straight's position-based profile to the stop line."""
+    """The headless run: the straight's position-based profile to the stop line."""
 
     name = 'profile'
 
@@ -227,7 +227,7 @@ class Lockstep:
                  profile: TrackProfile, variant: str = 'nominal',
                  controller_class: Optional[str] = None):
         # controller_class: 'pkg.module:Class' as the actuator's speed_controller_class takes
-        # it; None runs the car's default (AckermannSpeedPID), which the grader uses
+        # it; None runs the car's default (AckermannSpeedPID)
         self.vehicle = vehicle
         self.controller_class = controller_class or DEFAULT_SPEED_CONTROLLER
         self.params = actuator_params

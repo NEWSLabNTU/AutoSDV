@@ -16,7 +16,7 @@
 unset SESSION_MANAGER
 unset DBUS_SESSION_BUS_ADDRESS
 
-# A terminal, open and ready: the student's first act is to type a launch
+# A terminal, open and ready: the user's first act is to type a launch
 # command, and an empty grey desktop does not say that.
 xsetroot -solid '#2a2a2e' 2>/dev/null || true
 xterm -geometry 110x30+60+60 -title 'AutoSDV' \

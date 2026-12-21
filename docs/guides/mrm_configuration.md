@@ -349,5 +349,5 @@ target_jerk: -1.0                    # Smoother deceleration
 ---
 
 **Last Updated**: 2025-12-28
-**Tested On**: COSS map (NTU Campus), VLP-32C LiDAR, NDT localization
+**Tested On**: COSS map (university campus), VLP-32C LiDAR, NDT localization
 **Status**: Active - Accuracy check disabled to prevent false emergency stops

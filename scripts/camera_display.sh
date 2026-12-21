@@ -1,5 +1,5 @@
 # Source this, then call camera_display before a launch that opens the ZED.
-# Used by `just aruco-map` (scripts/aruco_map/aruco_map.sh) and `just lab2`.
+# Used by `just aruco-map` (scripts/aruco_map/aruco_map.sh) and `just waypoint`.
 #
 # The ZED must never see a DISPLAY. Argus builds its buffers through EGL on the
 # X server DISPLAY names and fails on any but the car's own desktop with a
@@ -54,5 +54,3 @@ camera_display() {
     fi
 }
 
-# the name before it left scripts/testing/lab2/
-lab2_camera_display() { camera_display "$@"; }

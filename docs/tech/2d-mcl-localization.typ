@@ -696,7 +696,7 @@ result row records that they ran.
 - *One site, one bag, one map.* Everything above is the Autoware sample site. No
   cross-validation on COSS or on live hardware.
 - *Heading initialization is fragile by luck, not design.* `gnss_poser` derives
-  heading from course-over-ground, meaningless at a standstill; the measured
+  heading from ground-track, meaningless at a standstill; the measured
   seed yaw error was 1.81 rad (104°) with a placeholder covariance of exactly
   1.0 rad². Recovery currently depends on a wide particle spread plus scan
   matching. The principled fix is an align step — Autoware calls `ndt_align_srv`

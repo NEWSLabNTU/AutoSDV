@@ -43,7 +43,7 @@ command -v python3 >/dev/null || {
 # Ubuntu 22.04 ships python3 without PyYAML, and nothing in this repository
 # installs it: scripts/version/ REQUIRES it and assumes it is there. That
 # assumption holds on every machine this was developed on and on none that a
-# student brings, which is the same way `install-tensorrt.sh` silently stopped
+# user brings, which is the same way `install-tensorrt.sh` silently stopped
 # pinning its version. Here it is fatal rather than silent.
 #
 # Installed here rather than as a step, because a step cannot run before the

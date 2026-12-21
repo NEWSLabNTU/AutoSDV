@@ -32,7 +32,7 @@
   group((<t-race>, <rp>, <rc>), c-race, s-race),
 
   // ── inputs from AutoSDV's config ───────────────────────────────────────
-  bx((3.0, -0.9), title[course + car][COSS course file (GLIM map, lanelet loop, grid clearance) \ per-car `vehicle_spec.yaml`], c-sdv, s-sdv, <cfg>, w: 52mm, new: true),
+  bx((3.0, -0.9), title[track + car][COSS track file (GLIM map, lanelet loop, grid clearance) \ per-car `vehicle_spec.yaml`], c-sdv, s-sdv, <cfg>, w: 52mm, new: true),
   bx((6.2, -0.9), title[operator cap][`speed_cap:=` → VelocityLimit], c-sdv, s-sdv, <cap>, w: 32mm, new: true),
 
   // ── Autoware (kept) ────────────────────────────────────────────────────

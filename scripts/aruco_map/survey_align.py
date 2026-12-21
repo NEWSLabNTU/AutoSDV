@@ -5,7 +5,6 @@
     just aruco-map align surveys/2026-10-16_10-02-11 --vehicle-id car_c
     just aruco-map align --force                             write even if a check refuses (with a warning)
     just aruco-map align --bench --truth DIR                 the vehicle bench: no car (below)
-    just lab2 survey-align [SURVEY_DIR]                      the same, the car from Lab 2's settings
 
 Optional. The survey (`just aruco-map survey ID`) measured where the boards stand
 relative to one another, in the ORIGIN BOARD's frame; that map is complete for
@@ -13,7 +12,7 @@ localization. A taped route has its own frame: origin at the start box, x along
 the first leg. This puts the survey into that START-BOX frame from one straight
 drive (autosdv_marker_survey/align.py has the maths). No route takes part: the
 drive measures the start box, so one alignment serves every route taped from it,
-and a run names its route (`just lab2 run route:=NAME`).
+and a run names its route (`just waypoint stack VEHICLE_ID route:=NAME`).
 
 Settings come from the command line only: --vehicle-id (default sim, the
 nominal car: nothing here drives, the car only picks its camera mount and IMU
@@ -35,12 +34,12 @@ calibration).
      `marker_survey_align_solve SURVEY_DIR --force` aligns the recorded drive
      again without the car.
 
-Afterwards `just aruco-map check` uses the aligned map, and `just lab2 run
-route:=NAME` combines it with the route's path at the start of every run.
+Afterwards `just aruco-map check` uses the aligned map, and `just waypoint stack
+VEHICLE_ID route:=NAME` combines it with the route's path at the start of every run.
 
 --bench: the same on the vehicle bench. The bench plant starts at the start
 pose of --truth DIR (the field as it really is), mock_aruco_camera renders that
-course's boards, and bench_straight_driver stands in for the driver (it drives
+map's boards, and bench_straight_driver stands in for the driver (it drives
 --distance m at --speed m/s once this says READY, and refuses to run where the
 actuator publishes); the run ends by itself when the driver has stopped. The
 bench is the vehicle bench's (autosdv_vehicle_bench's plant, autosdv_waypoint_follower's driver).
@@ -93,7 +92,7 @@ def parse(argv):
     ap.add_argument('--max-lateral', type=float, default=None)
     ap.add_argument('--ready-timeout', type=float, default=120.0)
     ap.add_argument('--bench', action='store_true', help='the vehicle bench (no car)')
-    ap.add_argument('--truth', default=None, help='--bench: the course the mock camera renders')
+    ap.add_argument('--truth', default=None, help='--bench: the map the mock camera renders')
     ap.add_argument('--distance', type=float, default=3.0, help='--bench: metres to drive')
     ap.add_argument('--speed', type=float, default=0.3, help='--bench: m/s')
     ap.add_argument('--bench-timeout', type=float, default=90.0)
@@ -112,12 +111,12 @@ def parse(argv):
     a = ap.parse_args(rest)
     if a.route:
         print(f'note: --route {a.route} is ignored: the alignment measures the start box, not a '
-              'route; a run names its route (just lab2 run route:=NAME)', file=sys.stderr)
+              'route; a run names its route (just waypoint stack VEHICLE_ID route:=NAME)', file=sys.stderr)
     # nothing here drives (the actuator is a dry run): no car is the nominal car
     if a.vehicle_id is None:
         a.vehicle_id = SIM_VEHICLE_ID
     if a.bench and not a.truth:
-        raise Usage('--bench needs --truth DIR: the course the mock camera renders')
+        raise Usage('--bench needs --truth DIR: the map the mock camera renders')
     if a.truth and not a.bench:
         raise Usage('--truth is for the bench (--bench)')
     return a
@@ -149,14 +148,14 @@ def make_node(stage1_dir: str):
     class AlignNode(Node):
         def __init__(self):
             super().__init__('survey_align')
-            course = load_marker_map(stage1_dir)
-            self.marker_size = course.marker_size
+            marker_map = load_marker_map(stage1_dir)
+            self.marker_size = marker_map.marker_size
             self.T_map_marker = {}
-            for m in course.markers:
+            for m in marker_map.markers:
                 xa, ya, za = m.axes()
                 self.T_map_marker[m.id] = make_T(np.column_stack([xa, ya, za]), [m.x, m.y, m.z])
-            self.detector = Detector(course.dictionary)
-            self.corners = al.marker_corner_points(course.markers, course.marker_size)
+            self.detector = Detector(marker_map.dictionary)
+            self.corners = al.marker_corner_points(marker_map.markers, marker_map.marker_size)
             self.K = None
             self.T_base_cam = None
             self.pnp: List = []

@@ -4,43 +4,28 @@ The diagnostic graph decides whether `/autoware/modes/autonomous` is
 *available*. If any branch is ERROR or STALE, `change_to_autonomous` is refused
 with "The target mode is not available", no matter how good localization is.
 
-## Which files in this directory are actually loaded
+## Which files in this directory are loaded
 
-Only these two, and only for `pose_source:=mcl`:
+`autosdv_launch/config/` is a fork of `autoware_launch/config/` at the same paths, so
+the stock graph files here (`autoware-main.yaml`, `autoware-awsim.yaml`,
+`autoware-carla.yaml`, `control.yaml`, `hardware.yaml`, `localization.yaml`,
+`map.yaml`, `perception.yaml`, `planning.yaml`, `system.yaml`, `vehicle.yaml`) are
+Autoware 1.5.0's, unchanged, and are what the stack loads:
+`autoware.launch.xml` resolves the graph from `pose_source`.
 
 | File | Loaded when |
 |---|---|
+| `autoware-main.yaml` (and the stock files it includes) | every pose source but `mcl`; the planning and logging simulators |
+| `autoware-awsim.yaml`, `autoware-carla.yaml` | `e2e_simulator.launch.xml`, by `simulator_type` |
 | `mcl-main.yaml` | `pose_source:=mcl` (top-level graph) |
-| `map-mcl.yaml` | included by the above |
-| `localization-mcl.yaml` | included by the above |
+| `map-mcl.yaml`, `localization-mcl.yaml` | included by `mcl-main.yaml` |
 
 The waypoint stack (`waypoint_follow.launch.xml`) selects its own graph,
-`waypoint-follower-main.yaml` and the `*-waypoint.yaml` files it includes. (The
-coach-pursuit graph, `*-pursuit.yaml`, moved to the course repository with the
-launches that loaded it.)
+`waypoint-follower-main.yaml` and the `*-waypoint.yaml` files it includes;
+`just calibration vehicle` selects `waypoint-follower-ground-truth.yaml`.
+A parent launch can name any graph with `diagnostic_graph_aggregator_graph_path:=`.
 
-Every other `.yaml` here — `autoware-main.yaml`, `autoware-awsim.yaml`,
-`control.yaml`, `hardware.yaml`, `localization.yaml`, `map.yaml`,
-`perception.yaml`, `planning.yaml`, `system.yaml`, `vehicle.yaml` — is **not
-loaded by anything**. For every non-`mcl` pose source the graph comes from the
-installed `autoware_launch` package.
-
-Those files are also *stale*: they were copied from an older Autoware and still
-name pre-1.5.0 diagnostic nodes (`localization.yaml` sources
-`/autoware/localization/state` from `component_state_diagnostics`, where 1.5.0
-uses `/adapi/node/localization`). Editing them has no effect, and making them
-live as-is would introduce new STALE checks. They are kept only because
-deleting config is a separate decision from fixing the health checks; treat
-them as historical.
-
-The dead-config situation existed because `autoware.launch.xml`
-included `tier4_system_component` with no arguments, so it resolved its own
-defaults. Two intended AutoSDV edits therefore never applied: disabling the
-localization accuracy check, and correcting the monitored trajectory topic to
-`/planning/scenario_planning/trajectory`. Only the second was carried into the
-`mcl` variants; the accuracy check is deliberately left enabled, because
-turning it off was never actually in effect and doing so now would be a new,
-unmeasured change to emergency behaviour.
+Re-copy the stock files after an Autoware upgrade.
 
 ## Why `mcl` needs its own graph
 

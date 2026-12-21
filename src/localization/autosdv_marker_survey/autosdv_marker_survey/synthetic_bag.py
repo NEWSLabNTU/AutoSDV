@@ -1,6 +1,6 @@
 """marker_survey_synthetic_bag: a survey recording without the car, for testing.
 
-Renders what the ZED would see while the car is pushed around a course's
+Renders what the ZED would see while the car is pushed around a map's
 markers -- real ArUco images warped onto every marker's corners -- and writes a
 rosbag2 with the topics the survey node reads:
 
@@ -12,7 +12,7 @@ rosbag2 with the topics the survey node reads:
 and the truth (truth.yaml: every marker in the frame of the origin marker,
 the survey's convention) beside it.
 
-    marker_survey_synthetic_bag OUT_DIR --course COURSE_DIR --origin 10
+    marker_survey_synthetic_bag OUT_DIR --map-dir MAP_DIR --origin 10
 """
 
 import argparse
@@ -80,7 +80,7 @@ def main(argv=None):
 
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('out')
-    ap.add_argument('--course', required=True)
+    ap.add_argument('--map-dir', required=True)
     ap.add_argument('--origin', type=int, required=True)
     ap.add_argument('--dictionary', default=boards.DICTIONARY)
     ap.add_argument('--marker-size', type=float, default=boards.MARKER_SIZE)
@@ -92,13 +92,13 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     rng = np.random.default_rng(args.seed)
-    c = load_marker_map(args.course)
+    c = load_marker_map(args.map_dir)
     markers = {m.id: marker_T(m.x, m.y, args.marker_height, m.yaw) for m in c.markers}
     if args.origin not in markers:
-        raise SystemExit(f'origin {args.origin} is not a marker of {args.course}')
-    route, path_file = map_path(args.course)
+        raise SystemExit(f'origin {args.origin} is not a marker of {args.map_dir}')
+    route, path_file = map_path(args.map_dir)
     if route is None:
-        raise SystemExit(f'{args.course} has no {os.path.basename(path_file)}: the car drives along it')
+        raise SystemExit(f'{args.map_dir} has no {os.path.basename(path_file)}: the car drives along it')
     px, py = load_xy(path_file)
     loop = list(zip(px, py)) + [(px[0], py[0])]
     n = len(loop) - 1

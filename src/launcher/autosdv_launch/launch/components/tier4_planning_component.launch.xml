@@ -71,7 +71,10 @@
        RC car). Its pull-outs from a stop a few degrees off the lane either reverse (the car
        cannot) or, with reversing off, find no forward path and hold the car where it is; a
        loop has no parking spot to pull out of, and lane following starts from the centreline
-       and steers the offset out (Lab 3: lap 2 in the RC sim). -->
+       and steers the offset out (a second lap in the RC sim showed it).
+       find-pkg-share below throws when the package $(var vehicle_model)_description
+       is not installed, so this launch needs the vehicle's description package
+       even when no RC file applies. -->
   <let
     name="launch_start_planner_module"
     value="false"

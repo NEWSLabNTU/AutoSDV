@@ -1,7 +1,7 @@
 """A command in a session of its own, its output in a log file, stopped by process group.
 
-The same helper as scripts/testing/lab2/lab2_run.py's Child, kept here so that
-the ArUco map tools import nothing of Lab 2. play_launch gives its nodes process
+Kept here so that the ArUco map tools import nothing of the waypoint follower.
+play_launch gives its nodes process
 groups of their own in the same session; stop() signals every group of the
 session, escalating SIGINT -> SIGTERM -> SIGKILL, so no node is left orphaned.
 """

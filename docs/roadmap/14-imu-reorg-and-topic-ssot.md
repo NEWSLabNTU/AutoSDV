@@ -51,7 +51,7 @@ cited to `file:line` so the work can restart without repeating any of it.
    - `docs/guides/zed_camera.md` — "Without the SDK, nothing else breaks"
 
    The classroom case those were written for is the case a mandatory IMU breaks.
-   The container ([roadmap 12](12-student-container.md)) may already settle it;
+   The container (roadmap 12, moved out of this repository) may already settle it;
    that was not checked.
 
 ---
@@ -162,8 +162,8 @@ Docs needing a rewrite rather than a deletion:
 user-facing doc) · `docs/guides/lio_sam_mapping.md:58,77,119` (both worked
 examples pass `imu_source:=mpu9250` as the only IMU) and `:164-168` (an
 MPU-specific noise block) · `src/sensor_kit/autosdv_sensor_kit_launch/README.md:26,55,58`
-(MPU is the only IMU the kit documents) · `docs/design/coach-cruise-lab.md:193-196`
-(its `imu_yaw_sign` argument is built on the deleted driver file; the conclusion
+(MPU is the only IMU the kit documents) · a dead-reckoning cruise design note (since moved out of this repository;
+its `imu_yaw_sign` argument is built on the deleted driver file; the conclusion
 survives and must be re-derived) · `docs/roadmap/8-book-revision.md:310` (its
 "correct value" column enumerates the `_mpu` suites as ground truth — re-point it
 or the names come back).
@@ -242,8 +242,8 @@ Note the default suite already starts a ZED driver purely for its IMU under
   per-source branch — a defect in its own right. **Re-measure for the ZED.**
 - **The ZED's yaw-rate sign is undetermined in-repo.** Both live defaults are
   `1.0`; the `-1.0` in `mcl_localization.launch.xml:36` is explicitly a Tamagawa
-  property and must not be inherited. `docs/design/coach-cruise-lab.md:187-203`
-  gives the measurement procedure.
+  property and must not be inherited. The dead-reckoning cruise design note
+  (since moved out of this repository) gives the measurement procedure.
 - **`zedxm_camera_link` mounting is guessed**, per
   `docs/reports/cuda-ndt-coss-replay.md:175-176`: "The x/y/z entries there are
   still unmeasured, as are the ZED, GNSS and IMU mounts." The only empirically
@@ -388,7 +388,7 @@ both runners support.
    `.gitmodules` stanza, add the `<let>` fallbacks, fix the top-level arg
    descriptions and the record-topic list, bump `versions.yaml` to `0.3.0`.
 5. **Docs**: `sensor_configuration.md`, `lio_sam_mapping.md`, `CLAUDE.md:809,814`,
-   the preset README, `coach-cruise-lab.md:193-196`, and re-point
+   the preset README, and re-point
    `8-book-revision.md:310`.
 6. **`topics.yaml` and the SSoT**, by the chosen route, with the enforcement test
    in an `ament_python` package. The three IMU topic names are its first

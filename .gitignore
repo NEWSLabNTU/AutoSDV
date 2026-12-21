@@ -47,10 +47,10 @@ docs/tech/*.pdf
 setup/.state.json
 setup/.markers/
 
-# Recordings from `just bag record` and `just lab2 record`
+# Recordings from `just bag record` and the waypoint recorder
 /rosbags/
 
-# Marker surveys from `just lab2 survey ORIGIN_ID` (dated directories, and latest)
+# Marker surveys from `just aruco-map survey ORIGIN_ID` (dated directories, and latest)
 /surveys/
 # Routes from `just waypoint make-uturn` / `make-straight` (default ./routes/)
 /routes/

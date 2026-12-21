@@ -268,7 +268,7 @@ def cmd_run(args) -> int:
         # know about it: tzdata and locales prompt for a timezone on a machine
         # that has none configured, and an "unattended" run then blocks forever
         # on a question nobody is watching for. The Dockerfile has always set
-        # this, so the image was safe and a TA typing the same command into a
+        # this, so the image was safe and a person typing the same command into a
         # terminal was not. Set it here, where the promise is made.
         os.environ.setdefault("DEBIAN_FRONTEND", "noninteractive")
 

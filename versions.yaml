@@ -171,7 +171,7 @@ zed:
   sdk_version: "5.4.1"
   sdk_series: "5.4"          # the URL path component; patch lives in the CDN filename
   url_base: "https://download.stereolabs.com/zedsdk"
-  wrapper_branch: "ntust-workshop"   # our fork's patch series, rebased onto:
+  wrapper_branch: "autosdv-5.4.1"    # our fork's patch series, rebased onto:
   wrapper_upstream_tag: "v5.4.1"
 
 # =============================================================================
@@ -219,14 +219,14 @@ container:
   desktop_base_arm64: "ubuntu:22.04"
 
   # Where the desktop image is published, and under what name. One tag serves
-  # every student: docker/desktop/publish.sh pushes a per-architecture tag from
+  # every user: docker/desktop/publish.sh pushes a per-architecture tag from
   # each build machine, then joins them into a manifest list under desktop_tag,
   # so `docker pull <repo>:<tag>` resolves to the right architecture on Windows,
   # Linux, Intel Macs and Apple Silicon without anyone choosing a variant.
   desktop_repo: "jerry73204/autosdv"
   desktop_tag: "desktop"
   # The prebuilt image (/opt/AutoSDV built in) as it was before 2026-09-24,
-  # frozen for the Lab 0 simulation appendix and the TA demo. Never rebuilt; link never moves it.
+  # frozen for a quick simulation walkthrough and a live demo. Never rebuilt; link never moves it.
   sim_tag: "sim"
 
 # =============================================================================

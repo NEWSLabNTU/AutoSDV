@@ -23,7 +23,7 @@ command -v python3 >/dev/null || {
 
 # Every global IPv4 address, because the machine handing out the files usually
 # has several -- the classroom link, wifi, docker0 -- and only one of them is
-# the address a student can reach. Printing them all and letting a human pick
+# the address a user can reach. Printing them all and letting a human pick
 # beats guessing wrong and having fifty people type a dead address.
 mapfile -t ADDRS < <(
     ip -4 -o addr show scope global 2>/dev/null \
@@ -52,7 +52,7 @@ if [ ${#ADDRS[@]} -eq 0 ]; then
     echo "  No global IPv4 address found. Is the network up?"
     echo "  Serving anyway on port ${PORT}."
 else
-    echo "  Students open:"
+    echo "  Users open:"
     echo
     for entry in "${ADDRS[@]}"; do
         iface="${entry%% *}"
@@ -69,5 +69,5 @@ echo "  ------------------------------------------------------------"
 echo
 
 # 0.0.0.0 rather than a chosen address: the point is that every interface
-# works, so a student on whichever network reaches it either way.
+# works, so a user on whichever network reaches it either way.
 exec python3 -m http.server "$PORT" --bind 0.0.0.0

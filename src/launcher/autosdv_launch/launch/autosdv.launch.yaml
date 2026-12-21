@@ -271,7 +271,7 @@ launch:
     description: "Launch perception module (object detection). When false, empty objects are published."
 
 # Health-check configuration. Empty resolves both from pose_source inside
-# autoware.launch.xml; a lab launch that runs a different module set
+# autoware.launch.xml; another launch that runs a different module set
 # names its own.
 - arg:
     name: diagnostic_graph_aggregator_graph_path

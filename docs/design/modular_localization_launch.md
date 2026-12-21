@@ -24,7 +24,7 @@ becomes a self-contained package discoverable at launch time by name.
 
 ---
 
-## Part 1: Findings — Autoware 1.5.0 Localization Architecture
+## Findings — Autoware 1.5.0 Localization Architecture
 
 ### Layer Diagram
 
@@ -114,7 +114,7 @@ no common infrastructure with each other or with the upstream fallback path.
 
 ---
 
-## Part 2: Proposed Design
+## Proposed Design
 
 ### Core Principle
 

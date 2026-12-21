@@ -4,7 +4,7 @@
 # Why this exists at all: setup.sh does not install CUDA or TensorRT, because
 # on the vehicle they come from JetPack and on a workstation from the host
 # image. That holds on every machine this project was developed on, and on none
-# that a student brings. On a clean Ubuntu install `autoware-debian` fails with
+# that a user brings. On a clean Ubuntu install `autoware-debian` fails with
 #
 #   ros-humble-autoware-tensorrt-common-1-5-0 : Depends: libnvinfer10
 #                                                        but it is not installable

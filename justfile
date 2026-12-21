@@ -388,6 +388,11 @@ build:
 # Run tests for packages in src/ directory
 test:
     #!/usr/bin/env bash
+    # The platform stays free of teaching-deployment terms (scripts/testing/no_course_terms.sh,
+    # a second or two): its hits fail the recipe along with any colcon failure.
+    TERMS_EXIT_CODE=0
+    bash scripts/testing/test_no_course_terms.sh >/dev/null || { echo "no_course_terms.sh: its own test fails"; TERMS_EXIT_CODE=1; }
+    scripts/testing/no_course_terms.sh || { echo "no_course_terms.sh: the terms above must go"; TERMS_EXIT_CODE=1; }
     source /opt/ros/humble/setup.bash && \
     colcon test \
         --base-paths src \
@@ -395,6 +400,7 @@ test:
     TEST_EXIT_CODE=$?; \
     echo "" && \
     colcon test-result --verbose; \
+    [ "$TERMS_EXIT_CODE" -eq 0 ] || exit 1; \
     exit $TEST_EXIT_CODE
 
 # Clean up built binaries (requires confirmation)

@@ -97,7 +97,7 @@ Offline tools, run against a recorded run directory:
 |--------|-----------------|
 | `summarize_ndt_run.py` | one run's diagnostics, split into init and tracking phase |
 | `compare_ndt_runs.py` | several runs side by side; `--row` for machine-readable output |
-| `ndt_yaw_bias.py` | heading-minus-course bias on straight segments — a mounting calibration error |
+| `ndt_yaw_bias.py` | heading-minus-ground-track bias on straight segments — a mounting calibration error |
 | `tegrastats_summary.py` | GPU busy, rail power and CPU load from a tegrastats log |
 | `export_ndt_frames.py` | dump frames for the offline GPU-vs-CPU benchmark |
 

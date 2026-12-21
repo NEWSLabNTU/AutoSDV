@@ -1,16 +1,15 @@
-# Control for the waypoint lab: control-pursuit.yaml (the coach lab's, whose
-# notes below still apply) with one change. trajectory_follower does not run;
+# Control for the waypoint follower: the stock control.yaml, changed as below. trajectory_follower does not run;
 # path_tracker publishes on its topic, so the rate check stands, but its
 # control_state diagnostic is replaced by path_tracker's own tracker_state:
-# ERROR once the student law is disabled after repeated faults, OK otherwise.
+# ERROR once the user law is disabled after repeated faults, OK otherwise.
 #
-# From control-pursuit.yaml: the stock control.yaml without lane_departure
+# The stock control.yaml without lane_departure
 # (needs the lanelet map) and emergency_braking (needs perception's obstacle
-# cloud). The lab control component launches neither, so their checks would
+# cloud). The waypoint control component launches neither, so their checks would
 # stay STALE and block autonomous forever.
 #
 # Local and remote (manual) modes are explicitly unavailable: they drive the
-# gate's EXTERNAL input through external_cmd_converter, which the lab control
+# gate's EXTERNAL input through external_cmd_converter, which the waypoint control
 # component does not launch. The stock units checked the selector's heartbeat
 # and the converter's input rate; with no converter the second would only ever
 # be STALE, so the modes say what they are instead. The selector still runs

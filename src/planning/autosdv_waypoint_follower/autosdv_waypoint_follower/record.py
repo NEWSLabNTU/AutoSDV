@@ -1,6 +1,6 @@
 """record_waypoint_run: a waypoint run's bag, with what it ran.
 
-    record_waypoint_run --car A --team 3 [--vehicle-model team3_vehicle] [--name NAME] [--route-dir DIR] [--bench]
+    record_waypoint_run --car A --team ID [--vehicle-model my_vehicle] [--name NAME] [--route-dir DIR] [--bench]
 
 Records bag_meta.RECORD_TOPICS plus two topics this tool makes itself:
 

@@ -126,7 +126,7 @@ if [[ "$DOWNLOAD_REQUIRED" == "true" ]]; then
     # Get aria2c before downloading anything. A clean machine has none, and
     # without it download_deb's preferred path is one nobody ever takes -- see
     # the measurements on that function. The desktop container image installs
-    # aria2 itself, so this is for bare machines: a student laptop, a fresh
+    # aria2 itself, so this is for bare machines: a user laptop, a fresh
     # workstation, CI.
     #
     # Best-effort on purpose. An apt failure here must not fail the step; the

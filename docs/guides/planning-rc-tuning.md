@@ -1,21 +1,27 @@
-# Lab 3: files that shape the autonomous lap
+# RC car planning and control: the files that shape an autonomous lap
 
 What makes the car stop near walls and corners, slow in curves, or trigger an emergency
-stop, and the file that sets each. Gathered from `lab3/run.sh`'s launch
-(the RC car's planning files, Autoware 1.5.0 presets) on 2026-11-23. Values are as shipped.
+stop, and the file that sets each. Gathered from the indoor RC car's launch (Autoware
+1.5.0 presets) on 2026-11-23. Values are as shipped.
 
 `/opt/...` below is `/opt/autoware/1.5.0/share/autoware_launch/config`, root-owned.
 
-**What a team may edit** (from 2026-11-30, lab3-v3): any file of this repository except
-the grading and recording tools (`lab3/record_lap.sh`, `grade.sh`, `pack.sh`,
-`check_bag.sh`, the code of `src/map/autosdv_map_tools` and its `config/record/`), with the
-speed limits at most 10 km/h and the submodules unchanged. That includes `lab3/run.sh`'s
-settings, the NDT files in `src/launcher/autosdv_launch/config/localization/indoor/`, and everything under
-`src/launcher/autosdv_launch/config/`. Since the platform tidy (2026-12), `autosdv_launch/config/` is a fork of
+**Where to edit.** `src/launcher/autosdv_launch/config/` is a fork of
 `autoware_launch/config/` at the same paths, so each `/opt/...` file below has an editable
-copy at the same sub-path under `src/launcher/autosdv_launch/config/`. The RC car's planning
-changes are in `autosdv_vehicle_description/config/planning/` (the `autosdv_vehicle_launch`
-submodule) and win over `autosdv_launch`'s whenever `vehicle_model:=autosdv_vehicle`.
+copy at the same sub-path there. The indoor NDT files are in
+`src/launcher/autosdv_launch/config/localization/indoor/`.
+
+**RC values follow `vehicle_model`.** The RC car's planning changes live in the
+`autosdv_vehicle_launch` submodule, in
+`autosdv_vehicle_description/config/planning/`, at the stock file's sub-path (its
+README says why each changed). `autosdv_launch`'s `vehicle_param.py` loads a file from
+there in place of `autosdv_launch`'s whenever the vehicle package has it, so
+`vehicle_model:=autosdv_vehicle` (every car instance, `sim`, `twin`, `just sim rc`) runs
+the RC values and `vehicle_model:=sample_vehicle` runs stock. To tune a planning file for
+the RC car, edit it there; to tune one that is not there yet, copy it from
+`autosdv_launch/config/` to the same sub-path and resolve it in
+`tier4_planning_component.launch.xml` the way the others are. Control has no RC copy:
+it loads stock files.
 
 ## How a wall turns into a stop
 
@@ -53,7 +59,7 @@ The modules switch on and off in `/opt/.../planning/preset/default_preset.yaml`
 | `/opt/.../control/lane_departure_checker/lane_departure_checker.param.yaml` | `footprint_margin_scale`, `footprint_extra_margin` | 1.0, 0.0 | when the car counts as leaving its lane |
 | `/opt/.../control/preset/default_preset.yaml` | `launch_autonomous_emergency_braking`, `launch_collision_detector`, `launch_control_validator` | true | the checks on and off |
 
-In the 23 Nov screencast the MRM panel showed `emergency_stop` about 3 s after Auto.
+In a 23 Nov 2026 recording the MRM panel showed `emergency_stop` about 3 s after Auto.
 
 ## 3. Curves and speed
 
@@ -62,8 +68,8 @@ In the 23 Nov screencast the MRM panel showed `emergency_stop` about 3 s after A
 | `/opt/.../planning/scenario_planning/common/autoware_velocity_smoother/velocity_smoother.param.yaml` | `max_lateral_accel`, `min_curve_velocity`, `decel_distance_before_curve` / `_after_curve` | —, 2.0 m/s, 3.5 / 2.0 m | slowing for curves |
 | same | `engage_velocity`, `engage_acceleration`, `stop_dist_to_prohibit_engage` | 0.25 m/s, 0.5, 0.5 m | pulling away from a stop |
 | `/opt/.../planning/scenario_planning/common/common.param.yaml` | `max_vel`, `normal.min_acc` / `max_acc`, `limit.*` | 4.17 m/s, −1.0 / 1.0 | speed and acceleration caps |
-| `src/planning/autosdv_speed_limit/config/speed_limit.yaml` | `max_speed_kmh` | 3.0 | the overall limit (allowed now) |
-| the lanelet map | `speed_limit` per lanelet | ≤ 10 | per-segment limit (allowed now) |
+| `src/planning/autosdv_speed_limit/config/speed_limit.yaml` | `max_speed_kmh` | 3.0 | the overall limit |
+| the lanelet map | `speed_limit` per lanelet | ≤ 10 | per-segment limit |
 
 ## 4. The path itself (already in the repository)
 
@@ -75,11 +81,11 @@ changed), at the stock files' sub-paths: `behavior_path_planner.param.yaml` (pat
 
 ## 5. Tracking (control, already in the repository or per car)
 
-- MPC: `/opt/.../control/trajectory_follower/lateral/mpc.param.yaml` (the main stack's;
-  the copy under `config/control/trajectory_follower/` is for the pursuit launches).
+- MPC: `src/launcher/autosdv_launch/config/control/trajectory_follower/lateral/mpc.param.yaml`
+  (stock values).
 - Longitudinal PID: `src/launcher/autosdv_launch/config/control/trajectory_follower/longitudinal/pid.param.yaml`.
 - Per car: `individual_params/config/<car>/autosdv_vehicle/speed_controller.param.yaml`
-  and `actuator.param.yaml` (shared by the three teams on a car).
+  and `actuator.param.yaml`.
 
 ## 6. What becomes an obstacle (perception)
 
@@ -88,5 +94,5 @@ changed), at the stock files' sub-paths: `behavior_path_planner.param.yaml` (pat
 | `src/launcher/autosdv_launch/config/localization/indoor/pointcloud_map_filter.param.yaml` | `distance_threshold`, `down_sample_voxel_size` | 0.5 m, 0.1 m | points within 0.5 m of the map are dropped before clustering; a map that misses a wall or a desk leaves those points as objects |
 | `src/launcher/autosdv_launch/config/perception/obstacle_segmentation/`, `object_recognition/detection/` | crop box, ground filter, clustering | — | which points reach the planner and AEB |
 
-A clean point-cloud map (Part 1) is the first lever: what the map holds is filtered out
+A clean point-cloud map is the first lever: what the map holds is filtered out
 and never becomes an obstacle.

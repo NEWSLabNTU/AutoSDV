@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <!--
-  Marker survey: drive the car around the room, get the course's marker map.
+  Marker survey: drive the car around the room, get the map's marker map.
   `just aruco-map scan COURSE_DIR ORIGIN_ID`.
 
     ZED X Mini (rectified image + positional tracking)
@@ -21,12 +21,12 @@
   transmitter.
 -->
 <launch>
-  <arg name="origin_id" description="the marker that defines the course frame"/>
-  <arg name="course_dir" description="where to write the course (created if new; an existing route.yaml keeps everything but its markers)"/>
+  <arg name="origin_id" description="the marker that defines the map frame"/>
+  <arg name="course_dir" description="where to write the map (created if new; an existing route.yaml keeps everything but its markers)"/>
   <arg name="dictionary" default=""
-       description="the printed markers' family; empty: config/boards.yaml of autosdv_aruco_localization (the lab's boards). ARUCO_MIP_36h12 for other markers"/>
+       description="the printed markers' family; empty: config/boards.yaml of autosdv_aruco_localization (the fleet's boards). ARUCO_MIP_36h12 for other markers"/>
   <arg name="marker_size" default="0.0"
-       description="[m] edge of the BLACK SQUARE (not the board): measure it; a wrong size scales every distance. 0: config/boards.yaml of autosdv_aruco_localization, the lab's boards' measured size. The survey writes the size it used into the map"/>
+       description="[m] edge of the BLACK SQUARE (not the board): measure it; a wrong size scales every distance. 0: config/boards.yaml of autosdv_aruco_localization, the fleet's boards' measured size. The survey writes the size it used into the map"/>
   <arg name="floor_offset" default="0.0"
        description="[m] how far the floor lies below base_link: 0 on the floor, the stand height if the car's wheels are off the floor"/>
   <arg name="launch_camera" default="true" description="false: survey a bag instead"/>

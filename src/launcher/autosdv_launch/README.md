@@ -33,6 +33,12 @@ under descriptive names. `scripts/launch/diff-autoware-launch.sh --check-headers
 lists IDENTICAL / MODIFIED / MISSING / AUTOSDV-ONLY files and fails on a
 missing upstream file or a modified file without its header.
 
+Two pairs of names are easy to confuse: `launch/logging_simulator.launch.xml` and
+`launch/planning_simulator.launch.xml` are the upstream copies, while
+`launch/logging_simulator.launch.yaml` is AutoSDV's own replay entry point (what
+`just coss logging-sim` and the demo run). Edit the `.yaml` for AutoSDV behaviour; the `.xml`
+stays a fork of upstream's.
+
 ## Configuration Customizations
 
 All configuration files are in the `config/` directory. Below are AutoSDV-specific modifications from the Autoware defaults.
@@ -63,10 +69,10 @@ All configuration files are in the `config/` directory. Below are AutoSDV-specif
 
 ### System Diagnostics & MRM (config/system/)
 
-- **diagnostics/**: only the `-mcl` graphs here are loaded
+- **diagnostics/**: the stock graphs (autoware_launch 1.5.0's, copied unchanged) plus
+  AutoSDV's own; `diagnostics/README.md` says which file is loaded when
   - `mcl-main.yaml`, `localization-mcl.yaml` and `map-mcl.yaml` are used
-    when `pose_source:=mcl`; every other pose source reads the stock graphs (autoware_launch's, copied)
-    graphs untouched.
+    when `pose_source:=mcl`; every other pose source reads the stock graphs.
   - The repository once carried edited copies of the stock graphs, including a
     `localization.yaml` with the accuracy check commented out. **Nothing loaded
     them**, so the accuracy check was live throughout; they were deleted on

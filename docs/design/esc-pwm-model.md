@@ -103,7 +103,7 @@ arms, a brake that never reached it did not) is given as the tested value.
    `reverse_start_pwm` for the measured thresholds.
 2. **Vehicle interface** (`longitudinal.py`): stopping uses `brake_pwm` only;
    a reverse request runs the explicit sequence (`reverse_arm_pwm`, then
-   `init_pwm`, then below `reverse_stop_pwm`). Lab 2 never reverses, so the
+   `init_pwm`, then below `reverse_stop_pwm`). The waypoint follower never reverses, so that
    stack never arms the ESC. The speed controller's feed-forward starts a
    stopped car at `forward_start_pwm` and may hold a moving one down to
    `forward_hold_pwm`.

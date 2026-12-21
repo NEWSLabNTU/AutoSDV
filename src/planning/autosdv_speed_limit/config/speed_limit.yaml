@@ -2,8 +2,8 @@
 # autosdv.launch.yaml starts unless use_speed_limit:=false (speed_limit_config:= points
 # it at another file).
 #
-# Lab 3: start at 3. Raise it once the car laps reliably: edit this number and save; the stack
-# applies it within a second, no restart. At most 10 (Lab 3's lanelet maximum); a value
+# Start at 3. Raise it once the car laps reliably: edit this number and save; the stack
+# applies it within a second, no restart. At most 10 (the RC car's maximum); a value
 # above 10 or not above 0 is refused and the previous limit kept.
 #
 # On each lanelet the car drives at no more than the lower of this limit and the

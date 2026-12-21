@@ -1,8 +1,8 @@
-"""mock_aruco_camera: the ZED as the vehicle bench sees it -- the course's boards,
+"""mock_aruco_camera: the ZED as the vehicle bench sees it -- the map's boards,
 rendered from the simulated car's TRUE pose.
 
     true pose (/vehicle_bench_plant/odometry)
-      -> render every board in front of the camera (cv2.aruco, the course's
+      -> render every board in front of the camera (cv2.aruco, the map's
          dictionary, the surveyed pose; the marker on a white plate)
       -> /sensing/camera/zedxm/rgb/color/rect/image         (mono8)
          /sensing/camera/zedxm/rgb/color/rect/camera_info
@@ -10,7 +10,7 @@ rendered from the simulated car's TRUE pose.
                                                     while someone subscribes)
       -> the REAL ar_tag_based_localizer -> EKF -> tracker
 
-so `just lab2 bench camera:=mock` exercises the localization path the car runs,
+so `just waypoint bench camera:=mock` exercises the localization path the car runs,
 where the default bench (virtual_marker_localizer) models its output instead.
 
 The camera's pose on the car is the stack's own TF, base_link -> `frame_id`
@@ -39,7 +39,7 @@ import numpy as np
 
 from autosdv_aruco_localization import boards
 
-PLATE_RATIO = boards.PLATE_SIZE / boards.MARKER_SIZE   # the lab's boards (config/boards.yaml)
+PLATE_RATIO = boards.PLATE_SIZE / boards.MARKER_SIZE   # the fleet's boards (config/boards.yaml)
 
 
 # ------------------------------------------------------------ geometry (no ROS)
@@ -57,7 +57,7 @@ DEFAULT_MOUNT = (np.array([0.20, 0.0, 0.25]), R_BASE_OPT_LEVEL)
 
 
 class Camera:
-    """A pinhole camera on the car: project course-frame points for a car pose."""
+    """A pinhole camera on the car: project map-frame points for a car pose."""
 
     def __init__(self, width: int, height: int, focal: float,
                  t_base_opt=DEFAULT_MOUNT[0], r_base_opt=DEFAULT_MOUNT[1]):
@@ -66,7 +66,7 @@ class Camera:
         self.r = np.asarray(r_base_opt, float)
 
     def to_optical(self, pose, pts: np.ndarray) -> np.ndarray:
-        """pts (N, 3) in the course frame -> (N, 3) in the optical frame, car at
+        """pts (N, 3) in the map frame -> (N, 3) in the optical frame, car at
         pose = (x, y, z, yaw)."""
         x, y, z, yaw = pose
         c, s = math.cos(yaw), math.sin(yaw)
@@ -149,7 +149,7 @@ def render(cam: Camera, pose, markers: Sequence, marker_size: float, patterns: d
 
 
 def aruco_dictionary(name: str):
-    """The cv2.aruco dictionary that prints a course's `dictionary`. ALL_DICTS decodes
+    """The cv2.aruco dictionary that prints a map's `dictionary`. ALL_DICTS decodes
     the aruco library's families, of which ARUCO_MIP_36h12 is the one boards use."""
     import cv2
     if name in ('ALL_DICTS', 'ARUCO_MIP_36h12', '', None):
@@ -196,11 +196,11 @@ def main(args=None):
             p('info_topic', '/sensing/camera/zedxm/rgb/color/rect/camera_info')
             p('true_pose_topic', '/vehicle_bench_plant/odometry')
             gp = lambda k: self.get_parameter(k).value  # noqa: E731
-            course = load_marker_map(gp('course_dir'))
-            self.markers = course.markers
-            self.marker_size = course.marker_size
-            self.patterns = marker_patterns(aruco_dictionary(course.dictionary),
-                                            [m.id for m in course.markers])
+            marker_map = load_marker_map(gp('course_dir'))
+            self.markers = marker_map.markers
+            self.marker_size = marker_map.marker_size
+            self.patterns = marker_patterns(aruco_dictionary(marker_map.dictionary),
+                                            [m.id for m in marker_map.markers])
             self.w, self.h, self.f = int(gp('width')), int(gp('height')), float(gp('focal'))
             self.frame_id = gp('frame_id')
             self.base_frame = gp('base_frame')
@@ -221,7 +221,7 @@ def main(args=None):
             self.create_subscription(Odometry, gp('true_pose_topic'), self.on_pose, 10)
             self.create_timer(1.0 / float(gp('rate')), self.on_frame)
             self.create_timer(10.0, self.on_stats)
-            self.get_logger().info(f'{len(self.markers)} boards, {course.dictionary}, '
+            self.get_logger().info(f'{len(self.markers)} boards, {marker_map.dictionary}, '
                                    f'{self.w}x{self.h} f={self.f:.0f} px at {gp("rate")} Hz')
 
         def mount(self):

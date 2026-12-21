@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Heading-minus-course-over-ground bias, measured on straight segments only.
+"""Heading-minus-ground-track bias, measured on straight segments only.
 
-A vehicle driving straight has heading == course. A constant difference is a
+A vehicle driving straight has heading == ground track. A constant difference is a
 yaw offset between base_link and the sensor NDT actually localises, i.e. a
 mounting calibration error. Turns are excluded because a finite chord
 systematically lags the instantaneous heading through a curve.
@@ -84,7 +84,7 @@ def main():
         if len(a) == 0:
             print(f"{label:>16}: no straight segments")
             continue
-        print(f"{label:>16}: heading-course mean {a.mean():+7.2f} deg  "
+        print(f"{label:>16}: heading-track mean {a.mean():+7.2f} deg  "
               f"median {np.median(a):+7.2f}  sd {a.std():5.2f}  n={len(a)}")
 
 

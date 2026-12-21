@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Test for no_course_terms.sh: a.md must be reported, b.md and the
-# docs/superpowers/ file must not.
+# Test for no_course_terms.sh: a.md and d.md must be reported, b.md (allow-listed
+# names) and the docs/superpowers/ file must not.
 set -u
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
@@ -8,7 +8,9 @@ fx="$root/tmp/nct"
 rm -rf "$fx"
 mkdir -p "$fx/docs/superpowers"
 echo "Lab 2 grading" > "$fx/a.md"
-echo "NEWSLabNTU route" > "$fx/b.md"
+printf '%s\n' "NEWSLabNTU route" "v2.20.6-newslab1" "https://newslabn.csie.ntu.edu.tw/x" \
+  "scripts/ntu_twin" "degrading" > "$fx/b.md"
+echo "NEWSLab NTU" > "$fx/d.md"
 echo "Lab 3" > "$fx/docs/superpowers/c.md"
 
 out="$("$here/no_course_terms.sh" "$fx" 2>&1)"
@@ -18,6 +20,7 @@ fail=0
 echo "$out" | grep -q 'a\.md' || { echo "FAIL: a.md not reported"; fail=1; }
 echo "$out" | grep -q 'b\.md' && { echo "FAIL: b.md reported"; fail=1; }
 echo "$out" | grep -q 'c\.md' && { echo "FAIL: c.md reported"; fail=1; }
+echo "$out" | grep -q 'd\.md' || { echo "FAIL: d.md (NTU after the organisation) not reported"; fail=1; }
 rm -rf "$fx"
 [ "$fail" -eq 0 ] && echo "PASS"
 exit "$fail"

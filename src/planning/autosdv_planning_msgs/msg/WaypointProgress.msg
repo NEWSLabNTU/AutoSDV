@@ -1,5 +1,5 @@
 # The waypoint route as waypoint_path_publisher sees it, once per cycle.
-# For bags and grading: laps and finish come from here.
+# For bags and run checks: laps and finish come from here.
 
 std_msgs/Header header      # stamp = publish time; frame_id = map
 float32 progress            # m driven along the route (unwrapped across laps)

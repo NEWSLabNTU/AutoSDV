@@ -5,8 +5,7 @@
   STAGE-1 copy), for scripts/aruco_map/survey_align.py, which seeds the EKF
   from the boards it sees, records the localized poses while someone drives
   the car straight along the route's taped first leg, and writes the map into
-  the route's start-box frame. Lab 2's `just lab2 survey-align` runs it with
-  the lab's route.
+  the route's start-box frame.
 
     car (bench:=false), like aruco_loc_check.launch.xml:
       ZED -> ar_tag_based_localizer ─┐
@@ -20,7 +19,7 @@
       vehicle_bench_plant (starts at truth_dir's start_pose)
         -> mock_aruco_camera renders truth_dir's boards from the TRUE pose
         -> the real ar_tag_based_localizer on the stage-1 map (course_dir)
-      bench_straight_driver stands in for the TA's transmitter: once survey-align
+      bench_straight_driver stands in for the operator's transmitter: once survey-align
       says ready, it drives the plant straight for `distance` m. It refuses to
       run where the actuator publishes (the car).
 
@@ -31,11 +30,11 @@
 <launch>
   <arg name="vehicle_id"
        description="REQUIRED: which car, car_a, car_b or car_c: individual_params/config/VEHICLE_ID (calibration, autosdv_vehicle/actuator.param.yaml, autosdv.preset.yaml, whose sensor_suite the kit uses)"/>
-  <arg name="course_dir" description="the stage-1 course directory (SURVEY/stage1)"/>
+  <arg name="course_dir" description="the stage-1 map directory (SURVEY/stage1)"/>
   <arg name="bench" default="false" description="true: the vehicle bench, no car"/>
 
   <!-- bench only -->
-  <arg name="truth_dir" default="" description="bench: the course whose boards the mock camera renders (the field's truth)"/>
+  <arg name="truth_dir" default="" description="bench: the map whose boards the mock camera renders (the field's truth)"/>
   <arg name="distance" default="3.0" description="bench: metres the driver drives"/>
   <arg name="speed" default="0.3" description="bench: m/s"/>
   <arg name="camera_rate" default="15.0"/>

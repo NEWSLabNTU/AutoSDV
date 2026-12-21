@@ -1,6 +1,6 @@
 """localization_monitor: is the car localized, and is it on the path?
 
-Two statuses on /diagnostics at `rate`, both read by the lab diagnostic graph
+Two statuses on /diagnostics at `rate`, both read by the waypoint diagnostic graph
 (waypoint-follower-main.yaml), so either one in ERROR makes autonomous
 unavailable and, if engaged, triggers the MRM stop:
 

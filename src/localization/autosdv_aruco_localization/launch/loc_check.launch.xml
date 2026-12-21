@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <!--
-  The localization check's own pieces: loc_check (course path, trail, fixes,
+  The localization check's own pieces: loc_check (route path, trail, fixes,
   summary) and, with a display, RViz on rviz/loc_check.rviz. Included by
   autosdv_launch's aruco_loc_check.launch.xml (the car) and usable beside
   any running waypoint stack, the vehicle bench included.

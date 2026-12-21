@@ -96,7 +96,7 @@ use_gnss_ins_orientation: true
 
 `gnss_poser` expects heading from a GNSS/INS unit. The Autoware sample bag has
 ublox `NavPVT` but no INS orientation stream, so the heading falls back to
-course-over-ground — meaningless at the near-standstill start of the run — with
+ground-track — meaningless at the near-standstill start of the run — with
 a constant covariance attached.
 
 **Conclusion: honouring the covariance properly is correct and worth doing for

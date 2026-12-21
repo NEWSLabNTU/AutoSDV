@@ -36,7 +36,7 @@ right, y up, z out of the marker towards the viewer.
 
 `dictionary` is what the localizer decodes with. The aruco library's own
 families go by name: ALL_DICTS (the default; covers ARUCO_MIP_36h12) or one of
-them, e.g. ARUCO_MIP_36h12. An OpenCV family, e.g. DICT_5X5_1000 (the lab's
+them, e.g. ARUCO_MIP_36h12. An OpenCV family, e.g. DICT_5X5_1000 (the waypoint stack's
 boards and the LCTK calibration boards), is not in that library; it is decoded
 from a file under this package's config/dictionaries/, and only the families
 shipped there are accepted.
@@ -193,7 +193,7 @@ def dictionary_file(name: str) -> str:
 
 def make_ar_tag_params(m) -> str:
     """The marker settings ar_tag_based_localizer takes from the map (anything with
-    `dictionary`, `marker_size` and `markers`: a MarkerMap or a Lab 2 Course).
+    `dictionary`, `marker_size` and `markers`: a MarkerMap or a route).
 
     Loaded after config/ar_tag_based_localizer.param.yaml with allow_substs,
     which resolves the $(find-pkg-share) of a shipped dictionary file.

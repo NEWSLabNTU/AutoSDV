@@ -13,7 +13,7 @@
     # less than mpc_converged_threshold_rps, 0.01 rad, over 1 s), and MPC re-solving for a
     # stopped car on a pose with NDT's few millimetres of noise varies by ~0.015 rad every
     # 0.5 s. The PID then stayed STOPPED with a 0.25 m/s target for six minutes and more
-    # (Lab 3 TA simulation, 4 of 7 runs; ntu-sdv-course Lab3/issues/0007).
+    # (an indoor RC simulation, 4 of 7 runs).
     enable_keep_stopped_until_steer_convergence: false
 
     # state transition

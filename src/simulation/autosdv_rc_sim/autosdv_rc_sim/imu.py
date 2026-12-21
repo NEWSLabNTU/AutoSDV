@@ -1,4 +1,4 @@
-"""IMU sample for the interactive simulator (not on the deterministic grading path).
+"""IMU sample for the interactive simulator (not on the deterministic headless path).
 
 Body-frame yaw rate and accelerations at the CoM, plus a z-gyro bias and white
 noise. The ROS node rotates them into the IMU frame and adds the static offsets

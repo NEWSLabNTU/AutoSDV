@@ -10,10 +10,10 @@
                        above 0 or above 10 km/h is refused and the previous one kept.
 
 The file is the one place the overall limit is set: 3 km/h at the start, raised later by
-editing it, never above 10 km/h (the RC car; Lab 3's lanelet maximum too). The lanelets
+editing it, never above 10 km/h (the RC car's maximum). The lanelets
 carry the per-segment limits; Autoware drives at the lower of the two. RViz's Set Velocity Limit publishes on the same topic; the node
-takes such a value over (clamped to 10) until the file next changes. Lab 3's run recording
-keeps the limit in force (/planning/scenario_planning/max_velocity).
+takes such a value over (clamped to 10) until the file next changes. A run recording should
+keep the limit's topic (/planning/scenario_planning/max_velocity).
 """
 
 import os
@@ -21,7 +21,7 @@ import sys
 from typing import Optional, Tuple
 
 DEFAULT_KMH = 3.0              # the shipped config/speed_limit.yaml
-MAX_KMH = 10.0                 # never raise the RC car above it (Lab 3: the lanelets' maximum)
+MAX_KMH = 10.0                 # never raise the RC car above it
 NODE = 'autosdv_speed_limit'
 KEY = 'max_speed_kmh'
 TOPIC = '/planning/scenario_planning/max_velocity_default'

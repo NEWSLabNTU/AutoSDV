@@ -1,5 +1,5 @@
 # ArUco map: survey a hall's ArUco boards with the car's ZED, and check the ArUco
-# localization on the map. Lab-independent: settings come from the command line
+# localization on the map. Route-independent: settings come from the command line
 # (vehicle_id:=, dictionary:=, marker_size:=), and nothing here drives the car.
 # The work is scripts/aruco_map/aruco_map.sh; the guide is docs/guides/aruco-map.md.
 #
@@ -41,7 +41,7 @@ scan *ARGS:
 
 #   just aruco-map align                                   surveys/latest
 #   just aruco-map align surveys/<dir> [--vehicle-id car_c] [--force]
-#   just aruco-map align DIR --bench --truth TRUTH_DIR     Lab 2's vehicle bench, no car
+#   just aruco-map align DIR --bench --truth TRUTH_DIR     the vehicle bench, no car
 # The car in the taped start box; READY, then drive STRAIGHT along the first leg (2 m or
 # more), stop, Ctrl-C. No route: every route taped from that box runs on the result.
 # The survey's own result stays in DIR/stage1/.

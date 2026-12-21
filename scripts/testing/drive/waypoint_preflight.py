@@ -32,8 +32,8 @@ One line per check, PASS / WARN / FAIL, and exit status 1 if any FAIL:
 
 The mode is detected from the node list: vehicle_bench_plant -> bench (and
 mock_aruco_camera -> mock: the bench with rendered boards and the real
-localizer), otherwise vehicle. The availability, MRM, mode and graph checks are the coach
-preflight's (preflight_checks.py), shared.
+localizer), otherwise vehicle. The availability, MRM, mode and graph checks are shared with
+the drive preflight (preflight_checks.py).
 """
 
 import argparse
@@ -76,7 +76,7 @@ MODE_NODES = {
     'mock': ['/vehicle_bench_plant', '/mock_aruco_camera',
              '/localization/pose_estimator/ar_tag_based_localizer'],
 }
-# nodes that must NOT run: they would be a second publisher of a lab topic
+# nodes that must NOT run: they would be a second publisher of a waypoint-stack topic
 FORBIDDEN = ['/control/trajectory_follower/controller_node_exe', '/dead_reckon_odometry',
              '/board_pursuit_planner', '/speed_step_planner']
 
@@ -185,8 +185,8 @@ def main():
         + (f'; missing {missing}' if missing else ''))
     extra = [f for f in FORBIDDEN if f in names]
     if extra:
-        out(FAIL, 'nodes', f'{extra} running: a second publisher of a lab topic '
-            '(a coach-lab launch still up?)')
+        out(FAIL, 'nodes', f'{extra} running: a second publisher of a waypoint-stack topic '
+            '(another stack\'s launch still up?)')
 
     # the localizer must be AutoSDV's fork: the stock node in /opt/autoware has no
     # `dictionary` parameter, decodes only the aruco library's families, and so sees

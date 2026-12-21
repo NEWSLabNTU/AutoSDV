@@ -20,7 +20,7 @@
 # The variant is the image TAG, and it is what every output name is built from.
 # It defaults to `desktop`, so the commands in README.md and on the slides
 # produce exactly the files they always did; `AUTOSDV_VARIANT=base` exports
-# jerry73204/autosdv:base beside them without either handout overwriting the
+# jerry73204/autosdv:base beside them without either export overwriting the
 # other. AUTOSDV_IMAGE still names an image outright, and its tag then decides
 # the names.
 #
@@ -30,11 +30,11 @@
 #   outdoor_20251226_153115.zip.sha256
 #
 # The recording is here because the image alone does not finish the lab. Half
-# the workshop is `ros2 bag play`, and a student who has loaded the image and
+# the workshop is `ros2 bag play`, and a user who has loaded the image and
 # cannot replay anything is stuck in exactly the same way as one who never got
 # the image -- except that it looks like their own mistake. Fifty laptops
 # fetching 1.7 GB from a Synology share off campus is 85 GB through one uplink;
-# off the TA laptop it is 85 GB through a switch.
+# off the serving laptop it is 85 GB through a switch.
 #
 # Kept as the .zip under its own name, NOT unpacked and not renamed: the slides
 # name this exact file, and the instructions say to unzip it into
@@ -42,7 +42,7 @@
 # paths, because autosdv.sh mounts ${REPO}/data into the container.
 #
 # gzip rather than zstd or xz, though both compress better: `docker load`
-# decompresses gzip itself, so a student needs no decompression tool at all.
+# decompresses gzip itself, so a user needs no decompression tool at all.
 # That matters most on Windows, which ships none. pigz is used when present --
 # same format, all cores instead of one.
 
@@ -57,17 +57,17 @@ read -ra ARCHES <<< "${ARCHES[*]}"
 # The variant is read back OUT of the image rather than trusted from the
 # environment, so AUTOSDV_IMAGE and AUTOSDV_VARIANT cannot disagree: setting
 # only AUTOSDV_IMAGE would otherwise write `desktop` names around `base` bytes,
-# and a mislabelled 7 GB file is discovered by a student, not by whoever
+# and a mislabelled 7 GB file is discovered by a user, not by whoever
 # exported it.
 #
 # `basename` covers an image given with no tag at all, where ${x##*:} is the
 # whole name.
 VARIANT="$(basename "${REPO_IMAGE##*:}")"
 
-# The friendly names are what a student picks from, so `desktop` keeps the
+# The friendly names are what a user picks from, so `desktop` keeps the
 # exact names README.md and the slides already print. Anything else is
-# qualified, because two handouts in one directory both called
-# "AutoSDV-for-Apple-Silicon-Mac.tar.gz" is one handout.
+# qualified, because two exports in one directory both called
+# "AutoSDV-for-Apple-Silicon-Mac.tar.gz" is one export.
 case "$VARIANT" in
     desktop) FRIENDLY_BASE="AutoSDV" ;;
     *)       FRIENDLY_BASE="AutoSDV-${VARIANT}" ;;
@@ -96,12 +96,12 @@ for arch in "${ARCHES[@]}"; do
     echo "  pulling ${tag}"
     # --platform as well as the arch-specific tag: the tag is single-arch, but
     # being explicit means a mistake fails here rather than producing a file
-    # that silently contains the wrong architecture and fails on a student's
+    # that silently contains the wrong architecture and fails on a user's
     # laptop an hour later.
     docker pull --platform "linux/${arch}" "$tag"
 
     # Saved under the MULTI-ARCH name, not the -amd64/-arm64 one. What the
-    # student loads must carry the tag every script and slide already uses;
+    # user loads must carry the tag every script and slide already uses;
     # otherwise `docker run jerry73204/autosdv:desktop` reports "image not
     # found" on a machine that demonstrably has the image.
     docker tag "$tag" "$REPO_IMAGE"
@@ -111,7 +111,7 @@ for arch in "${ARCHES[@]}"; do
 
     ( cd "$OUT_DIR" && sha256sum "$(basename "$out")" > "$(basename "$out").sha256" )
 
-    # A second name for the same bytes, saying what a student actually knows
+    # A second name for the same bytes, saying what a user actually knows
     # about their laptop. "arm64" is not something to ask a room of fifty to
     # determine about themselves, and the cost of getting it wrong is silent:
     # the amd64 image runs on Apple Silicon, emulated, at a fraction of the
@@ -136,7 +136,7 @@ for arch in "${ARCHES[@]}"; do
 done
 
 # --- the recording -----------------------------------------------------------
-# Four sources, tried in order; only the last one touches the network. A TA
+# Four sources, tried in order; only the last one touches the network. An operator
 # laptop that has ever run `just bag download` already holds the bytes, and a
 # 1.7 GB transfer skipped is a 1.7 GB transfer that cannot fail halfway.
 ROSBAG_ZIP_NAME="outdoor_20251226_153115.zip"
@@ -154,9 +154,9 @@ place_rosbag() {
     ln -f "$src" "$ROSBAG_OUT" 2>/dev/null || cp "$src" "$ROSBAG_OUT"
 }
 
-# The recording belongs to the workshop, which is the :sim handout (the
+# The recording belongs to the workshop, which is the :sim export (the
 # prebuilt workspace; :desktop no longer carries one). :base
-# is the Lab 0 handout -- turtlesim, no replay -- and spending 1.7 GB of
+# is the getting-started export -- turtlesim, no replay -- and spending 1.7 GB of
 # transfer plus a slot in the directory listing on a file nobody unzips is a
 # slow mistake rather than a safe default. ROSBAG=1 still forces it, and
 # ROSBAG=0 still suppresses it.
@@ -220,7 +220,7 @@ else
     # A zip's index lives at the END of the file, so listing it is cheap and
     # proves the archive is whole -- which `unzip -t` would also prove, at the
     # cost of decompressing 2.8 GB. Truncation is the failure worth catching
-    # here: handing out a short file makes fifty students think they downloaded
+    # here: handing out a short file makes fifty users think they downloaded
     # it wrong.
     if command -v unzip >/dev/null 2>&1; then
         if ! unzip -l "$ROSBAG_OUT" >/dev/null 2>&1; then
@@ -229,7 +229,7 @@ else
         fi
     fi
 
-    # This checksum proves the student's download finished. It is not the one in
+    # This checksum proves the user's download finished. It is not the one in
     # download-test-rosbag.sh, which covers the .db3 inside the archive.
     ( cd "$OUT_DIR" && sha256sum "$ROSBAG_ZIP_NAME" > "${ROSBAG_ZIP_NAME}.sha256" )
 
@@ -237,7 +237,7 @@ else
     echo
 fi
 
-# A note beside the files, so a student who lands on the directory listing with
+# A note beside the files, so a user who lands on the directory listing with
 # no other context can still finish.
 #
 # Written from the variables above rather than as one fixed block: a
@@ -329,7 +329,7 @@ NOTE
         # that the four-source lookup above actually placed -- at the cost of
         # having to escape the backticks below. Unescaped, "ros2 bag play"
         # would be run as a command substitution and the sentence would reach
-        # the student with a hole in it.
+        # the user with a hole in it.
         cat <<NOTE
 
 
@@ -367,15 +367,15 @@ NOTE
 echo "  wrote ${OUT_DIR}/READ-ME-FIRST.txt"
 echo
 
-# What the students are told to fetch depends on what is actually there: an
-# export without a recording that still tells the TA to hand one out is how a
+# What the users are told to fetch depends on what is actually there: an
+# export without a recording that still tells the operator to hand one out is how a
 # room ends up looking for a file nobody produced.
 if [ -f "$ROSBAG_OUT" ]; then
-    WHAT_TO_FETCH='  Students then fetch the image for their machine, and the recording
+    WHAT_TO_FETCH='  Users then fetch the image for their machine, and the recording
   regardless of machine. Find this laptop'"'"'s address with `ip addr` (Linux)
   or `ipconfig getifaddr en0` (macOS) and give them that, not "localhost".'
 else
-    WHAT_TO_FETCH='  Students then fetch the image for their machine. Find this laptop'"'"'s
+    WHAT_TO_FETCH='  Users then fetch the image for their machine. Find this laptop'"'"'s
   address with `ip addr` (Linux) or `ipconfig getifaddr en0` (macOS) and give
   them that, not "localhost".'
 fi
@@ -388,6 +388,6 @@ cat <<EOF
 ${WHAT_TO_FETCH}
 
   serve-images.sh does both of those -- it serves ${OUT_DIR} and prints the
-  address for every interface a student could reach it on.
+  address for every interface a user could reach it on.
 
 EOF

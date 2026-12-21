@@ -1,7 +1,7 @@
 """aruco_camera_check: with the car standing in the start box, is the marker localization sound?
 
     ros2 run autosdv_aruco_localization aruco_camera_check MAP_DIR [--duration S]
-    just lab2 camera-check [course] [seconds]          (Lab 2's wrapper)
+    just waypoint camera-check [ROUTE_DIR] [SECONDS]   (the waypoint stack's wrapper)
 
 Run on the car, stack up, NOT engaged, car still. Collects for `--duration`
 seconds and reports:
@@ -66,8 +66,8 @@ class Collector(Node):
             self.detections.append((p.position.x, p.position.y, p.position.z))
 
 
-def report(course, landmarks, fixes, detections, duration):
-    sp = course.start_pose
+def report(marker_map, landmarks, fixes, detections, duration):
+    sp = marker_map.start_pose
     lines = [f'{len(fixes)} fixes in {duration:.0f} s ({len(fixes) / duration:.1f} Hz)']
     ok = True
     if fixes:
@@ -112,8 +112,8 @@ def main(argv=None):
     ap.add_argument('course_dir')
     ap.add_argument('--duration', type=float, default=20.0)
     args = ap.parse_args(argv)
-    course = load_marker_map(args.course_dir)
-    with open(course.map_file) as f:
+    marker_map = load_marker_map(args.course_dir)
+    with open(marker_map.map_file) as f:
         landmarks = parse_osm_landmarks(f.read())
     rclpy.init()
     node = Collector()
@@ -123,7 +123,7 @@ def main(argv=None):
             rclpy.spin_once(node, timeout_sec=0.1)
     except KeyboardInterrupt:
         pass
-    text, ok = report(course, landmarks, node.fixes, node.detections,
+    text, ok = report(marker_map, landmarks, node.fixes, node.detections,
                       max(time.monotonic() - t0, 1e-3))
     print(text)
     node.destroy_node()

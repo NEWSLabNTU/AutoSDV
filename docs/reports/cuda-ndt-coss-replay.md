@@ -152,14 +152,14 @@ mounting rotation uncalibrated, NDT places the *sensor* correctly -- the
 trajectory is right, which is why it looked good -- while the base_link heading
 it derives carries the mounting error.
 
-This cannot be a rotated map: heading and course are both measured inside the
+This cannot be a rotated map: heading and ground track are both measured inside the
 map frame, so a global map rotation cancels.
 
 Setting `yaw: -0.2210` (sign confirmed empirically; +0.2210 doubled the error):
 
 | | yaw 0.0 | yaw -0.2210 |
 |---|---|---|
-| heading - course, median | -12.63 deg | **+0.07 deg** |
+| heading - ground track, median | -12.63 deg | **+0.07 deg** |
 | init to result, mean | 0.127 m | **0.049 m** |
 | init to result, p95 | 0.377 m | **0.109 m** |
 | position scatter | 0.012 m | 0.010 m |

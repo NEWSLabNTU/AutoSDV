@@ -1,8 +1,7 @@
-# Planning for the waypoint lab: waypoint_path_publisher publishes
-# /planning/trajectory directly (no route, no planning_validator; see
-# planning-pursuit.yaml for why). Two conditions:
+# Planning for the waypoint follower: waypoint_path_publisher publishes
+# /planning/trajectory directly (no route, no planning_validator). Two conditions:
 #   - the trajectory keeps arriving: a dead path publisher is an MRM stop;
-#   - the car is within error_distance (0.8 m) of the course:
+#   - the car is within error_distance (0.8 m) of the route:
 #     localization_monitor. Further off, it is mislocalized or out of control.
 units:
   - path: /autoware/planning

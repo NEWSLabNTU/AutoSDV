@@ -5,6 +5,11 @@
 **Goal:** Car A's digital twin drives a COSS route in Isaac Sim 6.1 under AutoSDV's own
 Autoware.
 
+> **Since the platform tidy (2026-12):** `planning_profile` is gone. The RC car's planning
+> values follow `vehicle_model` (`autosdv_vehicle_description/config/planning/`), and the
+> twin runs `vehicle_model:=autosdv_vehicle`, so it gets them without an argument. Read
+> `planning_profile:=rc` below as that.
+
 **Architecture:**
 - The twin car `twin` (individual_params) and the spec `autosdv_car_a.yaml` hold the same
   numbers. swb's generators turn the spec into the Isaac rig, the catalog and `spec_hash`.
@@ -263,11 +268,11 @@ Deviations from the plan:
 ### Task 6: Parameterize swb's ntu_twin pipeline and build COSS
 
 **Files (swb `main`):**
-- Modify `scripts/ntu_twin/*.py`. Move the NTU constants (MGRS zone, SHIFT, MAP_ORIGIN,
-  tile grid) into a site file, `scripts/ntu_twin/sites/{ntu,coss}.yaml`, selected by
+- Modify `scripts/ntu_twin/*.py`. Move the original campus site's constants (MGRS zone, SHIFT, MAP_ORIGIN,
+  tile grid) into a site file, `scripts/ntu_twin/sites/<site>.yaml` (that site and `coss`), selected by
   `--site`.
-  - NTU's outputs must be byte-identical before and after: compare the output of one NTU
-    tile.
+  - The original site's outputs must be byte-identical before and after: compare the output
+    of one of its tiles.
 - Create `scripts/ntu_twin/color_transfer.py`:
   `transfer(map_pcd: Path, originals: list[Path], out: Path, north_tol=0.15, tight_tol=0.03) -> Stats`.
   - Estimate the TWD97 → map offset from `map_projector_info.yaml`, refine it by ICP on a
@@ -283,7 +288,7 @@ Deviations from the plan:
   - assert that ≥ 99 % of points get their own colour, and that the recovered offset is
     within 0.02 m.
 - [x] **Run it.** Expected: FAIL. Implement until it passes.
-- [x] **NTU regression.** Run one NTU tile before and after the refactor. Expected:
+- [x] **Original-site regression.** Run one of its tiles before and after the refactor. Expected:
   identical outputs (`cmp`).
 - [x] **Colour transfer on COSS** (reading the NAS originals, about 2.5 GB, with timeout
   guards). Expected: a stats line, unmatched < 2 %, and a ground orthophoto in which lane

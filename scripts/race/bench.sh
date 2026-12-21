@@ -87,7 +87,7 @@ if [ -n "$SAMPLER" ]; then
     fi
 fi
 
-# the course A,B of Task 4 plus the zones course (~80 s warm)
+# the tracks A,B of Task 4 plus the zones track (~80 s warm)
 COURSES=c:asphalt:25:90:8,c:gravel:15:90:8,zones
 run() { env -u PYTHONPATH "$PY" "$@"; }
 # acados runs on the control loop's core, as bench_live's own process does
@@ -98,8 +98,8 @@ run_pinned() { "${PIN[@]}" env -u PYTHONPATH "$PY" "$@"; }
 run "$STUDIES/bench_live.py" run --courses "$COURSES" --arm sched --cpus "$CPUS" \
     --label "$LABEL" --out "$OUT"
 # separate processes: CasADi's and acados' HPIPM share symbol names
-ACADOS_COURSE=c:gravel:15:90:8
-run_pinned "$STUDIES/acados_tracker.py" record --course "$ACADOS_COURSE" --out "$OUT" --label "$LABEL"
-run_pinned "$STUDIES/acados_tracker.py" bench  --course "$ACADOS_COURSE" --out "$OUT" --label "$LABEL"
+# on acados_tracker's default track, c:gravel:15:90:8
+run_pinned "$STUDIES/acados_tracker.py" record --out "$OUT" --label "$LABEL"
+run_pinned "$STUDIES/acados_tracker.py" bench  --out "$OUT" --label "$LABEL"
 
 echo "bench: $OUT"

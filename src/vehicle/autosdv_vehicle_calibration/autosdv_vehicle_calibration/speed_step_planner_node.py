@@ -13,7 +13,7 @@ Why a trajectory and not a control command. Publishing
 /control/command/control_cmd directly would bypass vehicle_cmd_gate (and fight
 it for the topic), and an external command through the gate needs the REMOTE
 operation mode and an external command selector the stack does not run. A
-trajectory publisher changes nothing downstream: Autoware's trajectory follower
+trajectory publisher changes nothing downstream: the path tracker (path_tracker)
 turns it into a command, the gate passes it only in AUTONOMOUS mode, MRM still
 stops a stale trajectory, and the actuator's command watchdog, emergency input
 and stop modes still have the last word.

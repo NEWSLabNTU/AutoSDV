@@ -24,7 +24,7 @@ Diagrams: [on the car](../../design/assets/race-stack/architecture.svg),
 |---|---|---|---|---|
 | 1 | [Submodule, regression gate, Orin benchmark](1-submodule-gate-benchmark.md) | AutoSDV, autoware-drift | — | the submodule builds without changing `just build`; full-size runs reproduce bit for bit; L1 and the NMPC timed on an Orin under load |
 | 2 | [Car facts](2-car-facts.md) | AutoSDV `individual_params` | — | measured `vehicle_spec.yaml` for A, B, C, differential type known |
-| 3 | [Scale and course](3-scale-and-course.md) | autoware-drift, AutoSDV | 1 | small-car profile, `v_max`, `Track.from_lanelet2`; the COSS course passes `just race check`; an offline plan on the map |
+| 3 | [Scale and track](3-scale-and-track.md) | autoware-drift, AutoSDV | 1 | small-car profile, `v_max`, `Track.from_lanelet2`; the COSS track passes `just race check`; an offline plan on the map |
 | 4 | [ROS nodes in simulation](4-ros-nodes-in-simulation.md) | autoware-drift, AutoSDV | 3 (2 when ready) | repeated laps past the route's goal on the RC sim and on car A's twin, never over the cap |
 | 5 | [Cameras and estimator](5-cameras-and-estimator.md) | rig_localization, autoware-drift, AutoSDV | 4 | three ZEDs per car; vy from rig judged against the twin's truth and on real laps |
 | 6 | [Real car, grip](6-real-car-grip.md) | AutoSDV | 2, 5 | grip laps on COSS from ≈ 1.0 m/s, raised in steps; A, then B and C |
@@ -43,18 +43,18 @@ From the spec's decisions and its "Existing functions do not break" table:
 
 - **Opt-in only.** The race stack runs from `just race` recipes, a new preset or a new
   sensor suite. `autosdv.launch.yaml` gains no new defaults. `just launch`, the logging and
-  planning simulations, MCL, the CUDA pipeline, Lab 2, Lab 3 and the coach behave as before.
+  planning simulations, MCL, the CUDA pipeline, the waypoint follower and the indoor stack behave as before.
 - **`just build` without the new dependencies is today's build.** Each package that needs
   CasADi/IPOPT, acados, cuVSLAM or GTSAM skips itself when it is missing, as
   `cuda_pointcloud_filters` does without CUDA.
 - **`just test` passes at the end of every phase.** New packages add their own tests.
-- **The lab simulators are not touched.** `autosdv_rc_sim/vehicle.yaml` and the `sim`
-  instance stay as released; the race sim passes its spec explicitly. Released lab tags
+- **The RC simulators are not touched.** `autosdv_rc_sim/vehicle.yaml` and the `sim`
+  instance stay as released; the race sim passes its spec explicitly. Released tags
   are never moved.
 - **individual_params: new files only.** Existing per-car files are unchanged.
 - **Generic in autoware-drift, specific in AutoSDV.** ROS nodes, messages, the lanelet2
-  course reader, the scale configuration, `v_max` and the estimator are autoware-drift's;
-  car specs, the COSS course, the race launch, the vehicle interface and the safety layers
+  track reader, the scale configuration, `v_max` and the estimator are autoware-drift's;
+  car specs, the COSS track, the race launch, the vehicle interface and the safety layers
   are AutoSDV's.
 - **autoware-drift's `main` behind the regression gate.** With the full-size defaults, the
   gate's runs reproduce bit for bit (`RP_DET=1`) before every push to `main`.

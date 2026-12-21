@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # `just aruco-map CMD`: map a hall's ArUco boards with the car's ZED, and check
-# the ArUco localization on the map. Lab-independent: settings come from the
+# the ArUco localization on the map. Route-independent: settings come from the
 # command line only, and nothing here drives the car.
 #
 #   survey ORIGIN_ID [DIR] [ARGS]  scan, Ctrl-C solves: a map in the ORIGIN BOARD's frame.
@@ -20,7 +20,7 @@
 #
 # ARGS: key:=value. vehicle_id:= (default sim, the nominal car: it only picks the
 # camera mount and IMU calibration, individual_params/config/<id>), dictionary:=
-# and marker_size:= (default: the lab's boards, autosdv_aruco_localization's
+# and marker_size:= (default: the fleet's boards, autosdv_aruco_localization's
 # config/boards.yaml; marker_size is the black square's edge, measured, and a
 # wrong one scales every distance)
 # for the scan, and any other argument of the launch file the command runs.
@@ -111,7 +111,7 @@ finish_scan() {
     for a in "${ARGS[@]}"; do
         case "$a" in floor_offset:=*) extra+=(--floor-offset "${a#floor_offset:=}") ;; esac
     done
-    (trap - INT; source scripts/env.sh && exec ros2 run autosdv_marker_survey marker_survey_solve "$npz" --course "$DIR" "${extra[@]}")
+    (trap - INT; source scripts/env.sh && exec ros2 run autosdv_marker_survey marker_survey_solve "$npz" --map-dir "$DIR" "${extra[@]}")
 }
 
 # The alignment on DIR with ARGS (survey_align.py's options); Ctrl-C ends the drive
@@ -173,7 +173,7 @@ scan|survey)
     done
     if [ -n "$route" ]; then
         echo "note: --route $route is not needed: the alignment measures the start box, and a run names" \
-             "its route (just lab2 run route:=$route). Aligning (--align)." >&2
+             "its route (just waypoint stack VEHICLE_ID route:=$route). Aligning (--align)." >&2
         align=1
     fi
     [ "$CMD" = scan ] && [ $align = 1 ] && die "scan does not align: \`just aruco-map survey ORIGIN_ID --align\` scans and aligns"
@@ -217,7 +217,7 @@ solve)
             *) solve_args+=("$a") ;;
         esac
     done
-    exec ros2 run autosdv_marker_survey marker_survey_solve "$DIR/survey_data.npz" --course "$DIR" "${solve_args[@]}"
+    exec ros2 run autosdv_marker_survey marker_survey_solve "$DIR/survey_data.npz" --map-dir "$DIR" "${solve_args[@]}"
     ;;
 check)
     read_dir "$@"

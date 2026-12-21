@@ -4,11 +4,11 @@ Status: design, for review (2026-10-17). Nothing here is implemented yet.
 
 ## Why
 
-Lab 2 Part 1 becomes simulation only (decided 2026-10-16): students write a
-speed controller and prove it in simulation, with no recording from a car. The
+A speed controller should be provable in simulation, with no recording from a
+car (decided 2026-10-16). The
 car can reach about 40 km/h (11 m/s), which is never driven in the hall for
 safety, but a controller should face it. The simulation must run the Autoware
-stack on a student laptop without a GPU.
+stack on a user laptop without a GPU.
 
 The simulators we have are not fit for that speed:
 
@@ -17,8 +17,8 @@ The simulators we have are not fit for that speed:
   `ACTUATION_CMD*`, `LEARNED_STEER_VEL`). None has tire slip; its README lists
   slip under future extensions. It has no plugin mechanism, and its inputs are
   a target speed or acceleration, which would bypass a PWM-level controller.
-- Our lab bench plants (`motor_plant.py`, the coach lab's `bench_plant.py` and
-  `vehicle_bench_plant_node.py`, the waypoint lab's `kinematic_bench.py`) are
+- Our bench plants (`motor_plant.py`, a board-following stack's `bench_plant.py` and
+  `vehicle_bench_plant_node.py`, the waypoint follower's `kinematic_bench.py`) are
   kinematic bicycles with a first-order speed response, valid at walking pace.
 
 At 11 m/s a kinematic model is wrong by a factor of two or more: a steady turn
@@ -31,20 +31,20 @@ not the geometry, decide the motion.
 | Question | Decision |
 |---|---|
 | Approach | Upgrade our own Python plant behind the existing interface (PWM in, sensors out), replacing `simple_planning_simulator` |
-| Student task | Tune the car's own speed controller (`AckermannSpeedPID` in the vehicle interface) and its related coefficients; Autoware plans and steers |
-| Student track | One straight, so students concentrate on speed and braking control. Its length follows from the graded speed profile (below) |
+| User task | Tune the car's own speed controller (`AckermannSpeedPID` in the vehicle interface) and its related coefficients; Autoware plans and steers |
+| User track | One straight, so users concentrate on speed and braking control. Its length follows from the speed profile (below) |
 | Steering limit | The physical lock, `max_steer_angle` 0.349 rad from `vehicle_info.param.yaml`. The 0.05 rad servo saturation (`docs/known-config-defects.md` §8) is a configuration defect to be measured on the car, not a property to simulate |
 | Where | AutoSDV, a new package `src/simulation/autosdv_rc_sim` |
 | Duality | The real vehicle interface runs in simulation unchanged; only its two hardware touchpoints get simulated backends (`hardware:=real\|sim`) |
-| Grading | Deterministic and independent of CPU speed: a lockstep simulation clock in one process, running the same logic classes as the ROS nodes |
-| Seeing the run | Grading is headless, but the graded run is shown in Autoware's RViz: the trace is replayed with the map and the vehicle model |
+| Headless runs | Deterministic and independent of CPU speed: a lockstep simulation clock in one process, running the same logic classes as the ROS nodes |
+| Seeing the run | Headless runs can be replayed in Autoware's RViz: the trace is replayed with the map and the vehicle model |
 | Drivetrain | Rear-wheel drive |
-| Track sizing | From the speeds to be held, the hold time and the planner's limits, not drawn; curves remain possible for demos, not graded |
+| Track sizing | From the speeds to be held, the hold time and the planner's limits, not drawn; curves remain possible for demos |
 
 Alternatives considered: forking `simple_planning_simulator` with a C++ slip
-model (students would have to publish Autoware's actuation command instead of
+model (users would have to publish Autoware's actuation command instead of
 PWM, and the fork must follow upstream), and Project Chrono's RC car with
-Chrono::ROS (most faithful, about a core, a heavy install, hard for students to
+Chrono::ROS (most faithful, about a core, a heavy install, hard for users to
 debug; kept as a possible cross-check of this model).
 
 ## Architecture
@@ -79,18 +79,18 @@ real `imu_corrector` runs downstream.
 
 Everything else in the vehicle interface (the steering status, the gear and
 control-mode managers, the safety shell, the speed-controller plug-in) has no
-hardware and runs as it is. The student's `SpeedPID` is the class the car's
-actuator loads, inside the same code around it. The lab bench plants that read
+hardware and runs as it is. The user's `SpeedPID` is the class the car's
+actuator loads, inside the same code around it. The bench plants that read
 the actuator's debug PWM topic, and their copy of the hall model, retire.
 
 ### Two modes, one set of logic classes
 
-**Headless grading (lockstep, deterministic).** One Python process steps the
+**Headless (lockstep, deterministic).** One Python process steps the
 whole loop in a fixed order on a simulated clock (1 ms physics, 10 ms control):
 
     plant → hall edges → speed estimate → safety shell + SpeedPID → path tracker → plant
 
-No ROS messages and no wall clock are involved, so a submission gives
+No ROS messages and no wall clock are involved, so a coefficient set gives
 bit-identical results on any machine, and runs as fast as the CPU allows. For
 this to stay the car's code, the vehicle interface's logic lives in plain classes
 that the ROS nodes only wrap: `longitudinal.py` already does; the edge-timing
@@ -102,7 +102,7 @@ the same output.
 planning-simulator mode, the real vehicle-interface nodes with `hardware:=sim`,
 and the plant, which publishes `/clock`; every node runs with `use_sim_time`. It
 runs at real time or slower, for watching and debugging in RViz. Results from
-this mode are not graded: separate processes on a simulated clock still race
+this mode are not bit-identical: separate processes on a simulated clock still race
 within a tick (which of the speed report and the actuator acts first depends on
 CPU and delivery), so they are reproducible only approximately.
 
@@ -113,7 +113,7 @@ Autoware, planning-simulator mode
         │ /control/command/control_cmd  (target speed, steering angle)
         ▼
 autosdv_vehicle_interface, hardware:=sim  -- unchanged nodes
-  actuator (safety shell, the student's SpeedPID) ─set_pwm→ SimPCA9685
+  actuator (safety shell, the user's SpeedPID) ─set_pwm→ SimPCA9685
   velocity_report ←edges─ SimGPIO
         ▲                         │ PWM counts
         │ hall edges              ▼
@@ -123,20 +123,20 @@ autosdv_rc_sim plant  (1 kHz physics, publishes /clock)
         ▼  back to Autoware
 ```
 
-One command starts each mode: `just sim rc [map:=…] [submission:=DIR]` and
-`just sim grade DIR`.
+`just sim rc [map:=…]` starts the interactive mode. The headless runner and its
+scoring live outside this repository; `test_determinism.py` drives the lockstep
+harness here.
 
-**Seeing a graded run.** `just sim grade DIR --view` grades headlessly, then
-replays the run in Autoware's RViz at real time: the straight's lanelet map, the
+**Seeing a headless run.** `rc_sim_replay` replays the run in Autoware's RViz at real time: the straight's lanelet map, the
 vehicle model moving along it, the target and measured speed, the PWM, the
 wheel slip, and every violation marked. The replay publishes the recorded trace
 (pose, twist, the vehicle status topics) on the topics Autoware's RViz
-configuration reads, so what the student sees is exactly what was graded. It
+configuration reads, so what the user sees is exactly what ran headless. It
 needs no planner and stays cheap on a laptop. The interactive mode remains for
 running Autoware live.
 
-**Proof of determinism.** A test grades one submission twice, once with the CPU
-loaded by a stress job, and requires identical marks and identical traces.
+**Proof of determinism.** A test runs one coefficient set twice, once with the CPU
+loaded by a stress job, and requires identical results and identical traces.
 
 ## The vehicle model
 
@@ -226,14 +226,14 @@ racing of 1:43 scale RC cars" (drivetrain form), Karnopp (1985) for stiction.
 
 ## The track
 
-Students drive one straight. The track is a single lanelet whose length follows
-from the speed profile that is graded, so the car can accelerate to each speed,
+Users drive one straight. The track is a single lanelet whose length follows
+from the speed profile, so the car can accelerate to each speed,
 hold it long enough to measure, and brake to a stop on a stop line:
 
     L = Σ_i (v_i² − v_{i−1}²) / (2a)  +  Σ_i v_i · T  +  v_top² / (2d)  +  L_runout
 
 With the planner's limits a = 2.5 m/s² and d = 2.5 m/s², holds of T = 3 s and
-the graded profile 0 → 2 → 6 → 11 m/s → stop:
+the profile 0 → 2 → 6 → 11 m/s → stop:
 
 | Segment | Length | Time |
 |---|---|---|
@@ -250,28 +250,27 @@ the graded profile 0 → 2 → 6 → 11 m/s → stop:
 **Changed 2026-10-18:** the ESC's regeneration was lowered to a light drag brake
 (`esc_regen_current_limit` 8.65 → 2.5 A: 1.5-2.0 m/s² with road load, against 3.0-3.5
 for the ESC brake), so a controller needs a braking mode to stop at 2.5 m/s²
-(docs/design/lab2-part1-sim-design.md). `AckermannSpeedPID` has none, so the committed
+`AckermannSpeedPID` has none, so the committed
 default track brakes at 1.5 m/s²: 40.3 m and 7.3 s for the last row, 131.5 m and 20.7 s
 in all.
 
-The generator (`just sim make-track --speeds 2,6,11 --hold 3 --accel 2.5
+The generator (`ros2 run autosdv_rc_sim rc_sim_make_track --speeds 2,6,11 --hold 3 --accel 2.5
 --decel 1.5`) prints this table, writes the lanelet2 map (one straight lane,
 the start pose, the stop line) and the speed-limit profile, and refuses a
 profile whose segments cannot reach their speed. Changing a speed or the hold
 time resizes the straight. Curves (a radius list) remain possible for
 demonstrations; a curve of radius R is driven at √(a_lat·R), with a_lat about
-3 m/s². They are not graded.
+3 m/s².
 
-## What students do (Part 1)
+## Tuning the speed controller
 
-Students work on the speed controller the car runs: `AckermannSpeedPID` in
-`autosdv_vehicle_interface/speed_controller.py`, loaded by the actuator. They
-study how the textbook PID becomes that code (sampled integral, derivative on
+The tunable part is the speed controller the car runs: `AckermannSpeedPID` in
+`autosdv_vehicle_interface/speed_controller.py`, loaded by the actuator. It shows
+how the textbook PID becomes that code (sampled integral, derivative on
 the measurement with a low-pass filter, output clamp, integral limit,
-conditional integration) and tune its coefficients in the simulator. Nothing is
-written from scratch; the deliverable is a parameter file and a report.
+conditional integration) and its coefficients are tuned in the simulator.
 
-The coefficients they may set, as `speed_controller_params` (the keys the class
+The coefficients, as `speed_controller_params` (the keys the class
 and the actuator already read):
 
 | Key | Meaning | Production value |
@@ -285,11 +284,11 @@ and the actuator already read):
 | `pwm_output_alpha` | the actuator's output filter | 0.25 |
 | `max_pwm_offset` | the controller's output limit around `init_pwm` [counts] (new) | 55, today's `(max_pwm − min_pwm) // 2`; at most `max_pwm − init_pwm` = 100 |
 
-Anything outside this list is refused, as the Lab 2 tracker file is today. The
+Anything outside this list is refused. The
 simulation replaces the car recordings and the per-car models: no car CSV, no
 per-car calibration.
 
-Graded scenarios, all on the straight, in the headless lockstep simulator:
+Scenarios, all on the straight, in the headless lockstep simulator:
 
 - **Speed holds** at 2, 6 and 11 m/s (the profile above): speed error while
   steady, overshoot after each step, time to reach each new speed.
@@ -301,8 +300,8 @@ Graded scenarios, all on the straight, in the headless lockstep simulator:
   shell brakes; the controller must not fight it, and must resume cleanly.
 
 Model variants (mass, μ, battery voltage, motor constants, ESC deadband) replace
-the per-car variants, so coefficients tuned to one exact model lose marks.
-Autoware is not needed to grade: the straight's speed profile is replayed as the
+the per-car variants, so coefficients tuned to one exact model are caught.
+Autoware is not needed headless: the straight's speed profile is replayed as the
 target, which is what Autoware's planner would command on it.
 
 **A finding to settle first: the production controller cannot command full
@@ -322,7 +321,7 @@ cores steady, plus RViz about 1.4 GiB and 1 core
 (`docs/reports/host-resource-measurements.md`). The plant adds under 0.2 core.
 Target: a 4-core, 8 GB laptop with Ubuntu 22.04 and Autoware 1.5.0 from the
 Debian packages, no NVIDIA driver; TensorRT never loads because perception is
-off. The headless grading mode needs only Python.
+off. The headless mode needs only Python.
 
 ## Validation
 
@@ -338,8 +337,8 @@ off. The headless grading mode needs only Python.
 
 ## Open questions
 
-1. Decided (2026-10-17): no separate feed-forward; students tune the
-   production controller; its output limit becomes the coefficient
+1. Decided (2026-10-17): no separate feed-forward; the production
+   controller is tuned; its output limit becomes the coefficient
    `max_pwm_offset`.
 2. The motor and gear ratio are mocked (K_v 3000 rpm/V, G 14.5:1, 3S) until
    someone reads them off the car; a full-throttle stall then gives about 105 N

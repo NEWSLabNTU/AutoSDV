@@ -2,7 +2,7 @@
 <!--
   ArUco localization: ArUco markers on a surveyed marker map fused with
   odometry in Autoware's EKF. Used by `just aruco-map check` and `align`,
-  and by Lab 2's waypoint stack (autosdv_launch waypoint_follow.launch.xml).
+  and by the waypoint stack (autosdv_launch waypoint_follow.launch.xml).
   Stock Autoware nodes (the AR-tag localizer is AutoSDV's fork, which adds a
   `dictionary` parameter), wired here instead of
   through tier4_localization_launch, which brings NDT, pose_initializer and
@@ -27,7 +27,7 @@
   in the ArUco stack depends on.
 -->
 <launch>
-  <arg name="course_dir" description="the marker map: route.yaml, lanelet2_map.osm, ar_tag.param.yaml, map_projector_info.yaml (a survey directory, or a Lab 2 course)"/>
+  <arg name="course_dir" description="the marker map: route.yaml, lanelet2_map.osm, ar_tag.param.yaml, map_projector_info.yaml (a survey directory, or a route)"/>
   <arg name="use_ar_tag_localizer" default="true"
        description="false on the bench, where virtual_marker_localizer stands in for the camera and the localizer"/>
   <arg name="image_topic" default="/sensing/camera/zedxm/rgb/color/rect/image"/>
@@ -86,7 +86,7 @@
         </composable_node>
       </load_composable_node>
       <!-- The stock launch file's node, spelled out: that file takes one
-           param file, and the course's marker settings are a second. -->
+           param file, and the map's marker settings are a second. -->
       <node pkg="autoware_ar_tag_based_localizer" exec="autoware_ar_tag_based_localizer_node"
             name="ar_tag_based_localizer" output="both"
             if="$(eval &quot;'$(var use_ar_tag_localizer)' == 'true' and '$(var ar_tag_container)' == ''&quot;)">

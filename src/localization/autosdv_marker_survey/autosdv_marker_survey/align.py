@@ -5,8 +5,8 @@ another, in a frame anchored on one board: origin on the floor below it, x the
 way it faces, z the floor's normal fitted from the car's own poses (so a board
 that leans does not tilt that frame; a board that is turned or misplaced does
 turn and shift it). The taped route does not care about that board. Stage 2
-(`just aruco-map align`) runs the localization stack on the stage-1 map, the
-TA drives the car STRAIGHT from the taped start box along the taped first leg,
+(`just aruco-map align`) runs the localization stack on the stage-1 map, an
+operator drives the car STRAIGHT from the taped start box along the taped first leg,
 and this module turns the localized poses of that drive into the start-box frame:
 
     origin  the car's start pose (base_link, the rear axle centre), averaged
@@ -48,7 +48,7 @@ align_report.txt. The stage-1 result is kept in <survey>/stage1/.
 
 A run adds its route afterwards: write_route_course() combines an aligned survey
 with a route template (the route's path, byte for byte, so check-bags' route hash
-matches; its laps, v_ref, start_pose) into a course directory of its own.
+matches; its laps, v_ref, start_pose) into a map directory of its own.
 """
 
 from dataclasses import dataclass, field
@@ -514,7 +514,7 @@ def is_aligned(course_dir: str) -> bool:
 
 
 def prepare_stage1(survey_dir: str) -> str:
-    """The stage-1 course directory to localize on: <survey>/stage1. A survey that is
+    """The stage-1 map directory to localize on: <survey>/stage1. A survey that is
     not aligned yet is copied there first (again, if a new stage 1 replaced an older
     alignment); an aligned one already has it."""
     survey_dir = os.path.abspath(survey_dir)
@@ -563,14 +563,14 @@ def write_aligned(survey_dir: str, a: Alignment, report: str,
                 if isinstance(old.get('alignment'), dict) and (old.get('alignment') or {}).get('route')
                 else None)
     stamp = datetime.datetime.now().astimezone().isoformat(timespec='seconds')
-    course = {'start_pose': {'x': 0.0, 'y': 0.0, 'yaw': 0.0}}
-    course['marker_size'] = stage1.get('marker_size')
-    course['dictionary'] = stage1.get('dictionary')
+    marker_map = {'start_pose': {'x': 0.0, 'y': 0.0, 'yaw': 0.0}}
+    marker_map['marker_size'] = stage1.get('marker_size')
+    marker_map['dictionary'] = stage1.get('dictionary')
     if 'marker_height' in stage1:
-        course['marker_height'] = stage1['marker_height']
+        marker_map['marker_height'] = stage1['marker_height']
     if 'survey' in stage1:
-        course['survey'] = stage1['survey']
-    course['alignment'] = {
+        marker_map['survey'] = stage1['survey']
+    marker_map['alignment'] = {
         'date': stamp,
         'frame': 'origin at the start box (base_link at rest), x along the drive, z the stage-1 floor normal',
         'stage1_start': {'x': round(a.start_x, 4), 'y': round(a.start_y, 4),
@@ -584,7 +584,7 @@ def write_aligned(survey_dir: str, a: Alignment, report: str,
         'line_from': a.line_source,
         'forced': bool(a.forced and a.problems),
     }
-    course['markers'] = transform_markers(stage1.get('markers') or [], a)
+    marker_map['markers'] = transform_markers(stage1.get('markers') or [], a)
     header = (f'# ALIGNED {stamp} by `just aruco-map align` (autosdv_marker_survey/align.py).\n'
               f'# The markers are the stage-1 survey ({STAGE1_DIR}/route.yaml) in the START-BOX\n'
               '# frame: origin at the car\'s start pose, x along the straight drive, y to its\n'
@@ -595,7 +595,7 @@ def write_aligned(survey_dir: str, a: Alignment, report: str,
     p = os.path.join(survey_dir, 'route.yaml')
     with open(p, 'w') as f:
         f.write(header)
-        yaml.safe_dump(course, f, sort_keys=False, default_flow_style=None)
+        yaml.safe_dump(marker_map, f, sort_keys=False, default_flow_style=None)
     written.append(p)
     if old_path and os.path.isfile(old_path):
         os.remove(old_path)
@@ -616,7 +616,7 @@ MAP_FILES = ('lanelet2_map.osm', 'ar_tag.param.yaml', 'map_projector_info.yaml')
 
 
 def write_route_course(survey_dir: str, route_dir: str, out_dir: str) -> List[str]:
-    """A course to run: the aligned survey's boards and map with the route's path.
+    """A route to run: the aligned survey's boards and map with the route's path.
 
     out_dir/route.yaml holds the route template's ROUTE_KEYS (path, laps, v_ref,
     start_pose, ...), the survey's markers, marker_size, dictionary and survey block,
@@ -636,26 +636,26 @@ def write_route_course(survey_dir: str, route_dir: str, out_dir: str) -> List[st
         raise ValueError(f'route {route_dir}: start_pose is not (0, 0, 0); an aligned survey puts '
                          'the start box at the origin, x along the first leg')
     path_name = str(route.get('path', 'path.csv'))
-    course = {k: route[k] for k in ROUTE_KEYS if k in route}
+    marker_map = {k: route[k] for k in ROUTE_KEYS if k in route}
     for k in ('marker_size', 'dictionary', 'survey'):
         if k in survey:
-            course[k] = survey[k]
-    if 'marker_height' in survey and 'marker_height' not in course:
-        course['marker_height'] = survey['marker_height']
+            marker_map[k] = survey[k]
+    if 'marker_height' in survey and 'marker_height' not in marker_map:
+        marker_map['marker_height'] = survey['marker_height']
     al = dict(survey['alignment'])
     al.pop('route', None)
-    course['alignment'] = {'route': os.path.basename(os.path.normpath(route_dir)),
+    marker_map['alignment'] = {'route': os.path.basename(os.path.normpath(route_dir)),
                            'survey_dir': survey_dir, **al}
-    course['markers'] = survey.get('markers') or []
+    marker_map['markers'] = survey.get('markers') or []
     os.makedirs(out_dir, exist_ok=True)
     written = []
     p = os.path.join(out_dir, 'route.yaml')
     with open(p, 'w') as f:
         f.write(f'# GENERATED for a run: the aligned survey {survey_dir} (its boards, map and\n'
-                f'# alignment) with route {course["alignment"]["route"]} (its path, laps, v_ref and\n'
+                f'# alignment) with route {marker_map["alignment"]["route"]} (its path, laps, v_ref and\n'
                 '# start pose; the path is the template\'s, byte for byte). Rebuilt by every run;\n'
                 '# do not edit.\n')
-        yaml.safe_dump(course, f, sort_keys=False, default_flow_style=None)
+        yaml.safe_dump(marker_map, f, sort_keys=False, default_flow_style=None)
     written.append(p)
     p = os.path.join(out_dir, path_name)
     shutil.copyfile(os.path.join(route_dir, path_name), p)
@@ -730,7 +730,7 @@ def report_text(a: Alignment, survey_dir: str = '',
 def solve_dir(survey_dir: str, samples: Sequence[Sample], force: bool = False,
               min_distance: float = MIN_DISTANCE, max_lateral: float = MAX_LATERAL,
               log=print, pnp: Optional[Sequence[PnpSample]] = None) -> Tuple[Alignment, List[str]]:
-    """Align, print the report, and write the aligned course if it passed."""
+    """Align, print the report, and write the aligned map if it passed."""
     a = align(samples, min_distance, max_lateral, force, pnp)
     with open(os.path.join(survey_dir, STAGE1_DIR, 'route.yaml')) as f:
         stage1 = yaml.safe_load(f) or {}
@@ -796,6 +796,6 @@ def solve_main(argv=None) -> int:
     pnp = None if args.no_pnp else (read_pnp(args.pnp or os.path.join(d, PNP_FILE)) or None)
     if args.route:
         print(f'note: --route {args.route} is ignored: an alignment is the start box\'s, and a run '
-              'adds its route (just lab2 run route:=NAME)')
+              'adds its route (just waypoint stack VEHICLE_ID route:=NAME)')
     a, _ = solve_dir(d, samples, args.force, args.min_distance, args.max_lateral, pnp=pnp)
     return 0 if a.ok else 1

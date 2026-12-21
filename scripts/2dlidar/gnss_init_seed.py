@@ -7,7 +7,7 @@
 # Design: gnss_poser needs (a) /map/map_projector_info (transient_local,
 # normally from autoware_map_projection_loader) before it will touch any
 # NavSatFix message at all, (b) at least two NavSatFix messages to compute
-# a course-over-ground heading when use_gnss_ins_orientation is false (no
+# a ground-track heading when use_gnss_ins_orientation is false (no
 # dedicated GNSS-INS orientation topic exists in this bag), and (c) a real
 # gnss_link -> base_link static transform, or it silently falls back to
 # identity (gnss_poser_node.cpp's get_static_transform() catches the tf2

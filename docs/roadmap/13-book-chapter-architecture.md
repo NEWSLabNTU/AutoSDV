@@ -20,8 +20,8 @@ two files plus a `nav` entry plus a `nav_translations` entry.
 | Roadmap | What it owned | What this one changes |
 |---|---|---|
 | [8](8-book-revision.md) | installation and launch chapters, corrected | nothing; its pages move but keep their content |
-| [10](10-book-tutorial-restructure.md) | the tutorial as a teaching sequence | supersedes its Part 1-6 sketch, which predates the reorg already on `main`; closes E1 |
-| [12](12-student-container.md) | the workshop container image | supplies the container page this roadmap writes |
+| [10](10-book-tutorial-restructure.md) | the tutorial as a teaching sequence | supersedes its Part I-VI sketch, which predates the reorg already on `main`; closes E1 |
+| 12 (moved out of this repository) | the workshop container image | supplies the container page this roadmap writes |
 
 ---
 
@@ -129,7 +129,7 @@ every in-tree feature is a gap.
 | 4 | Building a 3-D map | `maps.md` builds occupancy grids only; where the PCD comes from is answered nowhere | golf-cart's GLIM tutorials | 4.2 Maps |
 | 5 | Localization diagnostics: 15 scripts | `inspecting.md` teaches generic `ros2` only | `scripts/testing/localization/` + its README | 4.2 + Reference |
 | 6 | `just` recipes and `just tool` | zero hits for the tools; no recipe reference anywhere | `justfile`, `just/*.just` | Reference: Command Reference |
-| 8 | Workshop container | the page says "Unmaintained" -- **actively wrong**; `docker/desktop/` is active and a multi-arch `jerry73204/autosdv:base` is published | `docker/desktop/`, [roadmap 12](12-student-container.md) | 3 In a Container |
+| 8 | Workshop container | the page says "Unmaintained" -- **actively wrong**; `docker/desktop/` is active and a multi-arch `jerry73204/autosdv:base` is published | `docker/desktop/`, roadmap 12 | 3 In a Container |
 | 9 | Steering status has no feedback: it republishes the command, so MPC closes the lateral loop on its own output | reference page silent | `docs/reports/steering-status-has-no-feedback.md` | Reference: Vehicle Interface |
 
 Deliberately **not** ported: CARLA simulation and the Leo Drive dataset tooling

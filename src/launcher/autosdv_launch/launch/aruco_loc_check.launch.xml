@@ -2,7 +2,7 @@
 <!--
   ArUco localization check: drive the car BY HAND around a surveyed marker map
   and watch where the localizer puts it. `just aruco-map check [MAP_DIR]`
-  (`just lab2 loc-check` is the same with Lab 2's car).
+  (`just waypoint loc-check` is the same on the waypoint stack's car).
 
     ZED -> ar_tag_based_localizer ─┐
     velocity_report + ZED IMU -> gyro_odometer ─┴> ekf_localizer -> /localization/kinematic_state
@@ -10,7 +10,7 @@
     (RViz), and a summary of fix rate, blind gaps and fix-vs-odometry disagreement
 
   autosdv_aruco_localization's aruco_localization.launch.xml (the localization
-  Lab 2's waypoint_follow.launch.xml runs), and nothing that
+  waypoint_follow.launch.xml runs), and nothing that
   drives: no path publisher, no tracker, no gate, no operation-mode manager, so
   the car cannot be engaged. The actuator runs as a dry run (it never writes
   the PCA9685): drive with the transmitter, the selector switch on the
@@ -18,10 +18,10 @@
 
   Start with the car at the map's start_pose: start_pose_init seeds the EKF
   there. For a bare survey that is where its recording started; for an
-  aligned survey or a Lab 2 course, the taped start box.
+  aligned survey or a waypoint route, the taped start box.
 -->
 <launch>
-  <arg name="course_dir" description="the marker map: a survey directory or a Lab 2 course"/>
+  <arg name="course_dir" description="the marker map: a survey directory or a waypoint route"/>
   <arg name="vehicle_id"
        description="REQUIRED: which car, car_a, car_b or car_c: individual_params/config/VEHICLE_ID (calibration, autosdv_vehicle/actuator.param.yaml, autosdv.preset.yaml, whose sensor_suite the kit uses)"/>
   <arg name="rviz" default="false" description="open RViz on the check (`just aruco-map check` sets it when DISPLAY is set)"/>

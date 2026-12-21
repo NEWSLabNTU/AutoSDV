@@ -2,7 +2,7 @@
 # (Autoware 1.5.0); only the values marked "upstream" differ.
 /**:
   ros__parameters:
-    max_vel: 11.5          # max velocity limit [m/s] (upstream 4.17; the lab profile peaks at 11)
+    max_vel: 11.5          # max velocity limit [m/s] (upstream 4.17; the default track peaks at 11)
 
     # constraints param for normal driving
     normal:

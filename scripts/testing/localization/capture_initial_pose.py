@@ -124,7 +124,7 @@ def main() -> int:
             f.write("# point cloud map.\n#\n")
         f.write(f"# {len(samples)} samples, drift {drift:.3f} m while sampling.\n")
         f.write("#\n")
-        f.write("# Frame: map (MGRS 51RUH, matching the merged NTU map).\n")
+        f.write("# Frame: map (MGRS 51RUH, matching the merged campus map).\n")
         f.write("initial_pose:\n")
         f.write(f"  x: {x:.4f}\n  y: {y:.4f}\n  z: {z:.4f}\n")
         f.write(f"  qx: {qx:.6f}\n  qy: {qy:.6f}\n  qz: {qz:.6f}\n  qw: {qw:.6f}\n")
@@ -132,7 +132,7 @@ def main() -> int:
 
     print(f"captured -> {path}")
     print(f"  x={x:.2f} y={y:.2f} z={z:.2f}  drift while sampling {drift:.3f} m")
-    print(f"  replay unattended with: just ntu-test init {args.name}")
+    print(f"  pose file: {path}")
     return 0
 
 

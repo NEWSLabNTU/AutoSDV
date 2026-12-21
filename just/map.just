@@ -79,7 +79,7 @@ grid-from-bag BAG MAP_DIR *FLAGS:
 #   just sim rc map:=MAP_DIR                     drive the loop in the RC simulator
 #   just map replay car_b MAP_DIR BAG            the bag against the map, then the report
 #
-# On the car, the indoor stack (archived lab3/run.sh's settings):
+# On the car, the indoor stack (the indoor preset's settings):
 #   just launch "vehicle_id:=car_b map_path:=MAP_DIR localization_preset:=indoor pose_source:=ndt use_ntrip:=false"
 
 map_web_addr := env_var_or_default('MAP_WEB_ADDR', '0.0.0.0:8081')

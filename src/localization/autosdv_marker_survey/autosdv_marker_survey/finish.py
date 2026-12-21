@@ -1,4 +1,4 @@
-"""Turn an accumulated survey into a course: solve, choose the frame, write. No ROS.
+"""Turn an accumulated survey into a map: solve, choose the frame, write. No ROS.
 
 Shared by the live node (on save / on exit) and the offline re-solver, which
 reads the survey's own dump (survey_data.npz) so a recording can be solved
@@ -36,7 +36,7 @@ def finish(survey: Survey, origin_id: int, dictionary: str, course_dir: Optional
         if not info.get('converged', True):
             log(f'WARNING: the solver stopped at its cap of {max_nfev} evaluations before it '
                 f'converged: re-solve with a higher cap (marker_survey_solve DIR/survey_data.npz '
-                f'--course DIR --max-nfev {4 * max_nfev}).')
+                f'--map-dir DIR --max-nfev {4 * max_nfev}).')
     base = [T @ survey.T_cam_base for T in poses]
     p, n = floor_from_base_poses(base)
     # the floor lies floor_offset below base_link (a car on a stand: the wheels are in the air)
@@ -127,11 +127,11 @@ def load_dump(path: str, settings: Optional[SurveySettings] = None,
 
 
 def resolve_main(argv=None) -> int:
-    """marker_survey_solve DUMP [--course DIR] [--origin ID]: solve a saved survey again."""
+    """marker_survey_solve DUMP [--map-dir DIR] [--origin ID]: solve a saved survey again."""
     import argparse
     ap = argparse.ArgumentParser(description=resolve_main.__doc__)
     ap.add_argument('dump', help='survey_data.npz written by the survey node')
-    ap.add_argument('--course', help='course directory to write (default: none, print only)')
+    ap.add_argument('--map-dir', help='map directory to write (default: none, print only)')
     ap.add_argument('--origin', type=int, help='override the origin marker id')
     ap.add_argument('--odom-drift', type=float, help='tracking drift, sd per metre (default 0.01)')
     ap.add_argument('--floor-offset', type=float, default=0.0,
@@ -148,6 +148,6 @@ def resolve_main(argv=None) -> int:
     if args.marker_size is not None and not args.marker_size > 0.0:
         ap.error('--marker-size must be positive')
     sv, dictionary, origin = load_dump(args.dump, settings, args.marker_size)
-    finish(sv, args.origin if args.origin is not None else origin, dictionary, args.course,
+    finish(sv, args.origin if args.origin is not None else origin, dictionary, args.map_dir,
            max_nfev=args.max_nfev, floor_offset=args.floor_offset)
     return 0

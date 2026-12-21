@@ -91,7 +91,7 @@ Drive like this:
 
 - **Stand still for about 8 s** at the start, and again at the end. GLIM
   estimates the IMU's bias and gravity from those seconds.
-- **Drive slowly**, at walking pace or below (Lab 3 uses 0.8 m/s at most), and
+- **Drive slowly**, at walking pace or below (the indoor maps used 0.8 m/s at most), and
   turn gently. Fast turns blur the scans.
 - **Cover everything you want in the map**, and drive past each feature more
   than once. GLIM adds a keyframe every 0.15 m of travel, so a stop adds

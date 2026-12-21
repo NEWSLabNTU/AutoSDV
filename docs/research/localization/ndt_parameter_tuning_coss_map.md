@@ -38,7 +38,7 @@
 **Date**: 2025-12-28
 **Hardware**: Jetson AGX Orin
 **Sensor**: Velodyne VLP-32C LiDAR (32 beams, 200m range)
-**Test Environment**: NTU Campus outdoor route
+**Test Environment**: university campus outdoor route
 
 ## Executive Summary
 

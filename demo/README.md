@@ -130,7 +130,7 @@ only produces anything if the matcher was built with
 ```bash
 just demo report                       # the most recent complete run
 just demo report tmp/demo-runs/coss-ndt_20260802_120000
-just demo yaw-bias                     # heading minus course, straight segments only
+just demo yaw-bias                     # heading minus ground track, straight segments only
 just demo map-quality                  # does the map cover the scan, and does it agree?
 just demo compare a=<run_dir> b=<run_dir>
 just demo list-runs

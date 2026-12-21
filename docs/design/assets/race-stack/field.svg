@@ -1,7 +1,7 @@
 <svg class="typst-doc" viewBox="0 0 843.6201562499999 549.8311740905513" width="843.6201562499999pt" height="549.8311740905513pt" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:h5="http://www.w3.org/1999/xhtml">
     <path class="typst-shape" fill="#ffffff" fill-rule="nonzero" d="M 0 0 L 0 549.8312 L 843.6202 549.8312 L 843.6202 0 Z "/>
     <g>
-        <g transform="translate(288.2350781249999 23.282)">
+        <g transform="translate(292.95407812499997 23.282)">
             <g class="typst-text" transform="scale(1, -1)">
                 <use xlink:href="#g3B1A693AD5839A7FE3477224AD2AF87E" x="0" fill="#1f2933" fill-rule="nonzero"/>
                 <use xlink:href="#g423C3325E87403A6FF1F130B9C51A568" x="7.527" fill="#1f2933" fill-rule="nonzero"/>
@@ -27,22 +27,21 @@
                 <use xlink:href="#gAD445F551C054432123F67135304BCD1" x="169.50700000000003" fill="#1f2933" fill-rule="nonzero"/>
             </g>
         </g>
-        <g transform="translate(469.66307812499986 23.282)">
+        <g transform="translate(474.3820781249999 23.282)">
             <g class="typst-text" transform="scale(1, -1)">
                 <use xlink:href="#g8EEC97C8F43828673F72F630221911B9" x="0" fill="#1f2933" fill-rule="nonzero"/>
             </g>
         </g>
-        <g transform="translate(484.66507812499987 23.282)">
+        <g transform="translate(489.38407812499986 23.282)">
             <g class="typst-text" transform="scale(1, -1)">
-                <use xlink:href="#g9E53369EB9707788156C28433C10DE50" x="3.38" fill="#1f2933" fill-rule="nonzero"/>
-                <use xlink:href="#gE1308D9E000D27C8518F813BDF165EB6" x="10.062000000000001" fill="#1f2933" fill-rule="nonzero"/>
-                <use xlink:href="#gBE6654ED7DE7246311C602E20E59E3E6" x="18.109" fill="#1f2933" fill-rule="nonzero"/>
-                <use xlink:href="#g54C8454A412ABFB2D9BD41E6EDB197F0" x="26.650000000000002" fill="#1f2933" fill-rule="nonzero"/>
-                <use xlink:href="#g50AF270FA314895DDC9B253D6310CDAC" x="32.552" fill="#1f2933" fill-rule="nonzero"/>
-                <use xlink:href="#gA2F68A1F7E6A037AC819248199FDD3A2" x="39.013" fill="#1f2933" fill-rule="nonzero"/>
-                <use xlink:href="#gFE53CB958D7B713838D5C9725D9557C1" x="50.076" fill="#1f2933" fill-rule="nonzero"/>
-                <use xlink:href="#g4661666238B2771CCE49E7426507D5BC" x="59.072" fill="#1f2933" fill-rule="nonzero"/>
-                <use xlink:href="#gA2F68A1F7E6A037AC819248199FDD3A2" x="63.037000000000006" fill="#1f2933" fill-rule="nonzero"/>
+                <use xlink:href="#gA324BA7BD281CEEFFEBB62D6F9E02BF0" x="3.38" fill="#1f2933" fill-rule="nonzero"/>
+                <use xlink:href="#g54C8454A412ABFB2D9BD41E6EDB197F0" x="9.022" fill="#1f2933" fill-rule="nonzero"/>
+                <use xlink:href="#g20D4E435064D3156A33050C9C1BC4593" x="14.664000000000001" fill="#1f2933" fill-rule="nonzero"/>
+                <use xlink:href="#g9E53369EB9707788156C28433C10DE50" x="22.516000000000002" fill="#1f2933" fill-rule="nonzero"/>
+                <use xlink:href="#g916D786F0ADE82E55B307750B54B4785" x="29.198" fill="#1f2933" fill-rule="nonzero"/>
+                <use xlink:href="#gFE53CB958D7B713838D5C9725D9557C1" x="40.638000000000005" fill="#1f2933" fill-rule="nonzero"/>
+                <use xlink:href="#g4661666238B2771CCE49E7426507D5BC" x="49.63400000000001" fill="#1f2933" fill-rule="nonzero"/>
+                <use xlink:href="#gA2F68A1F7E6A037AC819248199FDD3A2" x="53.599000000000004" fill="#1f2933" fill-rule="nonzero"/>
             </g>
         </g>
         <g transform="translate(14 42.88199999999999)">
@@ -1060,7 +1059,7 @@
                                                         <g transform="translate(0 0)">
                                                             <g class="typst-group">
                                                                 <g>
-                                                                    <g transform="translate(12.161663385826772 6.078125)">
+                                                                    <g transform="translate(14.569866510826772 6.078125)">
                                                                         <g class="typst-text" transform="scale(1, -1)">
                                                                             <use xlink:href="#g6E8F5E3092A27DF4D94BCB27C9E54204" x="0" fill="#1f2933" fill-rule="nonzero"/>
                                                                             <use xlink:href="#g115A2B46F2CCC606C0A7ED67057BEE82" x="4.81640625" fill="#1f2933" fill-rule="nonzero"/>
@@ -1070,12 +1069,11 @@
                                                                             <use xlink:href="#gCF2E7B440F5BBA68AA3559E10D724B42" x="28.8984375" fill="#1f2933" fill-rule="nonzero"/>
                                                                             <use xlink:href="#gA7B15459B099FD0DCD74FD4093D0BABE" x="33.71484375" fill="#1f2933" fill-rule="nonzero"/>
                                                                             <use xlink:href="#g14C7261E3E5DA7E6BC99B7B6D42FB7ED" x="38.53125" fill="#1f2933" fill-rule="nonzero"/>
-                                                                            <use xlink:href="#gA7B15459B099FD0DCD74FD4093D0BABE" x="48.1640625" fill="#1f2933" fill-rule="nonzero"/>
-                                                                            <use xlink:href="#g824C500FD5B415A428067652B328BE90" x="52.98046875" fill="#1f2933" fill-rule="nonzero"/>
-                                                                            <use xlink:href="#g115A2B46F2CCC606C0A7ED67057BEE82" x="57.796875" fill="#1f2933" fill-rule="nonzero"/>
-                                                                            <use xlink:href="#g6631DB50C4325D467E9876F27C1E82" x="62.61328125" fill="#1f2933" fill-rule="nonzero"/>
-                                                                            <use xlink:href="#g6DF0C886B33463F24DE2008229F59B95" x="67.4296875" fill="#1f2933" fill-rule="nonzero"/>
-                                                                            <use xlink:href="#g14C7261E3E5DA7E6BC99B7B6D42FB7ED" x="72.24609375" fill="#1f2933" fill-rule="nonzero"/>
+                                                                            <use xlink:href="#g9A00B895BDEF8245D4E183DC5A51514D" x="48.1640625" fill="#1f2933" fill-rule="nonzero"/>
+                                                                            <use xlink:href="#g6631DB50C4325D467E9876F27C1E82" x="52.98046875" fill="#1f2933" fill-rule="nonzero"/>
+                                                                            <use xlink:href="#gCF2E7B440F5BBA68AA3559E10D724B42" x="57.796875" fill="#1f2933" fill-rule="nonzero"/>
+                                                                            <use xlink:href="#gA7B15459B099FD0DCD74FD4093D0BABE" x="62.61328125" fill="#1f2933" fill-rule="nonzero"/>
+                                                                            <use xlink:href="#g3AF0BA6D2799DD43D75D48E1744E0798" x="67.4296875" fill="#1f2933" fill-rule="nonzero"/>
                                                                         </g>
                                                                     </g>
                                                                     <g transform="translate(4.904225885826766 18.290125)">
@@ -1322,21 +1320,20 @@
                                                         <g transform="translate(0 0)">
                                                             <g class="typst-group">
                                                                 <g>
-                                                                    <g transform="translate(36.400078740157475 7.14)">
+                                                                    <g transform="translate(40.55007874015749 7.14)">
                                                                         <g class="typst-text" transform="scale(1, -1)">
                                                                             <use xlink:href="#g3DCB945BF99914F326DD3BF8215BDBD5" x="0" fill="#1f2933" fill-rule="nonzero"/>
                                                                             <use xlink:href="#g9702C73B14866C32A3D5C8D82C6C9DCF" x="6.12" fill="#1f2933" fill-rule="nonzero"/>
                                                                             <use xlink:href="#g6F4E43085001D445957BC7DD8E759036" x="13.93" fill="#1f2933" fill-rule="nonzero"/>
                                                                             <use xlink:href="#g6F4E43085001D445957BC7DD8E759036" x="19.42" fill="#1f2933" fill-rule="nonzero"/>
-                                                                            <use xlink:href="#gD186D0B065BB74D3C61F04899C14A6EA" x="27.510000000000005" fill="#1f2933" fill-rule="nonzero"/>
-                                                                            <use xlink:href="#gF1CBF739475FE2F06AD81224DCBBCB6D" x="32.31" fill="#1f2933" fill-rule="nonzero"/>
-                                                                            <use xlink:href="#g7BABED5448215DA8214E99DFBB010F20" x="38.36" fill="#1f2933" fill-rule="nonzero"/>
-                                                                            <use xlink:href="#gE7EBBC65D2ADE99B4952037C0B99F5A" x="44.54" fill="#1f2933" fill-rule="nonzero"/>
-                                                                            <use xlink:href="#gD6D31D313955359881F23A40571918AD" x="48.67" fill="#1f2933" fill-rule="nonzero"/>
-                                                                            <use xlink:href="#gE9D0FBE3CF085A8570EB0F60D555668" x="53.46" fill="#1f2933" fill-rule="nonzero"/>
-                                                                            <use xlink:href="#g78F476888D7C0D65D3CFF152093737B2" x="61.7" fill="#1f2933" fill-rule="nonzero"/>
-                                                                            <use xlink:href="#g64A704C97D71F186EAF35EC3B4B9E0C0" x="67.72" fill="#1f2933" fill-rule="nonzero"/>
-                                                                            <use xlink:href="#gE9D0FBE3CF085A8570EB0F60D555668" x="70.3" fill="#1f2933" fill-rule="nonzero"/>
+                                                                            <use xlink:href="#g5954C977C17CFAFB33EED34EBB2035C9" x="27.510000000000005" fill="#1f2933" fill-rule="nonzero"/>
+                                                                            <use xlink:href="#gE7EBBC65D2ADE99B4952037C0B99F5A" x="31.120000000000005" fill="#1f2933" fill-rule="nonzero"/>
+                                                                            <use xlink:href="#gF628D3E68EC095A2A456E184DEF8FA6E" x="35.050000000000004" fill="#1f2933" fill-rule="nonzero"/>
+                                                                            <use xlink:href="#gD186D0B065BB74D3C61F04899C14A6EA" x="40.660000000000004" fill="#1f2933" fill-rule="nonzero"/>
+                                                                            <use xlink:href="#g4091D2D357E3BD2D5EEA9F9DAB002CE0" x="45.46" fill="#1f2933" fill-rule="nonzero"/>
+                                                                            <use xlink:href="#g78F476888D7C0D65D3CFF152093737B2" x="53.400000000000006" fill="#1f2933" fill-rule="nonzero"/>
+                                                                            <use xlink:href="#g64A704C97D71F186EAF35EC3B4B9E0C0" x="59.42" fill="#1f2933" fill-rule="nonzero"/>
+                                                                            <use xlink:href="#gE9D0FBE3CF085A8570EB0F60D555668" x="62" fill="#1f2933" fill-rule="nonzero"/>
                                                                         </g>
                                                                     </g>
                                                                     <g transform="translate(0 13.64)">
@@ -1594,7 +1591,7 @@
                                                                             <use xlink:href="#g51373D3E18BFD4D6D9123DCF33664062" x="109.41600000000003" fill="#52606d" fill-rule="nonzero"/>
                                                                         </g>
                                                                     </g>
-                                                                    <g transform="translate(0.7608503937007779 31.563999999999997)">
+                                                                    <g transform="translate(4.080850393700773 31.563999999999997)">
                                                                         <g class="typst-text" transform="scale(1, -1)">
                                                                             <use xlink:href="#g40DEF2AF77332F559C66979878EC19D4" x="0" fill="#52606d" fill-rule="nonzero"/>
                                                                             <use xlink:href="#gDB8ACB881DE1241322A09683A9AE7C57" x="4.192" fill="#52606d" fill-rule="nonzero"/>
@@ -1613,15 +1610,14 @@
                                                                             <use xlink:href="#g6D73683412C31041B0D684915EE4D53D" x="63.70400000000001" fill="#52606d" fill-rule="nonzero"/>
                                                                             <use xlink:href="#g597C3EAF27A969CE8041327592418E54" x="66.59200000000001" fill="#52606d" fill-rule="nonzero"/>
                                                                             <use xlink:href="#g10657911AF9840DA11D6E33B638C3789" x="71.53600000000002" fill="#52606d" fill-rule="nonzero"/>
-                                                                            <use xlink:href="#g534A9051BF2A41B868D3519C12C72261" x="78.12800000000001" fill="#52606d" fill-rule="nonzero"/>
-                                                                            <use xlink:href="#g32A517845F2E90FFC7B5B148CB029B95" x="81.96800000000002" fill="#52606d" fill-rule="nonzero"/>
-                                                                            <use xlink:href="#g97359CF94E1C112D970EE515D74DD95E" x="86.80800000000002" fill="#52606d" fill-rule="nonzero"/>
-                                                                            <use xlink:href="#g1BB8DA7425F7FEF515FF6C627B128B36" x="91.75200000000002" fill="#52606d" fill-rule="nonzero"/>
-                                                                            <use xlink:href="#gF6FE4DCD4901A471DA0F9B7005E413E0" x="95.05600000000003" fill="#52606d" fill-rule="nonzero"/>
-                                                                            <use xlink:href="#g10657911AF9840DA11D6E33B638C3789" x="98.88800000000002" fill="#52606d" fill-rule="nonzero"/>
-                                                                            <use xlink:href="#g9D98C1525A65E5D46B541C045F9EDA3F" x="105.48000000000002" fill="#52606d" fill-rule="nonzero"/>
-                                                                            <use xlink:href="#g1ABAEE7076F43C4AD75EB590A8240C37" x="110.29600000000002" fill="#52606d" fill-rule="nonzero"/>
-                                                                            <use xlink:href="#g10657911AF9840DA11D6E33B638C3789" x="112.36000000000001" fill="#52606d" fill-rule="nonzero"/>
+                                                                            <use xlink:href="#g6D73683412C31041B0D684915EE4D53D" x="78.12800000000001" fill="#52606d" fill-rule="nonzero"/>
+                                                                            <use xlink:href="#g1BB8DA7425F7FEF515FF6C627B128B36" x="81.01600000000002" fill="#52606d" fill-rule="nonzero"/>
+                                                                            <use xlink:href="#g446BDC62792EFC688DBF8751FCABF247" x="84.16000000000003" fill="#52606d" fill-rule="nonzero"/>
+                                                                            <use xlink:href="#g534A9051BF2A41B868D3519C12C72261" x="88.64800000000002" fill="#52606d" fill-rule="nonzero"/>
+                                                                            <use xlink:href="#gD02537A1B0EE7A97AAFF78386017B59B" x="92.48800000000003" fill="#52606d" fill-rule="nonzero"/>
+                                                                            <use xlink:href="#g9D98C1525A65E5D46B541C045F9EDA3F" x="98.84000000000003" fill="#52606d" fill-rule="nonzero"/>
+                                                                            <use xlink:href="#g1ABAEE7076F43C4AD75EB590A8240C37" x="103.65600000000003" fill="#52606d" fill-rule="nonzero"/>
+                                                                            <use xlink:href="#g10657911AF9840DA11D6E33B638C3789" x="105.72000000000003" fill="#52606d" fill-rule="nonzero"/>
                                                                         </g>
                                                                     </g>
                                                                 </g>
@@ -2111,11 +2107,14 @@
         <symbol id="g8EEC97C8F43828673F72F630221911B9" overflow="visible">
             <path d="M 11.375 1.053 C 11.9210005 1.677 12.428 2.158 12.87 2.496 C 13.377 2.8860002 13.832001 3.1460001 14.222 3.276 L 14.222 3.575 C 13.676001 3.809 13.208 4.0820003 12.831 4.433 C 12.077001 5.122 11.583 5.603 11.375 5.863 L 10.478001 5.863 C 10.686 5.421 10.907001 5.018 11.128 4.6540003 C 11.31 4.381 11.505 4.1210003 11.752 3.861 L 0.79300004 3.861 L 0.79300004 3.068 L 11.765 3.068 C 11.427 2.652 11.232 2.379 11.128 2.21 C 10.8550005 1.768 10.634 1.378 10.504001 1.053 Z "/>
         </symbol>
-        <symbol id="gBE6654ED7DE7246311C602E20E59E3E6" overflow="visible">
-            <path d="M 7.527 7.098 L 7.527 0 L 6.045 0 L 5.7850003 0.91 L 5.681 0.91 Q 5.343 0.36400002 4.7515 0.117 Q 4.16 -0.13 3.497 -0.13 Q 2.3530002 -0.13 1.664 0.4875 Q 0.975 1.105 0.975 2.47 L 0.975 7.098 L 2.9120002 7.098 L 2.9120002 2.951 Q 2.9120002 2.197 3.1850002 1.807 Q 3.4580002 1.417 4.056 1.417 Q 4.94 1.417 5.2650003 2.0215 Q 5.59 2.6260002 5.59 3.757 L 5.59 7.098 L 7.527 7.098 Z "/>
+        <symbol id="gA324BA7BD281CEEFFEBB62D6F9E02BF0" overflow="visible">
+            <path d="M 4.004 1.417 Q 4.329 1.417 4.6280003 1.482 Q 4.927 1.547 5.2260003 1.638 L 5.2260003 0.19500001 Q 4.914 0.065 4.4525 -0.0325 Q 3.9910002 -0.13 3.4450002 -0.13 Q 2.808 -0.13 2.3075001 0.078 Q 1.807 0.286 1.5145 0.7995 Q 1.222 1.3130001 1.222 2.223 L 1.222 5.642 L 0.299 5.642 L 0.299 6.461 L 1.365 7.111 L 1.924 8.606 L 3.1590002 8.606 L 3.1590002 7.098 L 5.1480002 7.098 L 5.1480002 5.642 L 3.1590002 5.642 L 3.1590002 2.223 Q 3.1590002 1.82 3.3930001 1.6185 Q 3.627 1.417 4.004 1.417 Z "/>
         </symbol>
         <symbol id="g54C8454A412ABFB2D9BD41E6EDB197F0" overflow="visible">
             <path d="M 4.979 7.228 Q 5.122 7.228 5.317 7.215 Q 5.512 7.202 5.629 7.176 L 5.486 5.356 Q 5.395 5.382 5.2195 5.4015 Q 5.044 5.421 4.914 5.421 Q 4.42 5.421 3.9650002 5.2455 Q 3.51 5.07 3.2305 4.6800003 Q 2.951 4.29 2.951 3.614 L 2.951 0 L 1.014 0 L 1.014 7.098 L 2.483 7.098 L 2.769 5.902 L 2.8600001 5.902 Q 3.1720002 6.448 3.7180002 6.8380003 Q 4.264 7.228 4.979 7.228 Z "/>
+        </symbol>
+        <symbol id="g916D786F0ADE82E55B307750B54B4785" overflow="visible">
+            <path d="M 2.951 5.46 Q 2.951 5.057 2.9185 4.6605 Q 2.8860002 4.264 2.8470001 3.861 L 2.8730001 3.861 Q 3.068 4.1340003 3.276 4.4135003 Q 3.484 4.6930003 3.7180002 4.94 L 5.7070003 7.098 L 7.8910003 7.098 L 5.07 4.017 L 8.06 0 L 5.8240004 0 L 3.783 2.8730001 L 2.951 2.21 L 2.951 0 L 1.014 0 L 1.014 9.88 L 2.951 9.88 L 2.951 5.46 Z "/>
         </symbol>
         <symbol id="gB84D4FAA293970F73E302705D75BACB1" overflow="visible">
             <path d="M 3.1376953 1.9106445 Q 3.1376953 2.6420898 2.9052734 3.0146484 Q 2.6728516 3.387207 2.2182617 3.387207 Q 1.7602539 3.387207 1.5244141 3.0129395 Q 1.2885742 2.6386719 1.2885742 1.9106445 Q 1.2885742 1.1860352 1.5244141 0.8100586 Q 1.7602539 0.43408203 2.2182617 0.43408203 Q 2.6728516 0.43408203 2.9052734 0.8066406 Q 3.1376953 1.1791992 3.1376953 1.9106445 Z M 1.2885742 3.3393555 Q 1.4389648 3.619629 1.7038574 3.7700195 Q 1.96875 3.9204102 2.3173828 3.9204102 Q 3.0078125 3.9204102 3.4042969 3.388916 Q 3.8007813 2.8574219 3.8007813 1.9243164 Q 3.8007813 0.97753906 3.402588 0.43920898 Q 3.0043945 -0.099121094 2.3105469 -0.099121094 Q 1.96875 -0.099121094 1.7072754 0.049560547 Q 1.4458008 0.19824219 1.2885742 0.4819336 L 1.2885742 0 L 0.65966797 0 L 0.65966797 5.3183594 L 1.2885742 5.3183594 L 1.2885742 3.3393555 Z "/>
@@ -2531,6 +2530,9 @@
         <symbol id="gD02537A1B0EE7A97AAFF78386017B59B" overflow="visible">
             <path d="M 1.376 2.904 Q 1.376 2.776 1.3640001 2.568 Q 1.3520001 2.3600001 1.3440001 2.2080002 L 1.376 2.2080002 Q 1.424 2.272 1.5200001 2.3920002 Q 1.616 2.512 1.7160001 2.6360002 Q 1.8160001 2.7600002 1.8880001 2.8400002 L 3.256 4.288 L 4.0800004 4.288 L 2.344 2.456 L 4.2000003 0 L 3.3520002 0 L 1.8640001 2 L 1.376 1.5760001 L 1.376 0 L 0.68 0 L 0.68 6.0800004 L 1.376 6.0800004 L 1.376 2.904 Z "/>
         </symbol>
+        <symbol id="g3AF0BA6D2799DD43D75D48E1744E0798" overflow="visible">
+            <path d="M 0.6796875 6.078125 L 1.8242188 6.078125 L 1.8242188 2.8867188 L 3.1992188 4.375 L 4.5859375 4.375 L 2.9296875 2.7421875 L 4.6796875 0 L 3.4140625 0 L 2.2148438 2.046875 L 1.8242188 1.671875 L 1.8242188 0 L 0.6796875 0 L 0.6796875 6.078125 Z "/>
+        </symbol>
         <symbol id="g87F3AD7D7F2A9C1F8AEC287101B63683" overflow="visible">
             <path d="M 0.14687501 4.665625 L 3.70625 4.665625 L 3.70625 4.134375 L 2.246875 4.134375 L 2.246875 0 L 1.6125001 0 L 1.6125001 4.134375 L 0.14687501 4.134375 L 0.14687501 4.665625 Z "/>
         </symbol>
@@ -2548,9 +2550,6 @@
         </symbol>
         <symbol id="g1D6957715649B065C6E9B0197EAEEA24" overflow="visible">
             <path d="M 2.984375 0 L 1.8320313 0 L 1.8320313 4.8242188 L 0.3515625 4.8242188 L 0.3515625 5.8320313 L 4.4648438 5.8320313 L 4.4648438 4.8242188 L 2.984375 4.8242188 L 2.984375 0 Z "/>
-        </symbol>
-        <symbol id="g3AF0BA6D2799DD43D75D48E1744E0798" overflow="visible">
-            <path d="M 0.6796875 6.078125 L 1.8242188 6.078125 L 1.8242188 2.8867188 L 3.1992188 4.375 L 4.5859375 4.375 L 2.9296875 2.7421875 L 4.6796875 0 L 3.4140625 0 L 2.2148438 2.046875 L 1.8242188 1.671875 L 1.8242188 0 L 0.6796875 0 L 0.6796875 6.078125 Z "/>
         </symbol>
         <symbol id="g77A7C8F8D76B81D7FBD98E926C48F7E6" overflow="visible">
             <path d="M 1.7539063 1.4335938 L 3.0546875 1.4335938 L 3.0546875 0 L 1.7539063 0 L 1.7539063 1.4335938 Z "/>
@@ -2599,6 +2598,12 @@
         </symbol>
         <symbol id="g6F4E43085001D445957BC7DD8E759036" overflow="visible">
             <path d="M 5.02 1.91 Q 5.02 0.96 4.33 0.42999998 Q 3.6399999 -0.099999994 2.47 -0.099999994 Q 1.87 -0.099999994 1.36 -0.01 Q 0.84999996 0.08 0.51 0.24 L 0.51 1.1 Q 0.87 0.94 1.405 0.81 Q 1.9399999 0.68 2.51 0.68 Q 3.31 0.68 3.715 0.98999995 Q 4.12 1.3 4.12 1.8299999 Q 4.12 2.18 3.97 2.4199998 Q 3.82 2.6599998 3.455 2.865 Q 3.09 3.07 2.44 3.3 Q 1.53 3.6299999 1.0649999 4.11 Q 0.59999996 4.5899997 0.59999996 5.42 Q 0.59999996 5.99 0.89 6.395 Q 1.18 6.7999997 1.6949999 7.02 Q 2.21 7.24 2.8799999 7.24 Q 3.47 7.24 3.9599998 7.1299996 Q 4.45 7.02 4.85 6.8399997 L 4.5699997 6.0699997 Q 4.2 6.23 3.7649999 6.3399997 Q 3.33 6.45 2.86 6.45 Q 2.19 6.45 1.8499999 6.165 Q 1.51 5.8799996 1.51 5.41 Q 1.51 5.0499997 1.66 4.81 Q 1.81 4.5699997 2.1499999 4.38 Q 2.49 4.19 3.07 3.97 Q 3.6999998 3.74 4.1349998 3.475 Q 4.5699997 3.21 4.795 2.84 Q 5.02 2.47 5.02 1.91 Z "/>
+        </symbol>
+        <symbol id="g5954C977C17CFAFB33EED34EBB2035C9" overflow="visible">
+            <path d="M 2.6399999 0.62 Q 2.84 0.62 3.05 0.655 Q 3.26 0.69 3.3899999 0.72999996 L 3.3899999 0.06 Q 3.25 -0.01 2.99 -0.055 Q 2.73 -0.099999994 2.49 -0.099999994 Q 2.07 -0.099999994 1.7149999 0.044999998 Q 1.36 0.19 1.14 0.55 Q 0.91999996 0.90999997 0.91999996 1.56 L 0.91999996 4.68 L 0.16 4.68 L 0.16 5.1 L 0.93 5.45 L 1.28 6.5899997 L 1.8 6.5899997 L 1.8 5.3599997 L 3.35 5.3599997 L 3.35 4.68 L 1.8 4.68 L 1.8 1.5799999 Q 1.8 1.09 2.0349998 0.85499996 Q 2.27 0.62 2.6399999 0.62 Z "/>
+        </symbol>
+        <symbol id="g4091D2D357E3BD2D5EEA9F9DAB002CE0" overflow="visible">
+            <path d="M 1.7199999 3.6299999 Q 1.7199999 3.47 1.7049999 3.21 Q 1.6899999 2.95 1.68 2.76 L 1.7199999 2.76 Q 1.78 2.84 1.9 2.99 Q 2.02 3.1399999 2.145 3.2949998 Q 2.27 3.4499998 2.36 3.55 L 4.0699997 5.3599997 L 5.1 5.3599997 L 2.9299998 3.07 L 5.25 0 L 4.19 0 L 2.33 2.5 L 1.7199999 1.9699999 L 1.7199999 0 L 0.84999996 0 L 0.84999996 7.6 L 1.7199999 7.6 L 1.7199999 3.6299999 Z "/>
         </symbol>
         <symbol id="g78F476888D7C0D65D3CFF152093737B2" overflow="visible">
             <path d="M 3.32 4.68 L 1.9699999 4.68 L 1.9699999 0 L 1.09 0 L 1.09 4.68 L 0.14999999 4.68 L 0.14999999 5.0899997 L 1.09 5.39 L 1.09 5.7 Q 1.09 6.74 1.55 7.1949997 Q 2.01 7.6499996 2.83 7.6499996 Q 3.1499999 7.6499996 3.415 7.595 Q 3.6799998 7.54 3.87 7.47 L 3.6399999 6.7799997 Q 3.48 6.83 3.27 6.8799996 Q 3.06 6.93 2.84 6.93 Q 2.3999999 6.93 2.185 6.6349998 Q 1.9699999 6.3399997 1.9699999 5.71 L 1.9699999 5.3599997 L 3.32 5.3599997 L 3.32 4.68 Z M 4.74 7.37 Q 4.94 7.37 5.095 7.2349997 Q 5.25 7.1 5.25 6.81 Q 5.25 6.5299997 5.095 6.39 Q 4.94 6.25 4.74 6.25 Q 4.52 6.25 4.37 6.39 Q 4.22 6.5299997 4.22 6.81 Q 4.22 7.1 4.37 7.2349997 Q 4.52 7.37 4.74 7.37 Z M 5.17 5.3599997 L 5.17 0 L 4.29 0 L 4.29 5.3599997 L 5.17 5.3599997 Z "/>

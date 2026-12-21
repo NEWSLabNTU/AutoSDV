@@ -21,7 +21,7 @@ and the parent frame of the optional TF. It is a parameter because a second
 consumer exists: with ``frame_id:=map``, ``odom_topic:=/localization/kinematic_state``
 and ``publish_tf:=true`` this node stands in for the whole localization stack
 on a vehicle running without a map, which is what Autoware's control chain
-needs in order to start (see ``docs/design/coach-cruise-lab.md``). The default
+needs in order to start. The default
 keeps the ``mcl`` pose source behaving exactly as before, where a dead-reckoned
 pose must NOT claim to be ``map`` -- the particle filter is what produces the
 map-frame pose there.

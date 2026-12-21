@@ -38,7 +38,7 @@ in steps, with all four cap layers live.
 
 ## Exit
 
-- Each car: clean grip laps on the COSS course at a stated cap; bags, lap times and
+- Each car: clean grip laps on the COSS track at a stated cap; bags, lap times and
   tracking error against the plan, per cap step, in the phase's report.
 - The overspeed guard shown to act on the car (a cap set below the planned speed on a
   straight; the guard coasts and brakes, and the diagnostic fires).

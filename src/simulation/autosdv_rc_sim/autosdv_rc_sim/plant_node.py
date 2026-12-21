@@ -18,7 +18,7 @@
                               1 Hz and on change; ok false for good once a participant timed out
   in   /rc_sim/lockstep/ack   String "<name> <sec> <nanosec> <period_ns> [key=value ...]"
                               (hal.format_ack), from velocity_report and the actuator
-                              (sim only); in Lab 2 Part 1 also path_tracker and the
+                              (sim only); optionally also path_tracker and a
                               scenario's emergency timer ("emergency")
 
 Physics runs at 1 kHz in its own thread, paced to real_time_factor x wall
@@ -27,8 +27,8 @@ This node owns /clock, so it runs with use_sim_time false and every other
 node with true. PWM is held between writes, as the PCA9685 holds it.
 
 Clock handshake (``lockstep``, default true): the plant never publishes a
-/clock past a deadline of a participant (velocity_report, the actuator; in Lab 2
-Part 1 also path_tracker and the scenario's emergency timer) that it has not
+/clock past a deadline of a participant (velocity_report, the actuator; optionally
+also path_tracker and a scenario's emergency timer) that it has not
 acknowledged, so under load the simulation slows instead of the speed loop
 skipping ticks or computing on a stale report. The rules, the ack format and
 the equal-instant order are in lockstep_sync.py; a participant silent for
@@ -76,8 +76,8 @@ PWM_KEYS = ('init_pwm', 'min_pwm', 'max_pwm', 'brake_pwm', 'forward_start_pwm',
 def pwm_overrides(files) -> dict:
     """The PWM_KEYS the actuator's parameter files set, later files winning, as the
     actuator loads them (actuator.yaml, the overrides, the car's individual_params
-    file). pwm_param_files makes the plant one physical car's ESC and servo: the Lab 2
-    vehicle gate runs a model against each car's points. A key set to 0 (an ESC
+    file). pwm_param_files makes the plant one physical car's ESC and servo: a vehicle
+    check can run a model against each car's points. A key set to 0 (an ESC
     threshold not measured) is not an override."""
     import yaml
     out = {}

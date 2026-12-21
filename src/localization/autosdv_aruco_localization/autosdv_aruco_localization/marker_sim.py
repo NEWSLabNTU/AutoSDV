@@ -161,7 +161,7 @@ class Coverage:
 
 def coverage(path, landmarks: Dict[str, List[Landmark]], start, cam: CameraModel = None,
              box: float = 0.3, box_yaw: float = math.radians(10.0)) -> Coverage:
-    """How well a course's markers cover its path, for a forward camera.
+    """How well a map's markers cover its path, for a forward camera.
 
     `path` is a Path (x, y, yaw, s); `start` an (x, y, yaw) start box, tried
     at +-box metres and +-box_yaw around it.

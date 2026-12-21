@@ -431,9 +431,12 @@ TOPICS = dict(
     mode='/api/operation_mode/state',
     mrm='/system/fail_safe/mrm_state',
     emergency='/control/command/emergency_cmd',
-    state='/perception/coach/state',
-    board='/perception/coach/board',
-    truth='/virtual_coach/truth',
+    # A board-following stack's topics (--board-state-topic, --board-topic,
+    # --board-truth-topic): its tracker state (a `valid` flag), the detected board
+    # (PoseStamped in base_link) and, in simulation, the board's true pose. Empty: not read.
+    state='',
+    board='/board_tracking/board',
+    truth='',
     odom='/localization/kinematic_state',
     cmd='/control/command/control_cmd',
 )
@@ -497,7 +500,7 @@ def triggers_from_bag(msgs: Dict[str, list], board_source: str = 'auto',
         x = np.array([m.pose.position.x for _, m in truth])
         y = np.array([m.pose.position.y for _, m in truth])
         sp = window_speed(tt, x, y)
-        used = 'truth (/virtual_coach/truth)'
+        used = f"truth ({TOPICS['truth']})"
     elif board and odom and board_source in ('auto', 'detections'):
         bt = np.array([stamped(t, m.header) for t, m in board])
         bxy = np.array([[m.pose.position.x, m.pose.position.y] for _, m in board])
@@ -507,7 +510,7 @@ def triggers_from_bag(msgs: Dict[str, list], board_source: str = 'auto',
         x, y = board_in_world(bt, bxy, ot, oxy, oyaw)
         sp = window_speed(bt, x, y, half=0.4)
         tt = bt
-        used = 'detections (/perception/coach/board + odometry)'
+        used = f"detections ({TOPICS['board']} + odometry)"
     else:
         tt, sp = None, None
     if tt is not None:
@@ -558,7 +561,15 @@ def main(argv=None) -> int:
     ap.add_argument('--planner-params', help='a ros__parameters YAML with the current '
                     'envelope values (standoff_min, v_max, envelope_decel, reaction_time) '
                     '[the trajectory shell defaults]')
+    ap.add_argument('--board-topic', default=TOPICS['board'],
+                    help=f"the detected board, PoseStamped in base_link [{TOPICS['board']}]")
+    ap.add_argument('--board-state-topic', default=TOPICS['state'],
+                    help="the board tracker's state (a `valid` field); empty: no board_drop triggers")
+    ap.add_argument('--board-truth-topic', default=TOPICS['truth'],
+                    help="simulation: the board's true pose; empty: detections only")
     args = ap.parse_args(argv)
+    TOPICS.update(board=args.board_topic, state=args.board_state_topic,
+                  truth=args.board_truth_topic)
 
     all_events: List[StopEvent] = []
     all_skipped: List[Skipped] = []

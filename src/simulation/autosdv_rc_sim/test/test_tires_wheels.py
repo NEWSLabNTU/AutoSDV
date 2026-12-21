@@ -68,7 +68,7 @@ def test_stick_and_sign():
     assert friction_sign(-0.5, 1.0, 2.0) == -1.0
 
 
-# State a Part 1 run reached after its stop (t = 40 s): with the old friction_sign the car
+# State a straight-track run reached after its stop (t = 40 s): with the old friction_sign the car
 # crept on at 0.103 m/s, |omega_r| just under stick_band, the ESC at neutral and no current.
 CREEP_STATE = dict(vx=0.10324279522588543, omega_f=1.9522387551987879,
                    omega_r=1.9665294328740084, theta_r=3782.1345707195433,

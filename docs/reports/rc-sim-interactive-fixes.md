@@ -1,6 +1,6 @@
 # RC simulator: interactive-run fixes (Tasks 18b and 18c)
 
-Development history for `just sim rc`, moved out of the student guide
+Development history for `just sim rc`, moved out of the user guide
 (`docs/guides/rc-sim.md`). It records root causes and evidence, then the open items.
 
 ## Clock period
@@ -51,10 +51,10 @@ with the diagnostics logged.
 ## The stop overshoot (fixed): the hall speed saturated
 
 With the flap gone the car overshot the stop line by 8-22 m (4-5 m with
-`integral_limit` 60), although the grader stops the same controller within
+`integral_limit` 60), although the headless lockstep run stops the same controller within
 0.5 m. It was not integrator windup. Recorded interactive run
 (`/control/command/control_cmd`, `/vehicle/status/velocity_status`, the true
-speed, `/rc_sim/pwm`): Autoware's profile matched the graded one (peak 11 m/s,
+speed, `/rc_sim/pwm`): Autoware's profile matched the headless one (peak 11 m/s,
 falling at 2.5 m/s^2), but `velocity_status` read at most about 8 m/s while the
 car ran at 12, so the PID, seeing a car 4-6 m/s too slow, held PWM at 470
 through the braking.
@@ -64,7 +64,7 @@ edge)`; at 0.0275 m per marker that is 8.3 m/s when the last edge is 5 ms old.
 The plant published `/clock` for a batch before the edges of that batch, so at
 speed the clock always led the newest edge it could see by up to `clock_period`
 (5 ms) and the cap cut in. The car has no such gap (it times an edge on arrival
-with the same clock), and the lockstep grader has none either.
+with the same clock), and the headless lockstep run has none either.
 `rc_sim_plant` now steps the batch, then publishes the edges, then `/clock`, then
 the stamped data, so an edge is published before the tick that
 covers it. The same run stops at x 105.38 (line 105.40) with the reference

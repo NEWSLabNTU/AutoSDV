@@ -17,7 +17,7 @@
 
   tag((0, -0.8), [software, in simulation], s-race, <t-sw>),
   ph((0, 0), 1, [Submodule, gate, benchmark], [builds in AutoSDV · full-size runs bit for bit · L1 and NMPC timed on an Orin under load], c-race, s-race, <p1>),
-  ph((1, 0), 3, [Scale and course], [scale profile, `v_max` · COSS course file passes `just race check` · offline plan on the map], c-race, s-race, <p3>),
+  ph((1, 0), 3, [Scale and track], [scale profile, `v_max` · COSS track file passes `just race check` · offline plan on the map], c-race, s-race, <p3>),
   ph((2, 0), 4, [ROS nodes in simulation], [laps past the route's goal on the RC sim, then on car A's twin, under the cap], c-race, s-race, <p4>),
 
   tag((0, 1.2), [on the cars], s-sdv, <t-car>),

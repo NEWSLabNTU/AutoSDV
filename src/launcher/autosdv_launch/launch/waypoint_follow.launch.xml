@@ -12,7 +12,7 @@
 
   autosdv.launch.yaml with map, localization, perception, planning, control,
   system and AD API off, and the sensor kit's drivers off (no LiDAR in this
-  lab; the kit still provides the ZED's URDF frames and IMU edge). In their
+  stack; the kit still provides the ZED's URDF frames and IMU edge). In their
   place:
 
     zed_aruco.launch.xml                     the ZED: rectified image + IMU only
@@ -30,8 +30,8 @@
                                              fix; a 5 s blind coast or 0.8 m
                                              off the path is an MRM stop
 
-  The vehicle interface runs as in the coach lab (brake on any MRM, the graph
-  owns operation-mode availability), plus actuator_param_overrides: the lab's
+  The vehicle interface brakes on any MRM and the graph owns operation-mode
+  availability, plus actuator_param_overrides: a stand-in
   steering ratio, which must be MEASURED per car (actuator_steering.param.yaml).
 
   Two switches, both defaulting to the car, so a simulated car can run

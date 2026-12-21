@@ -89,7 +89,7 @@ not depend on:
 | question | independent reference |
 |---|---|
 | is yaw *rotating* correctly? | integrate the gyro over the same window |
-| is yaw *pointing* correctly? | course over ground on straight segments |
+| is yaw *pointing* correctly? | ground track on straight segments |
 | is the distance right? | wheel odometry, and the map's own scale |
 | does the pose fit the world? | scan-to-map nearest-neighbour distance |
 | is the map trustworthy far out? | per-cell residual seen from several poses |
@@ -140,7 +140,7 @@ A yaw error that accumulates 30 deg over 10 s is only 0.3 deg per frame and
 looks healthy in a p95-of-step metric. Always plot the absolute quantity over
 time, bucketed, alongside an independent reference.
 
-### Course over ground is only valid on straight segments
+### Ground track is only valid on straight segments
 
 Comparing heading with the direction of travel is the way to catch a yaw
 offset, but a finite chord lags the instantaneous heading through a turn, which
@@ -155,7 +155,7 @@ places the *sensor* correctly and the trajectory looks right, but the reported
 heading is off by the mounting error, constantly. It survives every score check
 because the match itself is good.
 
-Symptoms: heading differs from course over ground by a constant on straight
+Symptoms: heading differs from ground track by a constant on straight
 segments; yaw *changes* still agree with the gyro; `initial_to_result_distance`
 is elevated while moving but fine at rest.
 
@@ -245,7 +245,7 @@ Then, per run, record:
 And validate before believing:
 
 - [ ] yaw change vs integrated gyro, bucketed over time
-- [ ] heading vs course over ground on straight segments only
+- [ ] heading vs ground track on straight segments only
 - [ ] travelled distance vs wheel odometry and vs the map
 - [ ] one changed variable per run, or a full cross of the confounded pair
 

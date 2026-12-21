@@ -13,7 +13,7 @@
   planning_simulator.launch.xml cannot drop simple_planning_simulator (only
   scenario_simulation does), so this file composes autosdv_launch's autoware.launch.xml
   with its tier4_simulator_component.launch.xml and launch_dummy_vehicle:=false.
-  What it reproduces: the lab's 11 m/s straight (planning caps raised from the car's
+  What it reproduces: the default track's 11 m/s straight (planning caps raised from the car's
   4.17 m/s / 1.0 m/s^2 to 11.5 / 2.5 for this run only; the car's launch is untouched),
   Autoware's own velocity planner deciding the profile. Results here are not deterministic: the speed
   loop runs in lockstep with the clock (lockstep:=true), but the rest of Autoware still races

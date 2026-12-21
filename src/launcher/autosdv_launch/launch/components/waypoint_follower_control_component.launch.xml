@@ -1,8 +1,6 @@
 <?xml version="1.0"?>
 <!--
-  Autoware control for the coach-pursuit lab (Lab 2), now used by
-  waypoint_follow.launch.xml (the coach-pursuit launches moved to the course
-  repository).
+  Autoware control for the waypoint follower (waypoint_follow.launch.xml).
 
   The nodes are Autoware's, unmodified, with tier4_control_launch's
   control.launch.xml wiring copied remap for remap. The file declares them
@@ -30,10 +28,10 @@
 
     external_cmd_converter   turns /external/selected pedal commands into the
                              gate's EXTERNAL input. Local/remote modes only;
-                             control-pursuit.yaml marks those unavailable.
-    control_validator        diagnostics no lab graph unit reads.
+                             control-waypoint.yaml marks those unavailable.
+    control_validator        diagnostics no waypoint graph unit reads.
     shift_decider            it reads /autoware/state, whose publisher (the
-                             ADAPI AutowareStateNode) the lab does not run; and
+                             ADAPI AutowareStateNode) the stack does not run; and
                              with no route that state never reaches DRIVING
                              anyway, so it only echoed the reported gear. The
                              gate then sends GearCommand NONE: the AutoSDV
@@ -43,7 +41,7 @@
     lane_departure_checker, autonomous_emergency_braking, collision_detector,
     obstacle_collision_checker, predicted_path_checker, control_evaluator
                              need a lanelet map or perception output, and the
-                             lab runs neither. The safety they would add is
+                             stack runs neither. The safety they would add is
                              carried by the planner's standoff floor and the
                              MRM backstop.
     glog components, control_check_container
@@ -62,7 +60,7 @@
   <arg name="use_sim_time" default="false"/>
   <arg name="check_external_emergency_heartbeat" default="false"/>
   <arg name="launch_trajectory_follower" default="true"
-       description="false: another node publishes /control/trajectory_follower/control_cmd (the waypoint lab's path_tracker)"/>
+       description="false: another node publishes /control/trajectory_follower/control_cmd (the waypoint follower's path_tracker)"/>
   <arg name="lateral_controller_mode" default="pure_pursuit"/>
   <arg name="longitudinal_controller_mode" default="pid"/>
   <arg name="output_control_cmd" default="/control/command/control_cmd"/>
@@ -70,11 +68,11 @@
   <arg name="output_turn_indicators_cmd" default="/control/command/turn_indicators_cmd"/>
   <arg name="output_hazard_lights_cmd" default="/control/command/hazard_lights_cmd"/>
   <arg name="output_emergency_cmd" default="/control/command/emergency_cmd"
-       description="vehicle_cmd_gate's emergency verdict, which the actuator brakes on. a launch moves it to OR its own e-stop into it (Lab 2 Part 1 did)"/>
+       description="vehicle_cmd_gate's emergency verdict, which the actuator brakes on. A launch moves it to OR its own e-stop into it"/>
 
   <arg name="vehicle_cmd_gate_param_path"
        default="$(find-pkg-share autosdv_launch)/config/control/vehicle_cmd_gate/vehicle_cmd_gate.param.yaml"
-       description="loaded after autoware_launch's vehicle_cmd_gate.param.yaml, so it need hold only the keys it changes; the default is that file again (no change). Lab 2 Part 1 lifts the longitudinal rate limit (config/part1/vehicle_cmd_gate_part1.param.yaml)"/>
+       description="loaded after autoware_launch's vehicle_cmd_gate.param.yaml, so it need hold only the keys it changes; the default is that file again (no change). A launch may pass its own, e.g. to lift the longitudinal rate limit"/>
 
   <let name="cfg" value="$(find-pkg-share autosdv_launch)/config/control"/>
   <let name="vehicle_param_file" value="$(find-pkg-share $(var vehicle_model)_description)/config/vehicle_info.param.yaml"/>
@@ -149,8 +147,8 @@
       </composable_node>
     </node_container>
 
-    <!-- trajectory_follower is loaded separately so a lab with its own
-         tracker (the waypoint lab's path_tracker, publishing on the same
+    <!-- trajectory_follower is loaded separately so a stack with its own
+         tracker (the waypoint follower's path_tracker, publishing on the same
          /control/trajectory_follower/control_cmd) can leave it out. -->
     <load_composable_node target="/control/control_container" if="$(var launch_trajectory_follower)">
         <composable_node pkg="autoware_trajectory_follower_node" plugin="autoware::motion::control::trajectory_follower_node::Controller" name="controller_node_exe" namespace="trajectory_follower">
@@ -169,6 +167,9 @@
           <param name="longitudinal_controller_mode" value="$(var longitudinal_controller_mode)"/>
           <param from="$(var cfg)/common/nearest_search.param.yaml"/>
           <param from="$(var cfg)/trajectory_follower/trajectory_follower_node.param.yaml"/>
+          <!-- autosdv_launch's fork: with the pid mode this is NOT stock Autoware's
+               pid.param.yaml (enable_keep_stopped_until_steer_convergence is off;
+               the file's header says why). -->
           <param from="$(var cfg)/trajectory_follower/longitudinal/$(var longitudinal_controller_mode).param.yaml"/>
           <param from="$(var cfg)/trajectory_follower/lateral/$(var lateral_controller_mode).param.yaml"/>
           <param from="$(var vehicle_param_file)"/>

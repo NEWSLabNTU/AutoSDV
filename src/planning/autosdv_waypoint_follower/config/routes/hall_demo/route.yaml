@@ -2,7 +2,7 @@
 # turns) in a hall at least 14 m x 8 m, ten markers on the walls around it.
 #
 # A STAND-IN until a real hall is surveyed. The geometry is plausible for the
-# NTU halls considered (a corridor end or a gym), and it is what the bench
+# halls considered (a corridor end or a gym), and it is what the bench
 # runs, but every number below is replaced by a survey on site: tape the start
 # box, measure each marker's centre from two wall references, and set its yaw
 # to the direction it faces. Then regenerate the map:
@@ -10,7 +10,7 @@
 #     just waypoint route-map src/planning/autosdv_waypoint_follower/config/routes/<hall>
 #
 # Frame: origin at the start box (the car's rear axle), x along the first
-# straight, y to the left. Markers face into the route; the side-wall ones
+# straight, y to the left. Markers face the route; the side-wall ones
 # are angled about 45 deg towards the oncoming car, which is what keeps one in
 # view of a forward camera (100 deg, 5 m) on 89 % of the loop with no gap
 # longer than 0.8 m. A marker square to the wall is seen only from the side,

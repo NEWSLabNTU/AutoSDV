@@ -153,14 +153,14 @@ no ROS 2 background should never have to scroll past something they cannot use.*
 Every existing page is accounted for below. `N` = new, `R` = rewritten,
 `M` = moved unchanged, `T` = trimmed, `—` = unchanged in place.
 
-### Part 1 — Introduction
+### Part I — Introduction
 
 | | Page | Purpose |
 |---|------|---------|
 | R | `index.md` | What AutoSDV is. Two entry paths. Ends with a picture of a car driving itself in RViz, so the payoff is visible before the install. |
 | — | `platform-models.md` | The hardware variants. |
 
-### Part 1b — Working with ROS 2 in AutoSDV
+### Part Ib — Working with ROS 2 in AutoSDV
 
 **Not a ROS 2 tutorial.** There are many, they are better than anything this
 book would write, and the page says so and links to them. What this section
@@ -187,7 +187,7 @@ newcomer who has read the Autoware docs arrives with wrong expectations:
 - Official Autoware is built from source with `vcs import` and a long colcon
   build. **AutoSDV installs Autoware as Debian packages** into
   `/opt/autoware/1.5.0`, because a source build on an Orin costs hours that a
-  student or a vehicle integrator should not pay.
+  user or a vehicle integrator should not pay.
 - But **AutoSDV itself is still compiled** — `src/` is a colcon workspace and
   `just build` builds it. So the reader is in a hybrid: a binary Autoware
   underneath, a source workspace on top.
@@ -222,7 +222,7 @@ terminal needs it again, and how to tell which layers are active
 sees it is nothing more. The same treatment applies to `just`: shown after the
 raw command it wraps, never instead of it.
 
-### Part 2 — Install
+### Part II — Install
 
 | | Page | Purpose |
 |---|------|---------|
@@ -232,7 +232,7 @@ raw command it wraps, never instead of it.
 | — | `install/zed-sdk.md` | |
 | — | `install/docker.md` | Unmaintained notice. |
 
-### Part 3 — Tutorial: drive in simulation
+### Part III — Tutorial: drive in simulation
 
 **The heart of the book.** A numbered sequence, read in order, each page ending
 by naming what the next one adds. Numbered filenames because the order *is* the
@@ -288,7 +288,7 @@ The page therefore says all of:
 A reader who knows the escape hatch will use our tool with more confidence, not
 less. A reader who does not know it will conclude AutoSDV is broken.
 
-### Part 4 — Operate
+### Part IV — Operate
 
 Reference and configuration. Read when you have a question, not in order.
 
@@ -302,7 +302,7 @@ Reference and configuration. Read when you have a question, not in order.
 | M | `operate/datasets.md` | From `simulation/`. Recording your own bags is an operating task, not a tutorial step. |
 | **M+R** | `operate/scenarios.md` | Was `simulation/coss-park-scenario.md`. Reframed as what it is: the regression and benchmarking workflow — `demo compare`, `demo bench`, the run variants. Stops being a tutorial page competing with tutorial 01. |
 
-### Part 5 — Build a vehicle
+### Part V — Build a vehicle
 
 Everything hardware, after the software a reader can use without one.
 
@@ -312,7 +312,7 @@ Everything hardware, after the software a reader can use without one.
 | — | `vehicle/sensor-integration/*` | The existing eight pages, unchanged. |
 | — | `vehicle/vehicle-control/*` | The existing four pages, unchanged. |
 
-### Part 6 — Reference and development
+### Part VI — Reference and development
 
 | | Page | Purpose |
 |---|------|---------|
@@ -377,7 +377,7 @@ nav:
 | Moved, content unchanged | 14 |
 | Unchanged in place | 12 |
 
-The growth over the first draft is all in Part 1b and the `play_launch` page —
+The growth over the first draft is all in Part Ib and the `play_launch` page —
 that is, in the material that explains what is *different* about this project,
 which is the part no external tutorial supplies.
 
@@ -394,7 +394,7 @@ it costs redirects.
 
 If the moves are judged too disruptive, the tutorial can be built without them:
 add `concepts/` and `tutorial/`, leave everything else where it is, and accept a
-nav that reads well but whose paths do not match it. The Part 4–6 moves are the
+nav that reads well but whose paths do not match it. The Part IV–VI moves are the
 optional half.
 
 ## Pictures needed
@@ -507,7 +507,7 @@ The machine is an **AMD Ryzen 9 9950X with an RTX 5090**. So:
 - ✅ The CPU scan matcher works end to end and keeps up at 10 Hz.
 - ❌ It does **not** prove the GPU-less laptop path. Perception still ran on the
   5090 during this run, `NDT_USE_GPU` was still 1, and a 16-core desktop CPU is
-  not a student laptop.
+  not a user laptop.
 - ❌ `launch_perception:=false` — the other half of the book's CPU-only
   recommendation — is still untested.
 
@@ -608,7 +608,7 @@ is the requirement.
 
 ## Roadmap
 
-Six phases. **C is unblocked and can start today**; A gates D; the Part 4-6 moves
+Six phases. **C is unblocked and can start today**; A gates D; the Part IV-VI moves
 in E need a decision first.
 
 ### Phase A — Establish ground truth
@@ -637,7 +637,7 @@ claim need rewriting.
 | B2 | Capture the 13 shots listed above with `DISPLAY=:N import -window root` |
 | B3 | Place under `src/figures/simulation/`; remember zh-TW needs one extra `../` |
 
-### Phase C — Part 1b, the concepts (unblocked — start now)
+### Phase C — Part Ib, the concepts (unblocked — start now)
 
 This is the half of the book no external tutorial supplies, and none of it needs
 a running demo.
@@ -659,7 +659,7 @@ timings from A and the screenshots from B.
 
 | | Task | |
 |---|------|---|
-| E1 | **Decide the moves.** Parts 4-6 relocate pages and change published URLs | **done** — the architecture is recorded in [roadmap 13](13-book-chapter-architecture.md), which supersedes the Part 1-6 sketch above: that sketch predates the reorg already on `main` |
+| E1 | **Decide the moves.** Parts IV-VI relocate pages and change published URLs | **done** — the architecture is recorded in [roadmap 13](13-book-chapter-architecture.md), which supersedes the Part I-VI sketch above: that sketch predates the reorg already on `main` |
 | E2 | Move the pages; fix every relative link whose depth changed | roadmap 13, phase 0 |
 | E3 | Rewrite `nav` and `nav_translations` | roadmap 13, phase 0 |
 
@@ -675,7 +675,7 @@ timings from A and the screenshots from B.
 
 ## Open decisions
 
-1. ~~**The Part 4-6 moves.**~~ **Settled** in
+1. ~~**The Part IV-VI moves.**~~ **Settled** in
    [roadmap 13](13-book-chapter-architecture.md). They change published URLs. The site is
    **mike-versioned**, so `0.1/` is frozen and keeps working whatever we do, and
    new work lands under a new version — the moves therefore cost less than an

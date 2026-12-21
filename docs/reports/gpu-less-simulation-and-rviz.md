@@ -2,7 +2,7 @@
 
 Measured 2026-09-13, to decide whether a classroom container can run the book's
 tutorial on laptops that have no NVIDIA GPU. This is the gate for
-[roadmap 11](../roadmap/12-student-container.md); nothing else in that plan is
+roadmap 12 (the container image plan, since moved out of this repository); nothing else in that plan is
 worth building if the answer here is no.
 
 **The answer is yes**, but only after fixing a defect in `just sim planning` and
@@ -20,7 +20,7 @@ changing which RViz config the workshop uses. Both are recorded below.
 
 The VNC display was already on llvmpipe rather than VirtualGL, which makes this
 machine an accurate stand-in for a GPU-less laptop *for rendering*. It is not a
-stand-in for one in CPU terms: 32 threads is four to eight times a student
+stand-in for one in CPU terms: 32 threads is four to eight times a user
 laptop, so **every number here is an upper bound**. A 4-core run is still owed.
 
 ## Defect: `just sim planning` loaded no map at all
@@ -46,7 +46,7 @@ recipe appeared to start:
 | `/map/pointcloud_map` publishers | **0** | 1 |
 | startup summary | 33/34 nodes, 69/70 composables | **34/34, 70/70** |
 
-With no lanelet2 map there is no route graph, so a student cannot set a goal or
+With no lanelet2 map there is no route graph, so a user cannot set a goal or
 plan — the planning simulation is the tutorial's first verification step and it
 could not have worked in a classroom.
 
@@ -130,7 +130,7 @@ where it should. Nothing about the *simulation* needs more than four cores.
 RViz is the part that does not survive: 3 fps with 24 cores and **1 fps with
 four**, both with the map point cloud displayed. That is not a localization
 failure — the matcher does not care whether anything is drawn — but at 1 fps a
-student cannot see the thing the logging simulation exists to show.
+user cannot see the thing the logging simulation exists to show.
 
 ### What the point cloud layer costs, exactly
 
@@ -243,10 +243,10 @@ Two things worth recording from that run:
 
 ## turtlesim and rqt_graph under llvmpipe (2026-09-20)
 
-Measured for Lab 0, which teaches ROS 2 fundamentals on the same image and
-whose only GUI tools are these two. The question was whether the software
+Measured for a ROS 2 getting-started session on the same image, whose only
+GUI tools are these two. The question was whether the software
 renderer -- the floor on every Mac, since Hypervisor.framework exposes no vGPU
--- is good enough for them, since the lab is unusable if it is not.
+-- is good enough for them, since the session is unusable if it is not.
 
 Forced with `LIBGL_ALWAYS_SOFTWARE=1` on the amd64 image, display `:9`:
 
@@ -286,11 +286,11 @@ under the same `linear.x 1.5, angular.z 0.8`, and the grabbed frame shows the
 window, the sprite at that pose and the pen trace of the arc. `rqt_graph`
 renders with `/turtlesim` in the graph.
 
-**Both Lab 0 GUI tools therefore work on Apple Silicon natively, and the
+**Both GUI tools therefore work on Apple Silicon natively, and the
 headless fallback is not needed.**
 
 Do not read across from either FPS figure. 1100 here and 4574 on the amd64
-workstation are both measured on many-core machines; a student laptop has
+workstation are both measured on many-core machines; a user laptop has
 eight. The claim these runs support is the narrow one -- both tools start,
 draw, and stay responsive with no GPU -- and it now holds on both
 architectures.
@@ -306,5 +306,5 @@ since fixed in the image:
 - nothing in the image could grab a frame -- `ffmpeg` and ImageMagick are both
   absent, and either would add ~100 MB to an image fifty people pull. `scrot`
   is installed instead: ~50 KB and no new dependencies, since imlib2 was
-  already there. It also covers Lab 0's own `rqt_graph` screenshot
-  deliverable, which had no tool behind it.
+  already there. It also covers an `rqt_graph` screenshot,
+  which had no tool behind it.

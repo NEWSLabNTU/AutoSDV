@@ -12,7 +12,7 @@ from synthetic_map import make_map
 
 
 def rows(map_dir, direction='cw', boundary=lanelet_check.DEFAULT_BOUNDARY):
-    """The course-strict checks (cw, start boundary) unless told otherwise."""
+    """The loop-strict checks (cw, start boundary) unless told otherwise."""
     return {r.requirement: r for r in lanelet_check.static_checks(map_dir, direction, boundary)}
 
 

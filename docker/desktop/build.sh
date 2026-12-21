@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the desktop (course) image.
+# Build the desktop image.
 #
 #   ./docker/desktop/build.sh                  amd64, tagged autosdv:desktop-dev
 #   TARGET=base ./docker/desktop/build.sh      prereqs only, nothing read from src/
@@ -99,14 +99,14 @@ docker build \
 # THIS IS NOT FREE, which is why it is opt-in:
 #
 #   * one layer means no parallel download and no per-layer resume. A pull that
-#     dies at 90% on classroom wifi restarts from zero. With 50 students on one
+#     dies at 90% on classroom wifi restarts from zero. With 50 users on one
 #     access point that is the difference between a slow morning and a lost one.
 #   * every later rebuild re-pushes the whole image; nothing is shared with the
 #     previous tag.
 #
 # So: flatten for a `docker save` tarball handed out on USB sticks, where size is
 # everything and there is no resume to lose. Leave it off for a Docker Hub tag
-# students pull over a network.
+# users pull over a network.
 echo
 echo "  flattening $TAG (one layer) ..."
 

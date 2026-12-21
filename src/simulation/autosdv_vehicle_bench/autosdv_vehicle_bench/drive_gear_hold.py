@@ -3,7 +3,7 @@
 Autoware's shift_decider commands PARK while /autoware/state is
 WAITING_FOR_ROUTE (park_on_goal: true), and a stack driven by its own
 trajectory publisher never has a route, so the simulated vehicle would never
-leave PARK. The pursuit control component already sets park_on_goal: false, which makes shift_decider echo the reported
+leave PARK. The waypoint control component already sets park_on_goal: false, which makes shift_decider echo the reported
 gear instead; this node makes DRIVE certain regardless of the simulator's
 initial gear.
 

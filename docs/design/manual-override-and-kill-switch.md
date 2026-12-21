@@ -231,7 +231,7 @@ Wheels off the ground, motor battery connected, in this order:
 ## 9. Documentation drift found while specifying this
 
 `AutoSDV-book` `src/guides/vehicle-control/hardware.md` disagrees with the
-vehicle on three numbers, and they should be fixed before students wire
+vehicle on three numbers, and they should be fixed before users wire
 anything from it:
 
 - **I²C bus 1**, where `actuator.yaml` says `i2c_busnum: 7` (and the book's own

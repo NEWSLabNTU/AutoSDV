@@ -3,7 +3,7 @@
 GLIM's dump and its viewer's export carry intensity; Autoware's map loader reads PCD.
 Only the subset those tools emit is supported: PLY ``binary_little_endian`` and
 ``ascii``, PCD ``ascii`` and ``binary``. Compressed PCD is rejected rather than
-half-parsed. (Copied from reflective_pose_core.pointcloud_io, so Lab 3 does not
+half-parsed. (Copied from reflective_pose_core.pointcloud_io, so the map tools do not
 depend on the reflective-board packages.)
 """
 

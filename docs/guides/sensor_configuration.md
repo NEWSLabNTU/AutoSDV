@@ -160,7 +160,7 @@ ros2 topic echo /sensing/gnss/ublox/rxmrtcm         # RTCM reception status
 
 - **No RTCM data**: Check internet connection and e-GNSS credentials
 - **Poor accuracy**: Ensure clear sky view (avoid buildings/trees)
-- **Recommended location**: Open areas like NTU College of Social Sciences
+- **Recommended location**: Open areas like the College of Social Sciences (COSS)
 
 ## Indoor Operation (No GPS)
 
@@ -187,6 +187,6 @@ just launch  # cuda_ndt is the default pose_source
 ```
 
 - CUDA-accelerated NDT (1.3-1.6x faster, 57% less CPU on Jetson)
-- Tuned for VLP-32C LiDAR on COSS map (NTU Campus)
+- Tuned for VLP-32C LiDAR on COSS map (university campus)
 - Resolution: 2.0m, Score threshold: 2.2, Voxel size: 0.5m, Points: 3000
 - See `docs/research/localization/ndt_parameter_tuning_coss_map.md` for tuning details

@@ -1,10 +1,10 @@
-// The field, offline: from a GLIM scan of COSS to the race planner's course file.
+// The field, offline: from a GLIM scan of COSS to the race planner's track file.
 // Spec: docs/superpowers/specs/2026-11-12-autoware-drift-integration-design.md ("Field model")
 // Render: typst compile --format svg field.typ
 #import "style.typ": *
 #show: page-setup
 
-#align(center, text(size: 13pt, weight: "bold")[The field, offline: COSS scan → course file])
+#align(center, text(size: 13pt, weight: "bold")[The field, offline: COSS scan → track file])
 #v(4pt)
 
 #diagram(
@@ -28,12 +28,12 @@
   bx((5.6, 2.4), title[skidpad runs][per surface], c-sdv, s-sdv, <skid>, w: 30mm, new: true),
   file((5.6, 3.5), [surface classes \ #text(size: 8pt, fill: dim)[`mu`, sliding, peak slips]], <surf>, w: 34mm, new: true),
 
-  // ── course ─────────────────────────────────────────────────────────────
-  bx((2.4, 3.6), title[`just race course`][calls `Track.from_lanelet2`], c-sdv, s-sdv, <course>, w: 40mm, new: true),
+  // ── track ─────────────────────────────────────────────────────────────
+  bx((2.4, 3.6), title[`just race track`][calls `Track.from_lanelet2`], c-sdv, s-sdv, <trackgen>, w: 40mm, new: true),
   bx((2.4, 4.8), title[`Track.from_lanelet2`][centreline at 0.05 m, smoothed ≈ 0.2 m \ widths = min(lanelet bound, grid clearance) − margin \ z and grade from the ground fit · `mu` per class], c-race, s-race, <track>, w: 70mm, new: true),
-  file((2.4, 6.0), [COSS course file \ #text(size: 8pt, fill: dim)[s, x, y, z, ψ, κ, w#sub[left], w#sub[right], μ, closed]], <cfile>, w: 56mm, new: true),
+  file((2.4, 6.0), [COSS track file \ #text(size: 8pt, fill: dim)[s, x, y, z, ψ, κ, w#sub[left], w#sub[right], μ, closed]], <cfile>, w: 56mm, new: true),
   bx((0.4, 7.1), title[`just race check`][closed · widths ≥ car + margins \ κ within the lock · inside free space], c-sdv, s-sdv, <check>, w: 46mm, new: true),
-  bx((4.4, 7.1), title[race_planner][L0 plan (optional) · on the car: \ L1 re-plans from the course file], c-race, s-race, <rp>, w: 46mm),
+  bx((4.4, 7.1), title[race_planner][L0 plan (optional) · on the car: \ L1 re-plans from the track file], c-race, s-race, <rp>, w: 46mm),
 
   // ── edges ──────────────────────────────────────────────────────────────
   edge(<rec>, <glim>, "-|>", topic[bag]),
@@ -46,11 +46,11 @@
   edge(<pcd>, (4.0, 0.6), (0, 0.6), <vmb>, "-|>", topic[drawn over the cloud], label-pos: 0.6, label-side: right),
   edge(<vmb>, <osm>, "-|>"),
   edge(<skid>, <surf>, "-|>"),
-  edge(<osm>, (0, 3.6), <course>, "-|>"),
-  edge(<grid>, <course>, "-|>"),
+  edge(<osm>, (0, 3.6), <trackgen>, "-|>"),
+  edge(<grid>, <trackgen>, "-|>"),
   edge(<ground>, (6.6, 1.2), (6.6, 4.8), <track>, "-|>", topic[ground z], label-pos: 0.5, label-side: left),
-  edge(<surf>, (5.6, 3.6), <course>, "-|>"),
-  edge(<course>, <track>, "-|>"),
+  edge(<surf>, (5.6, 3.6), <trackgen>, "-|>"),
+  edge(<trackgen>, <track>, "-|>"),
   edge(<track>, <cfile>, "-|>"),
   edge(<cfile>, <check>, "-|>"),
   edge(<cfile>, <rp>, "-|>"),

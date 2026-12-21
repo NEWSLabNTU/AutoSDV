@@ -50,7 +50,7 @@ constant (for example `axle.py`'s `SMOOTH`) is changed on a scratch branch.
 
 Planner, headless, on its own plant (`sim.Plant`), with a provisional small-car spec
 (car A's twin spec with `drive_axle: rear`, locked differential assumed, mass 5 kg), on a
-lap of a COSS-sized course (a scaled swb course is enough before phase 3).
+lap of a COSS-sized track (a scaled swb track is enough before phase 3).
 
 Load, in the order the spec's fallbacks need:
 1. AutoSDV's stack on the Orin as a race would run it: cuda_ndt localization and the

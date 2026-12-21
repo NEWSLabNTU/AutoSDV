@@ -13,7 +13,7 @@
 # limitations under the License.
 
 
-# Topic rate monitors for the coach-pursuit lab (Lab 2), without the
+# Topic rate monitors for the waypoint follower, without the
 # component_state_monitor's StateMonitor.
 #
 # autoware_component_state_monitor's component_state_monitor.launch.py does two
@@ -22,13 +22,13 @@
 # per-module ModeChangeAvailable on
 # /system/component_state_monitor/component/{launch,autonomous}/<module>. In
 # Autoware 1.5.0 the only reader of those is the ADAPI AutowareStateNode
-# (/autoware/state), which the lab API component does not run. The rate
-# monitors are what the lab needs: the diagnostic graph reads their
+# (/autoware/state), which the waypoint API component does not run. The rate
+# monitors are what the stack needs: the diagnostic graph reads their
 # diagnostics directly, by node name.
 #
 # This is that launch file minus StateMonitor. Same topic list format, same
 # container name and namespace, same monitor node names and diag names, so
-# autosdv-pursuit-main.yaml resolves unchanged. Re-fork from
+# waypoint-follower-main.yaml resolves unchanged. Re-fork from
 # component_state_monitor.launch.py when the Autoware version changes.
 from pathlib import Path
 

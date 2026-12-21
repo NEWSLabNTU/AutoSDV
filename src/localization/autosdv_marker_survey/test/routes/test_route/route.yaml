@@ -1,6 +1,6 @@
 # A route for the alignment tests: a start box at the origin, a straight first
-# leg along x, and four boards around it (the layout of Lab 2's lab2_uturn,
-# copied so that these tests need no Lab 2 package).
+# leg along x, and four boards around it (the layout of a U-turn route,
+# copied so that these tests need no route package).
 path: path.csv
 closed: false
 laps: 1

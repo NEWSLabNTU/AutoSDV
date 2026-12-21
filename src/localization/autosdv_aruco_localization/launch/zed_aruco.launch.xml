@@ -4,7 +4,7 @@
   ArUco and the IMU, with depth, tracking and detection off
   (config/zed_aruco.yaml).
 
-  The ArUco stacks (aruco-map check and align, Lab 2's waypoint stack) run
+  The ArUco stacks (aruco-map check and align, the waypoint stack) run
   the sensor kit with its drivers off and camera_model:=zedxm,
   so the kit contributes the camera's URDF frames and the left camera to IMU
   edge (zed_tf_only.launch.xml) but no driver; this file is the only ZED

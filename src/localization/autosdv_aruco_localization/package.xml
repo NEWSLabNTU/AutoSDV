@@ -9,7 +9,7 @@
     the ZED, Autoware's AR-tag localizer and EKF, start_pose_init, the
     localization check (loc_check) and the camera check, and two stand-ins for
     the camera (mock_aruco_camera, virtual_marker_localizer) for testing
-    without a car. Lab-independent: autosdv_marker_survey writes its maps, and
+    without a car. Route-independent: autosdv_marker_survey writes its maps, and
     the waypoint follower (autosdv_waypoint_follower) builds on it.
   </description>
   <maintainer email="jerry73204@gmail.com">aeon</maintainer>

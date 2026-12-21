@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install GLIM (LiDAR-IMU mapping) from koide3's PPA, for `just lab3 map`.
+# Install GLIM (LiDAR-IMU mapping) from koide3's PPA, for `just map glim` and `just bag map`.
 #
 # Two variants, and they do not coexist -- the CUDA packages conflict with the
 # CPU ones of the same name:

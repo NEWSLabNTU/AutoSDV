@@ -2,7 +2,7 @@
 
 **Status:** planned. **Needs:** phase 3. Uses phase 2's measured specs once they exist.
 
-[← Phase 3](3-scale-and-course.md) · [Overview](README.md) · [Phase 5 →](5-cameras-and-estimator.md)
+[← Phase 3](3-scale-and-track.md) · [Overview](README.md) · [Phase 5 →](5-cameras-and-estimator.md)
 
 ## Goal
 
@@ -25,7 +25,7 @@ world — under the speed cap, with the true state standing in for the estimator
 - **4.4 Estimator, stage zero**: `race_estimator` relays the simulator's truth
   (`/localization/kinematic_state`) as `/race/state`, with the CoM offset from `base_link`.
   The filter is phase 5's.
-- **4.5 `race_launch`**: a generic `race.launch.xml` taking course, spec, scale and cap.
+- **4.5 `race_launch`**: a generic `race.launch.xml` taking track, spec, scale and cap.
 - Builds skip themselves without CasADi or acados.
 
 ## AutoSDV
@@ -33,7 +33,7 @@ world — under the speed cap, with the true state standing in for the estimator
 - **4.6 Race launch** on `waypoint_follow.launch.xml`'s pattern: AutoSDV's vehicle stack,
   the gate with `vel_lim` = cap + margin, operation modes, MRM,
   `launch_trajectory_follower:=false`, the race nodes, and an `autosdv-race-main.yaml`
-  diagnostic graph (overspeed and leaving the course corridor as faults).
+  diagnostic graph (overspeed and leaving the track corridor as faults).
 - **4.7 Laps past the route's goal.** Find what Autoware does on route ARRIVED (route state,
   operation mode, anything that stops the car) with a test run; then keep it from ending
   the race (for example a goal the planner never reaches, or a route reset each lap), and
@@ -41,15 +41,15 @@ world — under the speed cap, with the true state standing in for the estimator
 - **4.8 `speed_cap:=`** sets the planner's `v_max`, the published `VelocityLimit` and the
   gate's `vel_lim` (the vehicle interface's guard joins in phase 6).
 - **4.9 `just race sim`**: the RC simulator in race mode, reading the car's
-  `vehicle_spec.yaml` passed explicitly (the lab default stays as released); the
+  `vehicle_spec.yaml` passed explicitly (the default stays as released); the
   simulator's plant must agree with the spec's model where both have the quantity.
 - **4.10 `just race twin`**: car A's twin (rear-drive spec from phase 2) on the COSS Isaac
   world, domain 47, as `just twin` runs it.
 
 ## Exit
 
-- On the RC sim and on the twin: ten consecutive laps of the COSS course at a cap of
+- On the RC sim and on the twin: ten consecutive laps of the COSS track at a cap of
   1.5 m/s, without a stop at the route's goal, never over the cap, no MRM.
-- Lab 2 Part 1's grader and Lab 3's `sim_lap.py` give the same results as before the phase;
+- the RC simulator's headless runs give the same results as before the phase;
   `just test` passes.
 - Lap times and tracking error against the offline plan, in the phase's report.

@@ -31,7 +31,7 @@
 # Works on Windows PowerShell 5.1 (what Windows ships) and on PowerShell 7.x.
 # See the $ErrorActionPreference note below before changing it back: the two
 # disagree about what a native command's stderr means, and 5.1 is the one
-# students have.
+# users have.
 
 [CmdletBinding()]
 param(
@@ -47,11 +47,11 @@ param(
 #
 # Windows PowerShell 5.1 turns a native command's stderr into a TERMINATING
 # NativeCommandError when $ErrorActionPreference is 'Stop'. Every `docker ... 
-# 2>$null` below writes to stderr as a matter of course -- `docker inspect` on a
+# 2>$null` below writes to stderr routinely -- `docker inspect` on a
 # container that does not exist yet is the FIRST run, every time -- so the
 # script died there instead of reading the non-zero exit code it was asking
 # for. PowerShell 7 dropped that behaviour, so the script tested clean on 7.x
-# and failed for every student on a stock Windows box.
+# and failed for every user on a stock Windows box.
 #
 # Nothing is lost: every native call here checks $LASTEXITCODE itself, which is
 # what actually reports docker's failures. Cmdlet failures that must stop are
@@ -81,7 +81,7 @@ if (-not $Repo) {
 }
 
 # What gets mounted at /workspace: the repository by default, because that is
-# what a student cloned and what their editor has open.
+# what a user cloned and what their editor has open.
 #
 # Resolved to a full path, because `docker run -v` reads a relative path as a
 # VOLUME NAME rather than a directory -- `-Workspace ..\labs` would silently
@@ -109,14 +109,14 @@ function Format-MountPath($p) {
 # as whatever user the image declares -- root -- however carefully the
 # entrypoint reconciled HOST_UID on startup. That is the two-terminal
 # workflow's every second shell, so left alone a colcon build or a recorded bag
-# from it lands root-owned in the student's own checkout.
+# from it lands root-owned in the user's own checkout.
 #
 # 1000 to match what this script passes as HOST_UID, for the reason given at
 # the `docker run` below: PowerShell has no `id`.
 #
 # Asked, not assumed. An image without the UID-reconciling entrypoint has no
 # passwd entry for 1000, and `docker exec -u` against one gives a shell that
-# greets the student with "I have no name!", cannot write its home directory,
+# greets the user with "I have no name!", cannot write its home directory,
 # and fails at ~/.ros logging. Where the entry exists we use it; where it does
 # not, this behaves exactly as it did before.
 function Get-ExecUserArgs {
@@ -141,11 +141,11 @@ function Get-ExecUserArgs {
 
 # A MOUNT CANNOT BE ADDED TO A CONTAINER THAT ALREADY EXISTS -- not to a
 # running one, and not to a stopped one either, because the mount list is fixed
-# when the container is CREATED. A student who started theirs before
+# when the container is CREATED. A user who started theirs before
 # /workspace existed -- yesterday, or with an older copy of this script --
 # reaches it every day afterwards and finds no /workspace, with nothing to say
 # why: `cd /workspace` reports only "No such file or directory", which reads as
-# a mistake in the handout rather than as a stale container.
+# a mistake in the instructions rather than as a stale container.
 #
 # Reported, not repaired. Recreating the container silently is the one thing
 # not to do here: anything installed or left in the home directory inside it
@@ -212,7 +212,7 @@ function Show-PortHelp {
 #
 # `cd /opt/AutoSDV` is conditional because only :sim carries a prebuilt
 # workspace (:desktop and :base do not). Sourcing an install/setup.bash that is not there prints
-# "No such file or directory" on every shell the student opens, which reads as
+# "No such file or directory" on every shell the user opens, which reads as
 # a broken image rather than as a different image.
 #
 # And on that path NOTHING under /workspace is sourced, deliberately. A
@@ -331,7 +331,7 @@ if ($LASTEXITCODE -eq 0) {
     # anywhere. Images built after this was found already set it.
     #
     # TWO mounts, and the data one is not redundant. /workspace is the
-    # student's checkout, where their own work lives; the data mount stays
+    # user's checkout, where their own work lives; the data mount stays
     # because :sim's prebuilt workspace IS /opt/AutoSDV, and mounting the
     # checkout over it would shadow the prebuilt install/ and break the
     # `source install/setup.bash` every shell here does.

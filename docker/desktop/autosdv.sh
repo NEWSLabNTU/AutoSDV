@@ -94,7 +94,7 @@ done
 REPO="$(cd -P "$(dirname "$_src")/../.." && pwd)"
 
 # What gets mounted at /workspace. The repository by default, because that is
-# what a student cloned and what their editor has open.
+# what a user cloned and what their editor has open.
 #
 # Resolved to an absolute path here: `docker run -v` takes a relative path as a
 # VOLUME NAME rather than a directory, so `--workspace ../labs` would silently
@@ -111,7 +111,7 @@ say() { printf '  %s\n' "$*"; }
 # Docker's own message for this is "Bind for 0.0.0.0:6080 failed: port is
 # already allocated", which names neither what wanted the port nor how to move
 # it. On a laptop that is usually another copy of this container, or whatever
-# else the student happens to be running.
+# else the user happens to be running.
 port_help() {
     cat >&2 <<EOF
 
@@ -141,14 +141,14 @@ EOF
 #
 # `cd /opt/AutoSDV` is conditional because only :sim carries a prebuilt
 # workspace (:desktop and :base do not). Sourcing an install/setup.bash that is not there prints
-# "No such file or directory" on every shell the student opens, which reads as
+# "No such file or directory" on every shell the user opens, which reads as
 # a broken image rather than as a different image.
 #
 # And on that path NOTHING under /workspace is sourced, deliberately. A
 # checkout that was ever built on the host has an install/setup.bash whose
 # paths are the HOST's, so sourcing it greets every shell with
 #   not found: "/opt/ros/humble/local_setup.bash"
-# from inside a container where ROS is installed and fine. The student builds
+# from inside a container where ROS is installed and fine. The user builds
 # and sources their own workspace; the launcher does not guess at one.
 ENTER='
 if [ -f /opt/AutoSDV/install/setup.bash ]; then
@@ -178,11 +178,11 @@ exec bash'
 
 # A MOUNT CANNOT BE ADDED TO A CONTAINER THAT ALREADY EXISTS -- not to a
 # running one, and not to a stopped one either, because the mount list is fixed
-# when the container is CREATED. A student who started theirs before
+# when the container is CREATED. A user who started theirs before
 # /workspace existed -- yesterday, or with an older copy of this script --
 # reaches it every day afterwards and finds no /workspace, with nothing to say
 # why: `cd /workspace` reports only "No such file or directory", which reads as
-# a mistake in the handout rather than as a stale container.
+# a mistake in the instructions rather than as a stale container.
 #
 # Reported, not repaired. Recreating the container silently is the one thing
 # not to do here: anything installed or left in $HOME inside it goes with it,
@@ -235,13 +235,13 @@ EOF
 # entrypoint reconciled HOST_UID and dropped to `autosdv` on startup. And every
 # shell this script opens is a `docker exec`, including the second terminal the
 # workshop's own two-terminal workflow needs. Left alone, a colcon build or a
-# recorded bag from one of them is root-owned inside the student's own
+# recorded bag from one of them is root-owned inside the user's own
 # checkout, which is the exact symptom the UID matching exists to prevent:
 # `git status` on the host then refuses with "detected dubious ownership".
 #
 # Asked, not assumed. An older image has no `autosdv` account reconciled to
 # this host's UID, and `docker exec -u` against one gives a shell that greets
-# the student with "I have no name!", cannot write $HOME, and fails at ~/.ros
+# the user with "I have no name!", cannot write $HOME, and fails at ~/.ros
 # logging. Where the passwd entry exists we use it; where it does not, this is
 # byte-identical to before.
 EXEC_USER=()
@@ -270,7 +270,7 @@ set_exec_user() {
     # `-u autosdv` by name would also carry the home, but it fails outright on
     # any image published before that account existed -- "unable to find user
     # autosdv: no matching entries in passwd file" -- and those are the images
-    # students already have.
+    # users already have.
     home="$(printf '%s' "$entry" | cut -d: -f6)"
     if [ -n "$home" ]; then
         EXEC_USER+=(-e "HOME=$home")
@@ -310,7 +310,7 @@ EOF
 # --- already up?  then this is just another terminal -------------------------
 if [ "$(docker inspect -f '{{.State.Running}}' "$NAME" 2>/dev/null || echo false)" = "true" ]; then
     # Report the port the container was actually started on, not the default
-    # this invocation happens to carry: a student who started it with
+    # this invocation happens to carry: a user who started it with
     # AUTOSDV_PORT=6081 and then runs the script plainly would otherwise be
     # sent to a URL that serves nothing.
     running_port="$(docker inspect \
@@ -434,7 +434,7 @@ EOF
     # working and costs nothing.
     #
     # TWO mounts, and the data one is not redundant. /workspace is the
-    # student's checkout, where their own work lives; the data mount stays
+    # user's checkout, where their own work lives; the data mount stays
     # because :sim's prebuilt workspace IS /opt/AutoSDV, and mounting the
     # checkout over it would shadow the prebuilt install/ and break the
     # `source install/setup.bash` every shell here does. So the map and the
@@ -442,7 +442,7 @@ EOF
     # stays the image's.
     #
     # HOST_UID/HOST_GID are read by the entrypoint, which usermods the built-in
-    # user to match before dropping privileges. Without them a Linux student's
+    # user to match before dropping privileges. Without them a Linux user's
     # build/, install/, log/ and recorded bags land root-owned inside their own
     # checkout and `git status` refuses with "detected dubious ownership".
     # macOS (VirtioFS) and Windows (drvfs) map ownership anyway, so there this

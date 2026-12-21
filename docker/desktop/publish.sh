@@ -5,7 +5,7 @@
 #   on the arm64 server:        ./docker/desktop/publish.sh push
 #   on either, once both exist: ./docker/desktop/publish.sh link
 #
-# A student then types the same thing on every platform:
+# A user then types the same thing on every platform:
 #
 #   docker pull jerry73204/autosdv:desktop
 #
@@ -38,8 +38,8 @@
 # --- :sim, the frozen prebuilt image ----------------------------------------
 #
 # jerry73204/autosdv:sim is the desktop image as it was before 2026-09-24: base
-# plus /opt/AutoSDV built in. It exists for the optional Lab 0 simulation
-# appendix and the TA's live demo, which want a running simulation without a
+# plus /opt/AutoSDV built in. It exists for a quick simulation
+# walkthrough and a live demo, which want a running simulation without a
 # build. It was NOT rebuilt: it is the old per-architecture :desktop images
 # re-pointed under a new name, registry-side, by digest --
 #
@@ -123,7 +123,7 @@ cmd_push() {
     esac
 
     # A flattened image is a single layer, and a single layer is the wrong shape
-    # for a tag students pull: no parallel download, and a pull that dies at 90%
+    # for a tag users pull: no parallel download, and a pull that dies at 90%
     # on shared wifi restarts from zero rather than resuming a layer. FLATTEN=1
     # exists for a `docker save` tarball handed out on USB sticks.
     if [ "$layers" -le 1 ]; then
@@ -132,7 +132,7 @@ cmd_push() {
   error: '$local_image' has $layers layer(s) -- it looks flattened.
 
   Do not publish a flattened image to a registry. One layer means the pull
-  cannot download in parallel and cannot resume: a student whose pull dies at
+  cannot download in parallel and cannot resume: a user whose pull dies at
   90% starts again from nothing, and with 50 of them on one access point that
   is the difference between a slow morning and a lost one.
 
@@ -198,7 +198,7 @@ cmd_link() {
 
       no matching manifest for linux/<arch> in the manifest list entries
 
-  This is a fine state to ship in -- publish amd64 first so most students can
+  This is a fine state to ship in -- publish amd64 first so most users can
   start, then re-run 'link' when the arm64 build lands. The tag updates in
   place and nobody has to change what they type.
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Start the desktop, then hand over to the command.
 #
-# The whole point of this file is that the student's run command is the same on
+# The whole point of this file is that the user's run command is the same on
 # every host. What differs between hosts is which renderer is reachable, and
 # that is decided here rather than in the instructions.
 
@@ -24,10 +24,10 @@ HOST_GID="${HOST_GID:-1000}"
 say() { printf '  %s\n' "$*"; }
 
 # --- who the container runs as ----------------------------------------------
-# Everything the student creates through this container -- colcon's build/,
+# Everything the user creates through this container -- colcon's build/,
 # install/ and log/, a recorded rosbag, a file their editor did not make -- is
 # written into a bind mount that belongs to their own account on the host. A
-# container that writes as root leaves those root-owned inside the student's own
+# container that writes as root leaves those root-owned inside the user's own
 # git checkout: their editor cannot save, `rm -rf build` needs sudo, and git
 # refuses outright with
 #
@@ -84,7 +84,7 @@ reconcile_user() {
     # needs none (/etc/sudoers.d/autosdv is NOPASSWD), but a LOCKED password
     # also blocks `su - autosdv`, and anything that prompts gets a password
     # that cannot be satisfied -- in a container whose whole point is that the
-    # student is root-capable on demand.
+    # user is root-capable on demand.
     #
     # This is a disposable single-user development container: it exposes only
     # the noVNC port, whose VNC server already runs with SecurityTypes None,
@@ -98,9 +98,9 @@ reconcile_user() {
 # ROS 2 for every shell, not just the one the launcher opens.
 #
 # The entrypoint sources Autoware and the workspace into ITS OWN shell and then
-# execs, so only that process tree has `ros2`. Everything else a student can
+# execs, so only that process tree has `ros2`. Everything else a user can
 # plausibly open has nothing: a terminal started from the noVNC desktop -- which
-# the handout tells them to open -- a plain `docker exec`, or anything launched
+# the README tells them to open -- a plain `docker exec`, or anything launched
 # by the window manager. `ros2: command not found` in a container whose entire
 # purpose is ROS 2 reads as a broken image, and the obvious guess (`source
 # install/setup.bash`) is about the workspace overlay, not about ROS being
@@ -118,7 +118,7 @@ publish_ros_env() {
     } > /etc/profile.d/autosdv-ros.sh
     chmod 0644 /etc/profile.d/autosdv-ros.sh
 
-    # Same reason as the display file: the shell a student actually gets is
+    # Same reason as the display file: the shell a user actually gets is
     # interactive and NOT a login shell, so /etc/profile.d alone would miss it.
     if ! grep -q autosdv-ros /etc/bash.bashrc 2>/dev/null; then
         printf '\n[ -f /etc/profile.d/autosdv-ros.sh ] && . /etc/profile.d/autosdv-ros.sh\n' \
@@ -192,7 +192,7 @@ enable_loopback_multicast() {
 }
 
 # --- pick a renderer --------------------------------------------------------
-# Reports what it chose, so a student asking for help can say which path they
+# Reports what it chose, so a user asking for help can say which path they
 # are on rather than describing the symptom.
 select_renderer() {
     if [ -e /dev/dxg ]; then
@@ -255,7 +255,7 @@ export XAUTHORITY="${auth}"
 EOF
     chmod 0644 /etc/profile.d/autosdv-display.sh
 
-    # /etc/profile.d is read by LOGIN shells only, and the shell a student
+    # /etc/profile.d is read by LOGIN shells only, and the shell a user
     # actually gets is not one: autosdv.sh runs `docker exec ... bash -c`,
     # whose last act is `exec bash` -- interactive, non-login, which reads
     # /etc/bash.bashrc instead. Without this line the second terminal has the
@@ -326,7 +326,7 @@ echo
 # The overlay is conditional because the `base` target ships no built
 # workspace -- that is the whole point of it. Sourcing a file that is not there
 # under `set -e` would kill the container at startup with a message about a
-# path, which tells a student nothing about which image they are running.
+# path, which tells a user nothing about which image they are running.
 set +u
 source /opt/autoware/1.5.0/setup.bash
 if [ -f "${AUTOSDV_HOME}/install/setup.bash" ]; then

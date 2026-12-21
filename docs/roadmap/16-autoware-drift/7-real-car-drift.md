@@ -20,8 +20,8 @@ bounds the sideslip a drift can hold.
   current model cannot express it.
 - **7.3 Small-car drift data**: rebuild the corner library and drift maps for the small-car
   profile (the bundled ones are drift_mustang's), on the twin.
-- **7.4 On the twin**: planned drifts on the COSS course; spin detection exercised (an MRM
-  fault, the car stops inside the course).
+- **7.4 On the twin**: planned drifts on the COSS track; spin detection exercised (an MRM
+  fault, the car stops inside the track).
 - **7.5 On the car**: car A at a low cap, one corner first, with the procedure of phase 6;
   then the lap; then B and C.
 

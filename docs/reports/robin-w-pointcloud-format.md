@@ -16,7 +16,7 @@ driver's writer, `seyond_lidar_ros/src/driver/ros2_driver_adapter.hpp`
 Both use the same point layout. The driver publishes with
 `rclcpp::SensorDataQoS()` (best effort, keep last 5). The concatenated cloud is
 the raw one transformed into `base_link`, unfiltered on the default CPU backend.
-NDT, perception and GLIM (`just bag map`, `just lab3 map`) all read it.
+NDT, perception and GLIM (`just bag map`, `just map glim`) all read it.
 
 ## Message
 

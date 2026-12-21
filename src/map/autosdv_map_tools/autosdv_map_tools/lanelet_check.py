@@ -18,7 +18,7 @@ Without --start-boundary the same measurement is printed as a hint. The single-g
 lap it is about: the goal, about 1.0 m behind the start, must fall in the lanelet BEFORE the
 start's: with goal and start in one lanelet Autoware routes the 1 m behind the car, and
 with the boundary too close behind the car the planner's look-behind finds the goal and
-cuts the path there (the TA simulation: 0.14 and 0.25 m past did not move, 0.62 m did).
+cuts the path there (the operator simulation: 0.14 and 0.25 m past did not move, 0.62 m did).
 So the boundary goes 0.4-0.6 m behind the start mark and the goal about 1.0 m behind
 it, 0.4-0.6 m into the previous lanelet. A hint below the table says where the
 boundary and the goal fall, and which way the loop leaves the start mark (the direction
@@ -45,7 +45,7 @@ GOAL_BEHIND = 1.0     # m: the run's 2D Goal Pose behind the start (0.7 m was un
 # 0.5 m past it drove; 0.2 m before it did not move)
 GOAL_CLEAR = 0.4  # the spec: a 0.4-0.6 m boundary with the goal 1.0 m behind
 ORIGIN_OFF_LOOP = 1.0  # m from the centreline: the recording did not start on the loop
-# m behind the origin: the start boundary. Below 0.4 the TA simulation did not move (0.14,
+# m behind the origin: the start boundary. Below 0.4 the operator simulation did not move (0.14,
 # 0.25 m); above 0.6 the 1.0 m goal falls within 0.4 m of the boundary, the failing class
 # (0.2 m before it did not move).
 BOUNDARY_MIN, BOUNDARY_MAX = 0.4, 0.6

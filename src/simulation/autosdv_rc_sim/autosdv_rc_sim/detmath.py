@@ -1,6 +1,6 @@
 """Transcendental functions from IEEE-754 basic arithmetic only.
 
-Grading must be bit-identical on any machine. CPython's + - * / and
+A headless run must be bit-identical on any machine. CPython's + - * / and
 math.sqrt are correctly rounded, so they are. math.sin, math.atan, math.exp and
 float ** call the platform libm, which glibc dispatches per CPU (FMA and
 non-FMA variants), so their last bit can differ between two laptops. Every

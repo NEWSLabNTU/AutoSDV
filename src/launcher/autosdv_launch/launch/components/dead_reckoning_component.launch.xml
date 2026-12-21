@@ -18,11 +18,9 @@
 
   The pose drifts, without bound, and that is acceptable for its intended
   consumers: the gate reads only header.stamp and twist.twist.linear.x, and
-  nothing in the lab this was written for is referenced to a global frame. It
+  nothing in the stack this was written for is referenced to a global frame. It
   is NOT a substitute for localization for anything that navigates a map.
 
-  Design and the measurements behind those claims:
-  docs/design/coach-cruise-lab.md
 -->
 <launch>
   <arg name="velocity_topic" default="/vehicle/status/velocity_status"

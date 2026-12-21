@@ -1,4 +1,4 @@
-# Phase 3: Scale and course
+# Phase 3: Scale and track
 
 **Status:** planned. **Needs:** phase 1 (submodule, regression gate, benchmark). Uses phase
 2's specs as they arrive; car A's provisional spec until then.
@@ -8,7 +8,7 @@
 ## Goal
 
 The planner can plan for a 1/10 car on the COSS field: its full-size constants come from a
-scale configuration, it honours a speed cap, and it reads a course built from AutoSDV's
+scale configuration, it honours a speed cap, and it reads a track built from AutoSDV's
 lanelet2 map and GLIM scan. Proven offline: a plan around the COSS loop, plotted on the map.
 
 ## autoware-drift (generic; each change behind the regression gate)
@@ -18,9 +18,9 @@ lanelet2 map and GLIM scan. Proven offline: a plan around the COSS loop, plotted
   `car.py` wheel mass 20 kg, and the distances in `modes`, `multistart`, `live`). Defaults
   are today's values; `just regress check` passes unchanged.
 - **3.2 `v_max`.** A planner parameter bounding vx in L1's window (`window.py`), the L0/QSS
-  ceiling and `live.py`'s ceiling, and the tracker. Test: on a course where the
+  ceiling and `live.py`'s ceiling, and the tracker. Test: on a track where the
   unconstrained plan exceeds it, no planned or tracked speed does.
-- **3.3 `Track.from_lanelet2(osm, lanelet_ids, grid=None, surfaces=None)`** and a course file
+- **3.3 `Track.from_lanelet2(osm, lanelet_ids, grid=None, surfaces=None)`** and a track file
   reader/writer. Centreline resampled at 0.05 m, smoothed over ≈ 0.2 m, ψ and κ by central
   differences; each side's width the lesser of the lanelet bound and the grid's clearance,
   less a margin; z and grade from a ground surface; `mu` per lanelet `surface` class.
@@ -40,8 +40,8 @@ lanelet2 map and GLIM scan. Proven offline: a plan around the COSS loop, plotted
   `drift_losses.json`) are switched off in it.
 - **3.7 Surface classes** file: COSS paving's `mu`, `sliding` and peak slips from phase 2's
   skidpad (provisional literature values, tagged, until then).
-- **3.8 The COSS course.** Choose the loop (the 495 m cycle or a shorter sub-loop; builder's
-  call) and its start; `just race course` writes the course file from
+- **3.8 The COSS track.** Choose the loop (the 495 m cycle or a shorter sub-loop; builder's
+  call) and its start; `just race track` writes the track file from
   `data/COSS-map-planning` (lanelet2 map, the loop's ids, the occupancy grid, the PCD's
   ground fit); `just race check` checks it: closed, widths ≥ car width + margins, κ within
   the 20° lock, every station inside the grid's free space; it reports the narrow spots
@@ -52,7 +52,7 @@ lanelet2 map and GLIM scan. Proven offline: a plan around the COSS loop, plotted
 ## Exit
 
 - autoware-drift's `main` has the scale configuration, `v_max`, `Track.from_lanelet2` and
-  the course format; `just regress check` passes.
-- The COSS course file passes `just race check`.
+  the track format; `just regress check` passes.
+- The COSS track file passes `just race check`.
 - An offline plan for car A at a cap of 1.5 m/s, plotted on the map, stays inside the
-  course and under the cap; the plot is in the phase's report.
+  track and under the cap; the plot is in the phase's report.
