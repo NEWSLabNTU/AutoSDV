@@ -325,7 +325,7 @@ just map downsample <cloud> <map_dir> --voxel 0.1
 just map check-lanelet <map_dir>         # lanelet2 loop, speed limits (--direction, --start-boundary opt-in)
 just map lanelet-speed <map_dir>         # list/set per-lanelet speed limits
 just map replay car_b <map_dir> <bag>    # logging sim + localization_preset:=indoor pose_source:=ndt, then localization_report
-just sim rc map:=<map_dir> planning_profile:=rc   # drive the map's loop in the RC simulator
+just sim rc map:=<map_dir>   # drive the map's loop in the RC simulator
 just launch "vehicle_id:=car_b map_path:=<map_dir> localization_preset:=indoor pose_source:=ndt use_ntrip:=false"
 ```
 Package `src/map/autosdv_map_tools`; the indoor NDT and filter files are
@@ -886,10 +886,16 @@ ndt_param_file:=FILE   # built-in NDT's parameters
 cuda_ndt_param_file:=FILE  # CUDA NDT's (empty: cuda_scan_matcher.param.yaml); an Autoware-format file works
 ```
 
-#### Planning and control profiles
+#### RC planning values follow vehicle_model
+The RC car's planning changes (no reversing pull-outs, no start planner, 0.5 m path
+interval, curvature 1.2, ...) live in
+`autosdv_vehicle_description/config/planning/...`, at the stock file's sub-path, and
+apply whenever `vehicle_model:=autosdv_vehicle` (every car, `sim`, `twin`, `just sim
+rc`); `vehicle_model:=sample_vehicle` gets Autoware's stock values. One helper,
+`autosdv_launch/vehicle_param.py`, resolves each path; launches reach it by including
+`launch/vehicle_param.launch.py`, not through `$(eval)`, because play_launch evaluates
+`$(eval)` without `__import__`. Control uses stock values.
 ```bash
-planning_profile:=rc   # config/planning_rc/: the RC car's planning changes, plus Lab 3's tunable copies
-control_profile:=rc    # config/control_rc/ (MPC, AEB, control validator, lane departure); follows planning_profile
 # pose_source_package defaults to "auto" and is derived from pose_source
 # (cuda_ndt -> cuda_ndt_matcher_launch, otherwise built-in NDT). Set it
 # explicitly only to plug in a third-party estimator. See

@@ -117,9 +117,9 @@ the clock handshake, 0.03-0.05 m past with it). The speed loop runs in lockstep 
 Autoware still races within a tick, so results are close to, but not exactly,
 the graded run.
 
-`planning_profile:=rc` swaps in the RC-scale planning files (no start planner, no
-reversing manoeuvres, a 0.5 m path interval, the car's curvature); the default `stock`
-is upstream's. See `autosdv_launch/config/planning_rc/README.md`.
+The simulator runs `vehicle_model:=autosdv_vehicle`, so the RC-scale planning files apply
+(no start planner, no reversing manoeuvres, a 0.5 m path interval, the car's curvature).
+See `autosdv_vehicle_description/config/planning/README.md`.
 
 ### Clock handshake (lockstep)
 

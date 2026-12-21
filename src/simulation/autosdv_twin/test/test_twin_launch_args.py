@@ -13,7 +13,7 @@ LOGSIM = REPO / "src/launcher/autosdv_launch/launch/logging_simulator.launch.yam
 
 WANT = {
     "vehicle_id": "twin",
-    "planning_profile": "rc",
+    "vehicle_model": "autosdv_vehicle",
     "sensor_suite": "vlp16_zed",
     "camera_model": "none",
     "imu_source": "zed",
@@ -36,14 +36,15 @@ def test_the_twin_runs_the_logging_simulation_as_car_a():
         assert args.get(k) == v, f"{k}: {args.get(k)!r}, want {v!r}"
 
 
-def test_the_logging_simulation_declares_and_forwards_planning_profile():
+def test_the_logging_simulation_declares_and_forwards_vehicle_model():
+    # the RC planning files follow vehicle_model (autosdv_launch vehicle_param.py)
     doc = yaml.safe_load(LOGSIM.read_text())["launch"]
     declared = {e["arg"]["name"] for e in doc if "arg" in e}
-    assert "planning_profile" in declared
+    assert "vehicle_model" in declared
     inc = next(e["include"] for e in doc if "include" in e
                and e["include"]["file"].endswith("autoware.launch.xml"))
     passed = {a["name"]: a["value"] for a in inc["arg"]}
-    assert passed.get("planning_profile") == "$(var planning_profile)"
+    assert passed.get("vehicle_model") == "$(var vehicle_model)"
 
 
 def test_the_twin_localizes_with_car_as_matcher():

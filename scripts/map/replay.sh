@@ -91,7 +91,7 @@ done
 OUT="${BAG%/}_replay_$(date +%Y%m%d_%H%M%S)"
 # the settings here, each dropped when an argument names the same key
 defaults=("vehicle_id:=$VID" "map_path:=$MAP" "sensor_suite:=$suite"
-          localization_preset:=indoor pose_source:=ndt use_gnss:=false planning_profile:=rc
+          localization_preset:=indoor pose_source:=ndt use_gnss:=false
           "rviz:=$RVIZ")
 launch=(play_launch launch --web-addr "${REPLAY_WEB_ADDR:-0.0.0.0:8081}"
         autosdv_launch logging_simulator.launch.yaml)

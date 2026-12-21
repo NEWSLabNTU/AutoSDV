@@ -8,10 +8,11 @@ set working-directory := '..'
 default:
     @just --list sim
 
-# The planning simulator (autosdv_launch's fork of autoware_launch's, stock planning files): no sensors, no
-# localization, no GPU, no rosbag. The map defaults to COSS Park; name another with
-# map_path:=DIR. To drive a small loop with the RC car's planning files use
-# `just sim rc map:=DIR planning_profile:=rc` instead.
+# The planning simulator (autosdv_launch's fork of autoware_launch's): no sensors, no
+# localization, no GPU, no rosbag. It runs vehicle_model:=autosdv_vehicle, so the RC car's
+# planning files apply (autosdv_vehicle_description/config/planning/). The map defaults to
+# COSS Park; name another with map_path:=DIR. To drive a small loop on the RC car's
+# vehicle interface and plant use `just sim rc map:=DIR` instead.
 # Further KEY:=VALUE arguments go to autosdv_launch's planning_simulator.launch.xml.
 #
 #   just sim planning

@@ -164,11 +164,6 @@ launch:
     default: "cuda_ndt"
     description: "Pose estimation source: cuda_ndt (default, CUDA NDT), ndt (built-in Autoware CPU NDT), mcl (2-D Monte Carlo against an occupancy grid)"
 
-- arg:
-    name: planning_profile
-    default: "stock"
-    description: "stock (autoware_launch's planning files) or rc (config/planning_rc/: no reversing pull-outs, finer path, the car's curvature). Lab 3 drives with rc"
-
 # The localization preset, included BEFORE the NDT file arguments below so its
 # defaults win over theirs (indoor sets ndt_param_file, cuda_ndt_param_file and the
 # NDT input filters) and the command line wins over both.
@@ -410,9 +405,6 @@ launch:
     -
       name: cuda_ndt_param_file
       value: $(var cuda_ndt_param_file)
-    -
-      name: planning_profile
-      value: $(var planning_profile)
     -
       name: pointcloud_backend
       value: $(var pointcloud_backend)

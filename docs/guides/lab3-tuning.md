@@ -2,7 +2,7 @@
 
 What makes the car stop near walls and corners, slow in curves, or trigger an emergency
 stop, and the file that sets each. Gathered from `lab3/run.sh`'s launch
-(`planning_profile:=rc`, Autoware 1.5.0 presets) on 2026-11-23. Values are as shipped.
+(the RC car's planning files, Autoware 1.5.0 presets) on 2026-11-23. Values are as shipped.
 
 `/opt/...` below is `/opt/autoware/1.5.0/share/autoware_launch/config`, root-owned.
 
@@ -11,23 +11,11 @@ the grading and recording tools (`lab3/record_lap.sh`, `grade.sh`, `pack.sh`,
 `check_bag.sh`, the code of `src/map/autosdv_map_tools` and its `config/record/`), with the
 speed limits at most 10 km/h and the submodules unchanged. That includes `lab3/run.sh`'s
 settings, the NDT files in `src/launcher/autosdv_launch/config/localization/indoor/`, and everything under
-`src/launcher/autosdv_launch/config/`. The `/opt` files below are root-owned; the
-easiest to tune are the seven that `planning_profile:=rc` (`lab3/run.sh`) reads from this
-repository instead, copied unchanged from Autoware 1.5.0 (values not pre-tuned):
-
-| copy (under `src/launcher/autosdv_launch/config/`) | upstream |
-|---|---|
-| `planning_rc/obstacle_stop.param.yaml` | `/opt/.../motion_velocity_planner/obstacle_stop.param.yaml` |
-| `planning_rc/obstacle_slow_down.param.yaml` | `/opt/.../motion_velocity_planner/obstacle_slow_down.param.yaml` |
-| `planning_rc/velocity_smoother.param.yaml` | `/opt/.../planning/scenario_planning/common/autoware_velocity_smoother/velocity_smoother.param.yaml` |
-| `control_rc/mpc.param.yaml` | `/opt/.../control/trajectory_follower/lateral/mpc.param.yaml` |
-| `control_rc/autonomous_emergency_braking.param.yaml` | `/opt/.../control/autoware_autonomous_emergency_braking/...` |
-| `control_rc/control_validator.param.yaml` | `/opt/.../control/control_validator/...` |
-| `control_rc/lane_departure_checker.param.yaml` | `/opt/.../control/lane_departure_checker/...` |
-
-The others below stay read-only references. `control_profile` follows `planning_profile`;
-`control_profile:=stock` keeps rc planning with Autoware's control files. Checked with
-`play_launch dump`: every node's parameters are the same as before the copies.
+`src/launcher/autosdv_launch/config/`. Since the platform tidy (2026-12), `autosdv_launch/config/` is a fork of
+`autoware_launch/config/` at the same paths, so each `/opt/...` file below has an editable
+copy at the same sub-path under `src/launcher/autosdv_launch/config/`. The RC car's planning
+changes are in `autosdv_vehicle_description/config/planning/` (the `autosdv_vehicle_launch`
+submodule) and win over `autosdv_launch`'s whenever `vehicle_model:=autosdv_vehicle`.
 
 ## How a wall turns into a stop
 
@@ -79,8 +67,8 @@ In the 23 Nov screencast the MRM panel showed `emergency_stop` about 3 s after A
 
 ## 4. The path itself (already in the repository)
 
-`src/launcher/autosdv_launch/config/planning_rc/` (README.md there says why each
-changed): `behavior_path_planner.param.yaml` (path resolution, drivable area),
+`autosdv_vehicle_description/config/planning/` (README.md there says why each
+changed), at the stock files' sub-paths: `behavior_path_planner.param.yaml` (path resolution, drivable area),
 `path_optimizer.param.yaml` (the car's curvature), `trajectory_checker.param.yaml`
 (the planning validator's limits), `mission_planner.param.yaml`, `goal_planner.param.yaml`,
 `start_planner.param.yaml`.

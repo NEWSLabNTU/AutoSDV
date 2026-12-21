@@ -120,7 +120,7 @@ just twin down    # stop both process groups, if they are still the ones `up` st
 `up` takes a route and a world: `just twin up coss_loop data/coss-isaac/map/isaac/world.yaml`
 (the defaults). Routes are in `src/simulation/autosdv_twin/config/routes.yaml`. Autoware is
 AutoSDV's logging simulation as car A runs it (`twin_autoware.launch.xml`): `vehicle_id:=twin`,
-`planning_profile:=rc`, VLP-16 and the ZED IMU, no GNSS, no drivers, no vehicle interface,
+`vehicle_model:=autosdv_vehicle` (the RC planning files), VLP-16 and the ZED IMU, no GNSS, no drivers, no vehicle interface,
 sim time. The domain is 47 unless `TWIN_DOMAIN` says otherwise.
 
 Measured on `coss_loop` (server133, RTX 5090): NDT NVTL min 2.71, p50 2.99 over 2395 scans;

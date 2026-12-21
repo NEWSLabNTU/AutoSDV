@@ -76,7 +76,7 @@ grid-from-bag BAG MAP_DIR *FLAGS:
 #   just map glim BAG                            GLIM headless -> BAG_glim/raw_map.pcd
 #   just map downsample BAG_glim/raw_map.pcd MAP_DIR --voxel 0.1
 #   just map check-lanelet MAP_DIR               loop, direction, speed limits
-#   just sim rc map:=MAP_DIR planning_profile:=rc    drive the loop in the RC simulator
+#   just sim rc map:=MAP_DIR                     drive the loop in the RC simulator
 #   just map replay car_b MAP_DIR BAG            the bag against the map, then the report
 #
 # On the car, the indoor stack (archived lab3/run.sh's settings):

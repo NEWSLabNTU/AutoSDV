@@ -71,7 +71,7 @@ names it:
 ```bash
 just launch "vehicle_id:=car_b map_path:=MAP_DIR localization_preset:=indoor pose_source:=ndt use_ntrip:=false"
 just map replay car_b MAP_DIR BAG     # the same pose_source:=ndt, on a recorded drive, then the report
-just sim rc map:=MAP_DIR planning_profile:=rc   # drive the map's loop in the RC simulator
+just sim rc map:=MAP_DIR   # drive the map's loop in the RC simulator
 ```
 
 ## Usage

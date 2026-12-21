@@ -284,8 +284,8 @@ def evaluate(s):
                      + ' -- see the validators lines')
             if any(k.startswith('planning_validator') for k, _ in errs):
                 cause += ('; planning_validator rejects the trajectory (relative_angle: a '
-                          'sharp lanelet corner or a bad pose); thresholds in config/planning_rc/'
-                          'trajectory_checker.param.yaml (planning_profile:=rc)')
+                          'sharp lanelet corner or a bad pose); thresholds in autosdv_vehicle_description/'
+                          'config/planning/.../trajectory_checker.param.yaml')
         else:
             cause = ('cause in docs/guides/mrm_troubleshooting.md (pose timeout, no route, '
                      'no control_cmd); graph units below')

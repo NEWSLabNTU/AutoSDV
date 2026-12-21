@@ -11,8 +11,8 @@
       rc_sim_plant -> /sensing/camera/zedxm/imu/data -> imu_corrector -> /sensing/imu/imu_data
 
   planning_simulator.launch.xml cannot drop simple_planning_simulator (only
-  scenario_simulation does), so this file composes autoware.launch.xml with
-  tier4_simulator_component.launch.xml and launch_dummy_vehicle:=false.
+  scenario_simulation does), so this file composes autosdv_launch's autoware.launch.xml
+  with its tier4_simulator_component.launch.xml and launch_dummy_vehicle:=false.
   What it reproduces: the lab's 11 m/s straight (planning caps raised from the car's
   4.17 m/s / 1.0 m/s^2 to 11.5 / 2.5 for this run only; the car's launch is untouched),
   Autoware's own velocity planner deciding the profile. Results here are not deterministic: the speed
@@ -40,13 +40,12 @@
 
   <!-- tier4_simulator_component reads this from its including scope (planning_simulator declares it) -->
   <arg name="scenario_simulation" default="false"/>
-  <arg name="planning_profile" default="stock" description="stock, or rc: autosdv_launch config/planning_rc/ (Lab 3)"/>
   <arg name="enable_object_recognition" default="false"
        description="true: dummy objects placed in RViz go through the simulator's tracking and prediction to /perception/object_recognition/objects, so planning stops or avoids them. false: an empty_objects_publisher feeds that topic, and a placed object never reaches planning"/>
 
   <set_parameter name="use_sim_time" value="true"/>
 
-  <include file="$(find-pkg-share autoware_launch)/launch/autoware.launch.xml">
+  <include file="$(find-pkg-share autosdv_launch)/launch/autoware.launch.xml">
     <arg name="map_path" value="$(var track_dir)"/>
     <arg name="vehicle_id" value="$(var vehicle_id)"/>
     <arg name="vehicle_model" value="$(var vehicle_model)"/>
@@ -67,12 +66,11 @@
     <arg name="rviz" value="$(var rviz)"/>
   </include>
 
-  <!-- planning: AutoSDV's component (upstream's, copied) with this package's common.param.yaml
-       (max_vel 4.17 -> 11.5, acc 1.0 -> 2.5), and the planning profile: stock, or rc for the
-       RC-scale overrides Lab 3 drives with (autosdv_launch config/planning_rc/README.md) -->
+  <!-- planning: AutoSDV's component with this package's common.param.yaml (max_vel 4.17 ->
+       11.5, acc 1.0 -> 2.5). The vehicle's planning files follow vehicle_model: autosdv_vehicle
+       carries the RC-scale ones (autosdv_vehicle_description/config/planning/README.md) -->
   <include file="$(find-pkg-share autosdv_launch)/launch/components/tier4_planning_component.launch.xml">
     <arg name="common_param_path" value="$(find-pkg-share autosdv_rc_sim)/config/common.param.yaml"/>
-    <arg name="planning_profile" value="$(var planning_profile)"/>
     <arg name="module_preset" value="default"/>
     <arg name="enable_all_modules_auto_mode" value="false"/>
     <arg name="is_simulation" value="true"/>
@@ -85,7 +83,7 @@
   </node>
 
   <!-- pose initializer (localization_sim_mode api) and dummy perception; no vehicle simulator -->
-  <include file="$(find-pkg-share autoware_launch)/launch/components/tier4_simulator_component.launch.xml">
+  <include file="$(find-pkg-share autosdv_launch)/launch/components/tier4_simulator_component.launch.xml">
     <arg name="launch_dummy_perception" value="true"/>
     <arg name="launch_dummy_vehicle" value="false"/>
     <arg name="localization_sim_mode" value="api"/>
@@ -101,7 +99,7 @@
     <arg name="vehicle_info_param_file"
          value="$(find-pkg-share autosdv_vehicle_description)/config/vehicle_info.param.yaml"/>
     <arg name="raw_vehicle_cmd_converter_param_path"
-         value="$(find-pkg-share autoware_launch)/config/vehicle/raw_vehicle_cmd_converter/raw_vehicle_cmd_converter.param.yaml"/>
+         value="$(find-pkg-share autosdv_launch)/config/vehicle/raw_vehicle_cmd_converter/raw_vehicle_cmd_converter.param.yaml"/>
   </include>
 
   <!-- the car's vehicle interface, unchanged, on the simulated hardware -->

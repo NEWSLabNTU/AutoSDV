@@ -7,7 +7,8 @@
   contract).
 
     vehicle_id twin        car A's files with the photo-estimated mounts (individual_params)
-    planning_profile rc    as car A drives in Lab 3
+    vehicle_model          autosdv_vehicle: the RC car's planning files, as car A drives
+                           (autosdv_vehicle_description/config/planning/)
     sensor_suite vlp16_zed car A's suite; camera_model none, so no ZED driver starts (the twin
                            publishes the camera and the IMU itself), imu_source zed
     use_gnss false         as car A
@@ -24,7 +25,7 @@
   <include file="$(find-pkg-share autosdv_launch)/launch/logging_simulator.launch.yaml">
     <arg name="map_path" value="$(var twin_map_path)"/>
     <arg name="vehicle_id" value="twin"/>
-    <arg name="planning_profile" value="rc"/>
+    <arg name="vehicle_model" value="autosdv_vehicle"/>
     <arg name="sensor_suite" value="vlp16_zed"/>
     <arg name="camera_model" value="none"/>
     <arg name="imu_source" value="zed"/>

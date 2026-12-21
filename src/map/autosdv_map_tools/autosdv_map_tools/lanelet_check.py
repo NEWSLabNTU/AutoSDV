@@ -26,8 +26,8 @@ to drag for 2D Pose Estimate).
 
 Exit 0 only when every requirement passes. The result is recorded in the map folder's
 map_tools.yaml (lanelet_check). To drive the loop in simulation, run the RC simulator
-on the map with the RC planning files:
-`just sim rc map:=MAP_DIR planning_profile:=rc`.
+on the map (it runs the RC car's planning files):
+`just sim rc map:=MAP_DIR`.
 """
 
 import argparse
