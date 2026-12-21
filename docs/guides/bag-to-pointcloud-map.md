@@ -53,9 +53,10 @@ just launch vehicle_id:=car_b
 Then check in a second terminal:
 
 ```bash
-ros2 topic hz /sensing/lidar/concatenated/pointcloud     # about 10 Hz
+ros2 topic hz /sensing/lidar/iv_points                   # car B/C (Robin-W): about 10 Hz
+ros2 topic hz /sensing/lidar/velodyne_points             # car A (VLP16): about 10 Hz
 ros2 topic hz /sensing/camera/zedxm/imu/data             # about 100 Hz
-ros2 topic echo /sensing/lidar/concatenated/pointcloud --field header.stamp --once; date +%s.%N
+ros2 topic echo /sensing/lidar/iv_points --field header.stamp --once; date +%s.%N
 ```
 
 The cloud's stamp and `date` must agree to within a fraction of a second. A gap
@@ -68,13 +69,19 @@ four:
 
 ```
 /sensing/camera/zedxm/imu/data
-/sensing/lidar/concatenated/pointcloud
+/sensing/lidar/iv_points          (car B/C, Robin-W)  or
+/sensing/lidar/velodyne_points    (car A, VLP16)
 /tf_static
 /tf
 ```
 
-`/tf` is the only source of the ZED's camera -> IMU link: the driver broadcasts it
-there and not on `/tf_static`. Then:
+The LiDAR is recorded as the driver publishes it, not as
+`/sensing/lidar/concatenated/pointcloud`: the logging simulation builds the
+concatenated cloud itself from the raw one, and a replayed copy would be a
+second publisher on it. `/tf` is the only source of the ZED's camera -> IMU
+link: the driver broadcasts it there and not on `/tf_static`. It also carries
+the running stack's `map -> base_link`, so leave `/tf` out
+(`ros2 bag play --topics ...`) when replaying into a logging simulation. Then:
 
 ```bash
 just bag record          # writes rosbags/outdoor_YYYYMMDD_HHMMSS/
@@ -104,8 +111,9 @@ just bag map car_b rosbags/outdoor_X --cpu  # extra arguments go to lab3_map
 ```
 
 The car argument selects GLIM's settings for its LiDAR (the car's preset:
-`vlp16_zed` is vlp16, `robin_zed` is robin_w). Nothing in the recording
-identifies the LiDAR.
+`vlp16_zed` is vlp16, `robin_zed` is robin_w). lab3_map finds the LiDAR topic
+by name; an older recording that kept only the concatenated cloud is mapped from
+that instead, and there the car argument is the only thing naming the LiDAR.
 
 Read the `T_lidar_imu` line it prints before trusting the result. A good one
 names its source like this:

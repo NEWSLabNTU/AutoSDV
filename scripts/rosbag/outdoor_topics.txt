@@ -1,15 +1,48 @@
+# Topics `just bag record` (record_outdoor.sh) writes, plus /clock.
+# Blank lines and lines starting with # are skipped.
+#
+# The LiDAR is kept as the driver publishes it, one topic per sensor suite the
+# cars use; a topic nobody publishes is simply absent from the bag:
+#   car_a  vlp16_zed  -> /sensing/lidar/velodyne_points
+#   car_b  robin_zed  -> /sensing/lidar/iv_points
+#   car_c  robin_zed  -> /sensing/lidar/iv_points
+# (pointcloud_preprocessor.launch.py's LIDAR_TOPICS). Both consumers of a
+# recording want this raw cloud: `just bag map` (lab3_map detects either name
+# and deskews it with GLIM), and the logging simulation, whose own sensing chain
+# turns it into /sensing/lidar/concatenated/pointcloud. The concatenated cloud
+# is therefore NOT recorded: replayed, it would be a second publisher on the
+# topic the logging simulation produces, and it doubles the LiDAR's size.
+#
+# /tf_static carries base_link -> the LiDAR and the ZED. /tf is the only source
+# of the ZED's camera -> IMU edge (the driver broadcasts it there), which GLIM
+# needs for LiDAR -> IMU; it also carries the running stack's map/odom ->
+# base_link, so leave /tf out when replaying into a logging simulation
+# (ros2 bag play --topics ...).
+
+# LiDAR
+/sensing/lidar/iv_points
+/sensing/lidar/velodyne_packets
+/sensing/lidar/velodyne_points
+
+# Transforms
+/tf_static
+/tf
+
+# ZED (IMU and status)
 /sensing/camera/zedxm/imu/data
 /sensing/camera/zedxm/joint_states
 /sensing/camera/zedxm/status/health
 /sensing/camera/zedxm/status/heartbeat
 /sensing/camera/zedxm/zedxm_description
+
+# GNSS
 /sensing/gnss/ublox/fix_velocity
 /sensing/gnss/ublox/nav_sat_fix
 /sensing/gnss/ublox/nmea_sentence
 /sensing/gnss/ublox/sensing/gnss/ntrip/fix
 /sensing/gnss/ntrip/rtcm
-/sensing/lidar/velodyne_packets
-/sensing/lidar/velodyne_points
+
+# Vehicle
 /vehicle/doors/status
 /vehicle/engage
 /vehicle/status/battery_charge
