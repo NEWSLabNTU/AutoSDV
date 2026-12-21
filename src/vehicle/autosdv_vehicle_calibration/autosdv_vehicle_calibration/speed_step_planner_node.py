@@ -18,7 +18,8 @@ turns it into a command, the gate passes it only in AUTONOMOUS mode, MRM still
 stops a stale trajectory, and the actuator's command watchdog, emergency input
 and stop modes still have the last word.
 
-The schedule starts when the operation mode becomes AUTONOMOUS and ends
+The schedule starts when the operation mode becomes AUTONOMOUS (or, if it
+already is, once the start-up check for other publishers is over) and ends
 stopped. Disengaging aborts it; engaging again restarts it from the beginning.
 It also stops early, with a braking ramp, once the vehicle has travelled
 `max_distance` metres since the start, so a schedule longer than the track ends
@@ -29,7 +30,8 @@ flat_profile (default true) writes the clamped target at every point
 (trajectory.flat_profile), because path_tracker commands the speed at the car's
 projection: the ramps of velocity_profile start at the current speed and only
 brake on a host that uses their acceleration feed-forward. The node refuses to
-start when /planning/trajectory already has another publisher.
+start when /planning/trajectory already has another publisher, and exits when
+one appears while it runs.
 """
 
 import math
@@ -44,6 +46,9 @@ from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from autosdv_vehicle_calibration import trajectory
 from autosdv_vehicle_calibration.calibration.speed_steps import (
     DEFAULT_HOLD, DEFAULT_SPEEDS, StepSchedule)
+
+#: How often to look for another trajectory publisher while running [s].
+PUBLISHER_CHECK_PERIOD = 0.5
 
 
 class SpeedStepPlanner(Node):
@@ -108,12 +113,14 @@ class SpeedStepPlanner(Node):
 
         # created by start(), once no other publisher of the topic is found
         self.pub_traj = None
+        self.conflict = False    # another publisher of the topic appeared after start()
         self.create_subscription(Odometry, gp('odom_topic'), self.on_odom, 1)
         mode_qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
                               durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.create_subscription(
             OperationModeState, gp('operation_mode_topic'), self.on_mode, mode_qos)
         self.create_timer(1.0 / float(gp('rate')), self.on_timer)
+        self.create_timer(PUBLISHER_CHECK_PERIOD, self.check_publishers)
         self.get_logger().info(
             f'speed steps: {self.schedule.describe()}; stops after '
             f'{self.max_distance:.1f} m. Waiting for AUTONOMOUS.')
@@ -125,6 +132,27 @@ class SpeedStepPlanner(Node):
 
     def start(self):
         self.pub_traj = self.create_publisher(Trajectory, self.trajectory_topic, 1)
+        if self.autonomous:
+            self.start_schedule()
+
+    def start_schedule(self):
+        self.t_start = self.now_sec()
+        self.state = 'running'
+        self.step_index = -1
+        self.odometer = 0.0
+        self.v_prev = 0.0
+        self.get_logger().info('engaged: speed step schedule started')
+
+    def check_publishers(self):
+        """Stop publishing for good once another trajectory publisher appears."""
+        if self.pub_traj is None or self.conflict:
+            return
+        others = self.other_trajectory_publishers()
+        if others > 0:
+            self.conflict = True
+            self.get_logger().error(
+                f'{others} other publisher(s) of {self.trajectory_topic} appeared: two '
+                'trajectories would fight. Stopping the speed steps.')
 
     def now_sec(self):
         return self.get_clock().now().nanoseconds * 1e-9
@@ -140,12 +168,8 @@ class SpeedStepPlanner(Node):
     def on_mode(self, msg):
         autonomous = msg.mode == OperationModeState.AUTONOMOUS
         if autonomous and not self.autonomous:
-            self.t_start = self.now_sec()
-            self.state = 'running'
-            self.step_index = -1
-            self.odometer = 0.0
-            self.v_prev = 0.0
-            self.get_logger().info('engaged: speed step schedule started')
+            if self.pub_traj is not None:      # else start() starts it
+                self.start_schedule()
         elif not autonomous and self.autonomous and self.state == 'running':
             self.state = 'idle'
             self.get_logger().warn('disengaged: speed step schedule aborted')
@@ -173,7 +197,7 @@ class SpeedStepPlanner(Node):
 
     def on_timer(self):
         now = self.now_sec()
-        if self.pub_traj is None:
+        if self.pub_traj is None or self.conflict:
             return
         if self.odom is None or now - self.odom_rx > self.odom_timeout:
             self.get_logger().warn(
@@ -242,7 +266,10 @@ def main(args=None):
                 '`just calibration vehicle VEHICLE_ID`, which runs no planner. Not starting.')
             raise SystemExit(1)
         node.start()
-        rclpy.spin(node)
+        while rclpy.ok() and not node.conflict:
+            rclpy.spin_once(node)
+        if node.conflict:
+            raise SystemExit(1)
     except (KeyboardInterrupt, rclpy.executors.ExternalShutdownException):
         pass
     finally:

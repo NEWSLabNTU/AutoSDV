@@ -3,7 +3,7 @@
 ROS-free. speed_step_planner_node turns the schedule into /planning/trajectory
 through the trajectory shell's clamps and velocity profile, so the step test
 reaches the motor along the normal command path: trajectory ->
-Autoware control -> vehicle_cmd_gate -> actuator. Nothing downstream changes,
+path_tracker -> vehicle_cmd_gate -> actuator. Nothing downstream changes,
 so the operation mode, the gate, MRM and the actuator's watchdog and stop modes
 all stay live while it runs.
 """
