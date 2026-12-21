@@ -83,8 +83,9 @@ speed, PWM, shell mode, slip) and `marks.json` are written to
 | `stop_error` | 0.5 m | fixed |
 
 The reference coefficients (kp 7, ki 43, kd 1.5, integral limit 100, derivative
-alpha 0.15, `max_pwm_offset` 100, which is what makes 11 m/s reachable at all) are in `src/sim/autosdv_rc_sim/config/reference_speed_controller.yaml`;
-`python3 scripts/testing/rc_sim/calibrate.py --jobs 4` reproduces them and the table.
+alpha 0.15, `max_pwm_offset` 100, which is what makes 11 m/s reachable at all) are `REFERENCE` in
+`src/simulation/autosdv_rc_sim/test/test_determinism.py` and `SPEED_CONTROLLER_PARAMS` in
+`scripts/testing/rc_sim/smoke.py`. The grader and its calibration moved to the course repository.
 
 Calibrated limits are 1.5 times the reference controller's worst case across the variants, never tighter than the design's targets; physical limits (wheel spin, wheel lock, reversing) and the 0.5 m stop error are not calibrated, and the reference passes each of them with at least 10 % to spare.
 
@@ -237,7 +238,7 @@ measurements in the order the notes in that file give them:
    deceleration is noise. A warning is printed if any term comes out negative.
 4. Run a skidpad or tilt test for `mu`; `autosdv_rc_sim.fit.skidpad_mu(radius,
    speed)` gives it from the speed at which the car starts to slide on a circle.
-5. Fit the motor with `just coach fit-motor` to replace the **mock**
+5. Fit the motor with `just calibration fit-motor` to replace the **mock**
    `motor_kv` and `gear_ratio`.
 
 Each refitted value changes its tag to `measured` and gets a `note` with the

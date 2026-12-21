@@ -249,7 +249,7 @@ just --list             # Show all available commands
 ```
 
 Grouped commands live in justfile modules under `just/`, so the top-level list
-stays short: `arbiter`, `aruco-map`, `bag`, `coach`, `control`, `coss`, `map`,
+stays short: `arbiter`, `aruco-map`, `bag`, `calibration`, `control`, `coss`, `map`,
 `sim`, `tool`, `twin`, `waypoint`, plus `demo` in `demo/`.
 `just <module>` lists that module's recipes, and both spellings work —
 `just bag play` and `just bag::play`.
@@ -958,7 +958,7 @@ because the cars differ in their stop PWM (A 380, B 390) and the wrong one drive
 instead of stopping. The preset is included before the arguments it defaults, so
 the command line still wins (`vehicle_id:=car_a use_gnss:=true`). The actuator
 file loads last into the actuator and gear manager. The simulators (`just sim
-rc`, Lab 2 Part 1, the coach sim) pin `sim`, because their plant models
+rc`) pin `sim`, because their plant models
 `actuator.yaml`; the vehicle benches (dry runs, no motor) default to `sim`;
 the logging simulation defaults to `default` (it also carries
 `sample_sensor_kit`). Tools take `--vehicle-id`. A team adds its cars

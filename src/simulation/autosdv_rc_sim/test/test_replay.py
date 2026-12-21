@@ -1,0 +1,121 @@
+"""Replay: picks the right row in time; publishes the trace's pose; marks violations.
+
+Only the tests that need ROS skip without it (importorskip inside them); the violation
+marks are plain Python and run everywhere.
+"""
+import os
+from pathlib import Path
+import time
+
+import pytest
+import yaml
+
+from autosdv_rc_sim.lockstep import COLUMNS, Trace
+
+
+def test_index_at():
+    pytest.importorskip('rclpy')
+    from autosdv_rc_sim.replay_node import index_at
+    times = [0.0, 0.01, 0.02, 0.03]
+    assert [index_at(times, e) for e in (-1.0, 0.0, 0.015, 0.02, 9.0)] == [0, 0, 1, 2, 3]
+
+
+def test_publishes_the_trace_pose(tmp_path):
+    os.environ.setdefault('ROS_DOMAIN_ID', '73')
+    rclpy = pytest.importorskip('rclpy')
+    from nav_msgs.msg import Odometry
+    from rclpy.executors import SingleThreadedExecutor
+    from rclpy.parameter import Parameter
+    from autosdv_rc_sim.replay_node import Replay
+
+    rows = []
+    for i in range(300):
+        r = dict(t=0.01 * i, s=0.02 * i, y=0.01, yaw=0.0, target=2.0, measured=1.9, speed=2.0,
+                 pwm=390, steer_pwm=489, mode='active', kappa_r=0.0, slip_r=0.0, ax=0.0,
+                 delta=0.0, emergency=False, phase='run')
+        rows.append(tuple(r[c] for c in COLUMNS))
+    Trace('profile', 'nominal', rows).write_csv(tmp_path / 't.csv')
+    rclpy.init()
+    try:
+        node = Replay(parameter_overrides=[Parameter('trace', value=str(tmp_path / 't.csv'))])
+        probe = rclpy.create_node('replay_probe')
+        got = []
+        probe.create_subscription(Odometry, '/localization/kinematic_state',
+                                  lambda m: got.append(m.pose.pose.position.x), 10)
+        ex = SingleThreadedExecutor()
+        ex.add_node(node)
+        ex.add_node(probe)
+        deadline = time.monotonic() + 5.0
+        while time.monotonic() < deadline and (not got or got[-1] <= 2.0):
+            ex.spin_once(timeout_sec=0.01)
+        assert got and got == sorted(got) and got[-1] > 2.0
+        node.destroy_node()
+        probe.destroy_node()
+    finally:
+        rclpy.try_shutdown()
+
+
+def test_markers_are_red_in_map_at_s(tmp_path):
+    rclpy = pytest.importorskip('rclpy')
+    from visualization_msgs.msg import Marker
+    from autosdv_rc_sim.replay_node import Replay
+    from rclpy.parameter import Parameter
+    rows = [tuple(dict(t=0.01 * i, s=0.0, y=0.0, yaw=0.0, target=0.0, measured=0.0, speed=0.0,
+                       pwm=370, steer_pwm=489, mode='active', kappa_r=0.0, slip_r=0.0, ax=0.0,
+                       delta=0.0, emergency=False, phase='run')[c] for c in COLUMNS)
+            for i in range(3)]
+    Trace('profile', 'nominal', rows).write_csv(tmp_path / 't.csv')
+    (tmp_path / 'v.yaml').write_text(yaml.safe_dump([{'s': 12.5, 'text': 'hold_rmse_6: 0.4 (limit 0.3)'}]))
+    os.environ.setdefault('ROS_DOMAIN_ID', '73')
+    rclpy.init()
+    try:
+        node = Replay(parameter_overrides=[Parameter('trace', value=str(tmp_path / 't.csv')),
+                                           Parameter('violations', value=str(tmp_path / 'v.yaml'))])
+        sent = []
+        node.pub_marks.publish = sent.append
+        node.publish_violations(str(tmp_path / 'v.yaml'))
+        marks = sent[0].markers
+        assert [m.id for m in marks] == [0, 1]
+        assert [m.type for m in marks] == [Marker.SPHERE, Marker.TEXT_VIEW_FACING]
+        assert all(m.header.frame_id == 'map' and m.pose.position.x == 12.5 for m in marks)
+        assert all(m.color.r == 1.0 and m.color.g == 0.0 and m.color.a == 1.0 for m in marks)
+        assert 'hold_rmse_6' in marks[1].text
+        # visible at the view's default zoom (10 px/m): a sphere of about 1.5 m, text 1.5 m
+        assert marks[0].scale.x >= 1.5 and marks[1].scale.z >= 1.5
+        assert marks[1].pose.position.z > marks[0].pose.position.z + marks[0].scale.z / 2
+        node.destroy_node()
+    finally:
+        rclpy.try_shutdown()
+
+
+def test_labels_do_not_overprint(tmp_path):
+    pytest.importorskip('rclpy')
+    from autosdv_rc_sim.replay_node import mark_markers
+    marks = [{'s': 5.0, 'text': 'a'}, {'s': 5.0, 'text': 'b'}, {'s': 9.0, 'text': 'c'}]
+    labels = [m for m in mark_markers(marks) if m.type == 9]
+    ys = [m.pose.position.y for m in labels]
+    assert len(set(ys)) == 3 and min(ys) > 2.0     # beside the lane, one row each
+
+
+def test_car_glyph_and_readout():
+    pytest.importorskip('rclpy')
+    from visualization_msgs.msg import Marker
+    from autosdv_rc_sim.replay_node import car_markers
+    arrow, text = car_markers(dict(speed=5.234, target=6.0, pwm=412, steer_pwm=489, slip_r=0.031))
+    assert arrow.type == Marker.ARROW and arrow.header.frame_id == 'base_link'
+    assert arrow.scale.x >= 2.0 and arrow.color.b == 1.0          # far larger than the 0.4 m model
+    assert text.type == Marker.TEXT_VIEW_FACING and text.header.frame_id == 'base_link'
+    assert abs(text.pose.position.y) >= 2.0                        # beside the lane
+    for part in ('5.23 m/s', 'cmd 6.00', 'PWM 412', 'steer PWM 489', 'slip 0.031'):
+        assert part in text.text
+
+
+def test_rviz_declutters_and_shows_the_lane():
+    cfg = (Path(__file__).parents[1] / 'config' / 'rc_sim_replay.rviz').read_text()
+    assert 'PolarGridDisplay' not in cfg          # the stock 10 m rings: removed, not just disabled
+    assert '/rc_sim/replay/car' in cfg and 'road_lanelets: true' in cfg
+
+
+def test_rviz_follows_the_car():
+    cfg = yaml.safe_load((Path(__file__).parents[1] / 'config' / 'rc_sim_replay.rviz').read_text())
+    assert cfg['Visualization Manager']['Views']['Current']['Target Frame'] == 'base_link'

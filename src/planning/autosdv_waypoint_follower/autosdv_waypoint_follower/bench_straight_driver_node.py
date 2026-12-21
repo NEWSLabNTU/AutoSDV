@@ -2,7 +2,7 @@
 
 On the field a person drives the car straight along the taped first leg by
 transmitter; on the bench this node does it to the simulated car. It writes the
-PWM pair the bench plant (autosdv_coach_lab vehicle_bench_plant) reads, the topic
+PWM pair the bench plant (autosdv_vehicle_bench vehicle_bench_plant) reads, the topic
 the actuator would publish:
 
     /survey_align/state "ready"  (latched, from survey-align)

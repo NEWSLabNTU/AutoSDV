@@ -43,7 +43,7 @@ pose of --truth DIR (the field as it really is), mock_aruco_camera renders that
 course's boards, and bench_straight_driver stands in for the driver (it drives
 --distance m at --speed m/s once this says READY, and refuses to run where the
 actuator publishes); the run ends by itself when the driver has stopped. The
-bench is the vehicle bench's (autosdv_coach_lab's plant, autosdv_waypoint_follower's driver).
+bench is the vehicle bench's (autosdv_vehicle_bench's plant, autosdv_waypoint_follower's driver).
 
 Exit status: 0 aligned, 1 refused or failed, 2 usage.
 """

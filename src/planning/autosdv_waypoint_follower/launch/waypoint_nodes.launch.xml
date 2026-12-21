@@ -31,11 +31,13 @@
   <arg name="control_topic" default="/control/trajectory_follower/control_cmd"
        description="where path_tracker publishes (the gate's AUTO input)"/>
   <arg name="lockstep" default="false" description="path_tracker in the simulator's clock handshake (sim only)"/>
+  <arg name="launch_path_publisher" default="true"
+       description="false: another node publishes /planning/trajectory (just calibration speed-steps)"/>
   <arg name="launch_localization_monitor" default="true"
        description="false: no marker fixes to monitor (localization:=ground_truth)"/>
 
   <node pkg="autosdv_waypoint_follower" exec="waypoint_path_publisher" name="waypoint_path_publisher"
-        namespace="planning" output="screen">
+        namespace="planning" output="screen" if="$(var launch_path_publisher)">
     <param from="$(var path_param_file)"/>
     <param name="route_dir" value="$(var route_dir)"/>
     <param name="laps" value="$(var laps)"/>

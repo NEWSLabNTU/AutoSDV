@@ -252,8 +252,8 @@ clock synced to the host. If it is not, use `--board-time receive`, and the
 reaction then reads short by the detector latency.
 
 **Where it goes.** Put `envelope_decel` and `reaction_time` in
-`src/lab/autosdv_coach_lab/config/board_pursuit_planner.param.yaml`, and update
-the speed-cap figures in that file's comment.
+the pursuit planner's `board_pursuit_planner.param.yaml` (course repository, since the
+platform tidy), and update the speed-cap figures in that file's comment.
 
 **Planning simulator, for reference** (2026-10-11, reference controller):
 

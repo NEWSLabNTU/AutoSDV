@@ -5,9 +5,8 @@
   <version>0.1.0</version>
   <description>
     AutoSDV planning messages: WaypointProgress (the waypoint path publisher's
-    progress along the route), TrackerDebug (one cycle of the waypoint
-    follower's path tracker) and PursuitDebug (one cycle of the speed-step
-    calibration planner).
+    progress along the route) and TrackerDebug (one cycle of the waypoint
+    follower's path tracker).
   </description>
   <maintainer email="jerry73204@gmail.com">aeon</maintainer>
   <license>Apache-2.0</license>

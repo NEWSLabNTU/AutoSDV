@@ -31,8 +31,8 @@ mod tool 'just/tool.just'
 mod aruco-map 'just/aruco_map.just'
 # Waypoint follower: a route, pure pursuit and ArUco localization, on the car or the bench
 mod waypoint 'just/waypoint.just'
-# Field calibration: speed steps, motor fit, braking and detector reports
-mod coach 'just/coach.just'
+# Field calibration: the car without a planner, speed steps, motor fit, braking and detector reports
+mod calibration 'just/calibration.just'
 # RC override arbiter firmware (XIAO RP2350): host tests, build, flash
 mod arbiter 'just/arbiter.just'
 # Car A's digital twin on Isaac Sim (roadmap 15)

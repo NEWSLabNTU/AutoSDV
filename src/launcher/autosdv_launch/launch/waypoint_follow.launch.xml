@@ -141,6 +141,8 @@
   <arg name="use_ar_tag_localizer" default="true"
        description="false: something else publishes the marker fixes (the bench's virtual_marker_localizer)"/>
   <arg name="launch_velocity_report" default="true"/>
+  <arg name="launch_path_publisher" default="true"
+       description="false: no route path; another node publishes /planning/trajectory (just calibration vehicle)"/>
 
   <!-- ground_truth: the waypoint graph without the marker checks -->
   <arg name="diagnostic_graph_aggregator_graph_path"
@@ -296,6 +298,7 @@
          value="$(find-pkg-share $(var vehicle_model)_description)/config/vehicle_info.param.yaml"/>
     <arg name="control_topic" value="$(var tracker_control_topic)"/>
     <arg name="lockstep" value="$(var tracker_lockstep)"/>
+    <arg name="launch_path_publisher" value="$(var launch_path_publisher)"/>
     <arg name="launch_localization_monitor" value="$(var use_aruco)"/>
     <arg name="use_sim_time" value="$(var use_sim_time)"/>
   </include>

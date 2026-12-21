@@ -52,7 +52,7 @@
 
   <!-- the car model -->
   <arg name="plant" default=""
-       description="MotorPlantParams overrides, a YAML mapping (just coach fit-motor); empty: the defaults"/>
+       description="MotorPlantParams overrides, a YAML mapping (just calibration fit-motor); empty: the defaults"/>
   <arg name="on_pwm_loss" default="neutral"/>
   <arg name="vehicle_info_param_file"
        default="$(find-pkg-share autosdv_vehicle_description)/config/vehicle_info.param.yaml"/>
@@ -93,7 +93,7 @@
   <!-- The car, starting in the start box. Its constants come from the files
        the actuator and velocity_report read, steering override included, so
        the model and the stack cannot disagree. -->
-  <node pkg="autosdv_coach_lab" exec="vehicle_bench_plant" name="vehicle_bench_plant" output="screen">
+  <node pkg="autosdv_vehicle_bench" exec="vehicle_bench_plant" name="vehicle_bench_plant" output="screen">
     <param from="$(find-pkg-share autosdv_vehicle_interface)/params/actuator.yaml"/>
     <param from="$(var actuator_param_overrides)"/>
     <param from="$(find-pkg-share individual_params)/config/$(var vehicle_id)/autosdv_vehicle/actuator.param.yaml"/>

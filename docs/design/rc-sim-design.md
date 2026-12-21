@@ -34,7 +34,7 @@ not the geometry, decide the motion.
 | Student task | Tune the car's own speed controller (`AckermannSpeedPID` in the vehicle interface) and its related coefficients; Autoware plans and steers |
 | Student track | One straight, so students concentrate on speed and braking control. Its length follows from the graded speed profile (below) |
 | Steering limit | The physical lock, `max_steer_angle` 0.349 rad from `vehicle_info.param.yaml`. The 0.05 rad servo saturation (`docs/known-config-defects.md` §8) is a configuration defect to be measured on the car, not a property to simulate |
-| Where | AutoSDV, a new package `src/sim/autosdv_rc_sim` |
+| Where | AutoSDV, a new package `src/simulation/autosdv_rc_sim` |
 | Duality | The real vehicle interface runs in simulation unchanged; only its two hardware touchpoints get simulated backends (`hardware:=real\|sim`) |
 | Grading | Deterministic and independent of CPU speed: a lockstep simulation clock in one process, running the same logic classes as the ROS nodes |
 | Seeing the run | Grading is headless, but the graded run is shown in Autoware's RViz: the trace is replayed with the map and the vehicle model |
@@ -333,7 +333,7 @@ off. The headless grading mode needs only Python.
   friction limit.
 - A cross-check against the F1TENTH single-track model at moderate speed.
 - Calibration hooks: scripts to refit μ, the motor and the resistances from car
-  data (`just coach fit-motor`, a coast-down, a skidpad) once the car can drive.
+  data (`just calibration fit-motor`, a coast-down, a skidpad) once the car can drive.
 - The laptop budget, measured: under 3 cores and 4 GB without RViz.
 
 ## Open questions

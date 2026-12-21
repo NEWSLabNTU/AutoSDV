@@ -67,7 +67,7 @@ coss-park:
 web_addr := env_var_or_default('RC_SIM_WEB_ADDR', '0.0.0.0:8081')
 
 #   just sim rc                                       the default straight, production coefficients
-#   just sim rc track:=tmp/rc_sim/tracks/mine variant:=low_mu rviz:=false
+#   just sim rc track:=tmp/rc_sim/tracks/mine rviz:=false
 # In RViz: 2D Goal Pose at the stop line, then Engage (or run scripts/testing/rc_sim/smoke.py).
 # Interactive RC simulator: Autoware planning-simulator mode + the real vehicle interface + the plant
 [positional-arguments]

@@ -15,7 +15,7 @@
       path publisher, no gate: nothing here can drive the car. Drive it with
       the transmitter, the selector switch on the joystick.
 
-    bench (bench:=true), no car (Lab 2's vehicle bench: autosdv_coach_lab's
+    bench (bench:=true), no car (the vehicle bench: autosdv_vehicle_bench's
     plant, autosdv_waypoint_follower's straight driver):
       vehicle_bench_plant (starts at truth_dir's start_pose)
         -> mock_aruco_camera renders truth_dir's boards from the TRUE pose
@@ -100,7 +100,7 @@
       <arg name="launch_start_pose_init" value="false"/>
     </include>
 
-    <node pkg="autosdv_coach_lab" exec="vehicle_bench_plant" name="vehicle_bench_plant" output="screen">
+    <node pkg="autosdv_vehicle_bench" exec="vehicle_bench_plant" name="vehicle_bench_plant" output="screen">
       <param from="$(find-pkg-share autosdv_vehicle_interface)/params/actuator.yaml"/>
       <param from="$(var actuator_param_overrides)"/>
       <param from="$(find-pkg-share individual_params)/config/$(var vehicle_id)/autosdv_vehicle/actuator.param.yaml"/>

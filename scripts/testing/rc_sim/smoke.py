@@ -33,17 +33,13 @@ import yaml
 REPO = Path(__file__).resolve().parents[3]
 DIAG_LEVELS = {0: 'OK', 1: 'WARN', 2: 'ERROR', 3: 'STALE'}
 
-def reference_params():
-    """The grader's reference coefficients, read from the package so they cannot drift."""
-    path = REPO / 'src/sim/autosdv_rc_sim/config/reference_speed_controller.yaml'
-    params = yaml.safe_load(path.read_text())
-    return '{' + ', '.join(f'{k}: {str(v).lower() if isinstance(v, bool) else v}'
-                           for k, v in sorted(params.items())) + '}'
-
-
-SPEED_CONTROLLER_PARAMS = reference_params()
+# Speed controller coefficients that track the straight's profile and stop at the line (the
+# same set test_determinism.py's golden digests were recorded with).
+SPEED_CONTROLLER_PARAMS = ('{derivative_filter_alpha: 0.15, enable_conditional_integration: true, '
+                           'integral_limit: 100.0, kd_speed: 1.5, ki_speed: 43.0, kp_speed: 7.0, '
+                           'max_pwm_offset: 100}')
 # How far from the stop line the interactive run may come to rest. The same controller stops
-# within 0.5 m in `just sim grade`; measured interactive: 0.02 m short (Task 18c), so 1.0 m
+# within 0.5 m in the headless lockstep run; measured interactive: 0.02 m short (Task 18c), so 1.0 m
 # leaves room for simulated-clock races without hiding a regression (the hall-speed bug of
 # Task 18c gave 28 m past).
 STOP_TOLERANCE = 1.0
@@ -246,7 +242,7 @@ def drive(track, timeout, on_ready, stack):
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument('--track', default=str(REPO / 'src/sim/autosdv_rc_sim/tracks/straight_2_6_11'))
+    ap.add_argument('--track', default=str(REPO / 'src/simulation/autosdv_rc_sim/tracks/straight_2_6_11'))
     ap.add_argument('--timeout', type=float, default=300.0, help='wall seconds for the whole run')
     ap.add_argument('--resources', default='', help='sample host resources into this CSV')
     ap.add_argument('--resource-seconds', type=float, default=120.0)

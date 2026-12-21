@@ -28,7 +28,7 @@ spec does. These are new files: nothing existing in `individual_params` changes.
 | yaw inertia Iz | bifilar pendulum, or estimated from the mass layout and marked `estimate` | — |
 | coast-down drag and rolling resistance | coast from several speeds on COSS paving | `just sim fit-coastdown` |
 | tyre grip | constant-radius skidpad on COSS paving, speed raised until it slides | `autosdv_rc_sim.fit.skidpad_mu` |
-| motor and ESC | PWM steps on the bench and on the ground | `just coach fit-motor` |
+| motor and ESC | PWM steps on the bench and on the ground | `just calibration fit-motor` |
 | servo rate | a step command on the bench, angle filmed or read from an IMU on the knuckle | — |
 | steering ratio | already measured (A −249, B −166, C +132); restated, not re-measured | `actuator.param.yaml` |
 | **differential type** | lift the rear, turn one wheel: same direction = locked/spool, opposite = open | — |
