@@ -169,7 +169,7 @@ Output format: `[throttle, brake, in_reverse]`
 ros2 topic echo /autosdv/actuator_node/debug/pwm_values
 ```
 Output format: `[motor_pwm, steer_pwm]`
-- `motor_pwm`: 340-400 (typical range, 370 = stop)
+- `motor_pwm`: 340-400 (typical range; stop is the car's `init_pwm`: 380 on car A, 390 on car B, 385 on car C)
 - `steer_pwm`: 350-450 (400 = center)
 
 #### PID Controller Values
@@ -206,7 +206,7 @@ ros2 run rqt_multiplot rqt_multiplot
 **Data**: `[motor_pwm, steer_pwm]`
 
 Expected PWM ranges:
-- **Motor**: 340 (min/brake) - 370 (stop) - 400 (max forward)
+- **Motor**: 340 (min/brake) - `init_pwm` (stop) - 400 (max forward)
 - **Steering**: 350 (left) - 400 (center) - 450 (right)
 
 ### `/autosdv/actuator_node/debug/pid_values`
@@ -259,8 +259,8 @@ This topic is crucial for tuning PID parameters.
    ```bash
    ros2 topic echo /autosdv/actuator_node/debug/pwm_values
    ```
-   - Should show non-370 values when throttle commanded
-   - If stuck at 370 → throttle-to-PWM conversion issue
+   - Should show values other than `init_pwm` when throttle commanded
+   - If stuck at `init_pwm` → throttle-to-PWM conversion issue
 
 **Temporary Manual Control**:
 Use the interactive PWM control script for direct hardware testing:
@@ -336,7 +336,7 @@ Should be 400 (center position)
 ```bash
 python3 src/vehicle/autosdv_vehicle_launch/scripts/stop_motor.py --vehicle-id car_b   # car_a|car_b|car_c
 ```
-Sets motor PWM to the car's neutral (`init_pwm` in `individual_params/config/<vehicle_id>/autosdv_vehicle/actuator.param.yaml`: 370 on car A, 395 on car B) and centres the steering.
+Sets motor PWM to the car's neutral (`init_pwm` in `individual_params/config/<vehicle_id>/autosdv_vehicle/actuator.param.yaml`: 380 on car A, 390 on car B, 385 on car C) and centres the steering.
 
 **System Stop**:
 ```bash
@@ -379,7 +379,7 @@ tire_angle_to_steer_ratio: 50.0  # PWM per radian
 
 ### Motor Calibration
 ```yaml
-init_pwm: 370    # Stop position
+init_pwm: 380    # Stop position (car A; per car)
 min_pwm: 340     # Full reverse / brake
 max_pwm: 400     # Full forward
 ```

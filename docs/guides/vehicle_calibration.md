@@ -6,17 +6,21 @@ This guide covers motor and steering PWM calibration for the AutoSDV vehicle.
 
 | State | PWM Value | Description |
 |-------|-----------|-------------|
-| Stop | 370 | Neutral position |
-| Forward | > 370 | e.g., 380, 390, 400+ |
-| Reverse | < 370 | e.g., 360, 350, 340- |
-| Brake | 340 | Used for forward→reverse transition |
+| Stop | `init_pwm` | Neutral position: 380 on car A, 390 on car B, 385 on car C |
+| Forward | > `init_pwm` | The wheels start at `forward_start_pwm`: 385, 395, 400 |
+| Reverse | < `init_pwm` | Only after the brake sequence below; starts at `reverse_start_pwm` |
+| Brake | `brake_pwm` | Stops the car without arming reverse: 360, 365, 375 |
+
+The values are each car's own, in
+`individual_params/config/<vehicle_id>/autosdv_vehicle/actuator.param.yaml`.
+Read them there: these are the values of 2026-12-21.
 
 ### Brake Sequence for Reverse
 
 When transitioning from forward to reverse:
-1. If moving forward (PWM > 370), set to 340 to engage brake
-2. Return to 370 (stop position)
-3. Then decrease below 370 for reverse motion
+1. If moving forward, go down to `reverse_arm_pwm` (345 on car A, 355 on car B, 340 on car C) to brake and arm reverse
+2. Return to `init_pwm` (stop position)
+3. Then decrease below `init_pwm` for reverse motion
 
 ## Steering PWM Control
 
@@ -35,7 +39,7 @@ When transitioning from forward to reverse:
 | Tool | Purpose |
 |------|---------|
 | `motor_pwm_interactive.py --vehicle-id <car>` | Interactive PWM control |
-| `stop_motor.py --vehicle-id <car>` | Emergency stop (PWM = the car's neutral: 370 car A, 395 car B) |
+| `stop_motor.py --vehicle-id <car>` | Emergency stop (PWM = the car's neutral: 380 car A, 390 car B, 385 car C) |
 | `test_steering_pwm.py --vehicle-id <car>` | Steering calibration |
 | `scripts/control/gpio_speed.py` | Non-ROS GPIO speed measurement |
 | `scripts/control/gpio_read.py` | GPIO pin state monitor |
@@ -225,11 +229,11 @@ just calibration fit-motor rosbags/calibration_steps1 -o tmp/motor_plant.yaml
 ```
 
 The deadband and the gain are measured from the car's neutral `init_pwm`
-(car A 370, car B 395), which the fit takes from `BAG/actuator_params.yaml`.
+(car A 380, car B 390, car C 385), which the fit takes from `BAG/actuator_params.yaml`.
 A bag recorded before `record` saved it, or a CSV, needs the car named:
 `just calibration fit-motor rosbags/calibration_old --vehicle-id car_b`; without one
 the fit refuses. `--prior '{init_pwm: N}'` overrides both. (Fitted from the
-wrong neutral, a car B bag puts the 25-count offset into the deadband, which
+wrong neutral, a car B bag puts the offset into the deadband, which
 pins at `--deadband-max` -- counts beyond `init_pwm`, default 15 -- and the
 gain comes out a third of the truth.)
 

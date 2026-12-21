@@ -847,7 +847,7 @@ def resolve_prior(recording: Optional[str], prior: Optional[Dict] = None,
     """The fit's prior and where its init_pwm came from.
 
     Every fitted constant is measured from init_pwm (deadband and gain are
-    relative to it), so a wrong neutral -- car A's 370 for car B's 395 -- puts
+    relative to it), so a wrong neutral -- car A's 380 for car B's 390 -- puts
     the offset into the deadband, where --deadband-max cannot reach it. The
     neutral therefore never defaults. In order:
 

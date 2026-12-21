@@ -20,8 +20,8 @@ over actuator.yaml), so this tool and the stack agree on what "stop" is:
 
 Any of them can be overridden on the command line (--stop, --brake,
 --motor-min, --motor-max, --centre, --steer-min, --steer-max) to try a value
-before writing it into the profile. The cars differ (car A stops at 370, car
-B at 395, car C in a 380-390 band), so there is no built-in default.
+before writing it into the profile. The cars differ (car A stops at 380, car
+B at 390, car C at 385), so there is no built-in default.
 """
 
 import argparse
