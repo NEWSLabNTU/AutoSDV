@@ -8,7 +8,7 @@ set -u
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$root" || exit 2
 
-PATTERN='(?i)NEWSLabNTU(*SKIP)(*F)|lab ?[0-3]\b|\blab[23]\b|\bcourse\b|NTU(?! ?Lab)|grading|grader|team[0-9]|handout|\bPart [12]\b|coach|student|(?-i:\bTA\b)'
+PATTERN='(?i)NEWSLabNTU(*SKIP)(*F)|lab ?[0-3]\b|\blab[23]\b|\bcourse\b|\bNTU(?! ?Lab)|grading|grader|team[0-9]|handout|\bPart [12]\b|coach|student|(?-i:\bTA\b)'
 
 list_files() {
   if [ "$#" -eq 0 ]; then
