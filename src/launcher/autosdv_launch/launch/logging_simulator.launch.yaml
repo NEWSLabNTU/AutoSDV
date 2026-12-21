@@ -122,10 +122,12 @@ launch:
     default: ""
     description: "IMU source (mpu9250, zed) - empty string uses suite default"
 
+# sample_sensor_kit has no suites: its gnss.launch.xml needs ublox or septentrio, and an
+# empty value reaching it leaves navsatfix_topic_name undefined, which aborts the launch.
 - arg:
     name: gnss_receiver
-    default: ""
-    description: "GNSS receiver type (ublox, septentrio, or garmin) - empty string uses suite default"
+    default: "$(eval \"'ublox' if '$(var sensor_model)' == 'sample_sensor_kit' else ''\")"
+    description: "GNSS receiver type (ublox, septentrio, or garmin) - empty string uses suite default (ublox with sample_sensor_kit)"
 
 - arg:
     name: use_gnss
