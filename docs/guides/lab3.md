@@ -136,6 +136,11 @@ the origin facing the map's +x (backward, see above). Then the RViz sequence bel
 overall speed limit is the same file as on the car (`speed_limit_config:=` to use a
 team's copy).
 
+To practise a stop for an obstacle, add `enable_object_recognition:=true` (also
+`lab3/psim.sh enable_object_recognition:=true`) and place an object with RViz's 2D Dummy
+Car or Dummy Pedestrian tool. By default the simulator publishes an empty object list, and
+a placed object never reaches planning.
+
 ### Part 1: replay the mapping bag against the map (localization report)
 
 The team plays its own mapping bag back through the stack (no drivers, no vehicle

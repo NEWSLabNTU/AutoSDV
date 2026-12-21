@@ -41,6 +41,8 @@
   <!-- tier4_simulator_component reads this from its including scope (planning_simulator declares it) -->
   <arg name="scenario_simulation" default="false"/>
   <arg name="planning_profile" default="stock" description="stock, or rc: autosdv_launch config/planning_rc/ (Lab 3)"/>
+  <arg name="enable_object_recognition" default="false"
+       description="true: dummy objects placed in RViz go through the simulator's tracking and prediction to /perception/object_recognition/objects, so planning stops or avoids them. false: an empty_objects_publisher feeds that topic, and a placed object never reaches planning"/>
 
   <set_parameter name="use_sim_time" value="true"/>
 
@@ -90,7 +92,7 @@
     <arg name="launch_dummy_doors" value="false"/>
     <arg name="launch_scenario_simulator_v2_adapter" value="false"/>
     <arg name="perception/enable_detection_failure" value="false"/>
-    <arg name="perception/enable_object_recognition" value="false"/>
+    <arg name="perception/enable_object_recognition" value="$(var enable_object_recognition)"/>
     <arg name="perception/enable_traffic_light" value="false"/>
     <arg name="perception/use_base_link_z" value="true"/>
     <arg name="sensing/visible_range" value="300.0"/>

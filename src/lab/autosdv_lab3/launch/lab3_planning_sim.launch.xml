@@ -19,17 +19,25 @@
 
   A map folder with a track.yaml (lab3_sim_lap writes one) starts the car at its
   start_pose instead.
+
+  To practise stopping for an obstacle, add enable_object_recognition:=true
+  (lab3/psim.sh enable_object_recognition:=true) and place a dummy object with
+  RViz's 2D Dummy Car / Dummy Pedestrian tools. Without it the simulator feeds
+  planning an empty object list and the dummy object is never seen.
 -->
 <launch>
   <arg name="map_path" description="REQUIRED: the team's map folder"/>
   <arg name="rviz" default="true"/>
   <arg name="speed_limit_config" default="$(find-pkg-share autosdv_speed_limit)/config/speed_limit.yaml"
        description="YAML with max_speed_kmh, re-read on change"/>
+  <arg name="enable_object_recognition" default="false"
+       description="true: dummy objects placed in RViz reach planning (rc_sim.launch.xml's argument)"/>
 
   <include file="$(find-pkg-share autosdv_rc_sim)/launch/rc_sim.launch.xml">
     <arg name="track_dir" value="$(var map_path)"/>
     <arg name="planning_profile" value="rc"/>
     <arg name="rviz" value="$(var rviz)"/>
+    <arg name="enable_object_recognition" value="$(var enable_object_recognition)"/>
   </include>
 
   <node pkg="autosdv_speed_limit" exec="speed_limit" name="autosdv_speed_limit" output="log">
