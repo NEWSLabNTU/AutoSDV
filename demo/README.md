@@ -27,7 +27,7 @@ That single recipe:
 
 1. fetches the rosbag if it is missing (~2.8 GB) and checks the map is present,
 2. stops any stack left over from a previous run, since two would fight for topics,
-3. launches `logging_simulation.launch.yaml` with `pose_source:=cuda_ndt`,
+3. launches `logging_simulator.launch.yaml` with `pose_source:=cuda_ndt`,
    `use_gnss:=false` and RViz (when `DISPLAY` is set),
 4. waits for `ndt_scan_matcher` and gives the 4.9 M-point map 25 s to load,
 5. starts the wheel-speed scaler and remaps the bag's raw velocity topic through it,

@@ -1,3 +1,4 @@
+# autoware_launch config/localization/ndt_scan_matcher/pointcloud_preprocessor/crop_box_filter_measurement_range.param.yaml (1.5.0), AutoSDV: crop box +/-40 m and min_z -1.0 for the low-mounted LiDAR
 /**:
   ros__parameters:
     input_frame: "base_link"

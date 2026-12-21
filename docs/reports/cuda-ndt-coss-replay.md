@@ -3,7 +3,7 @@
 Date: 2026-07-28. Bag: `data/rosbags/outdoor_20251226_153115` (157 s, VLP32C +
 ublox + ZED IMU). Map: `data/COSS-map-planning` (4.9 M points, 130 x 75 x 21.6 m,
 a campus park: grass, scattered trees, buildings around the edge).
-Stack: `logging_simulation.launch.yaml`. Harness:
+Stack: `logging_simulator.launch.yaml`. Harness:
 `scripts/testing/localization/run-ndt-replay.sh`, analysis
 `scripts/testing/localization/summarize_ndt_run.py`.
 

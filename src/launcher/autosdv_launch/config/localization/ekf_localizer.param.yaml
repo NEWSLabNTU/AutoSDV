@@ -1,3 +1,4 @@
+# autoware_launch config/localization/ekf_localizer.param.yaml (1.5.0), AutoSDV: pose and twist gates opened to 10000, process noise vx 5.0, wz 1.0, z 1.0
 /**:
   ros__parameters:
     node:

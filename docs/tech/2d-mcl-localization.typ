@@ -552,7 +552,7 @@ from `ekf_localizer` rightwards is identical.
   table.cell(colspan: 3, fill: c-off-b)[*Map layer*],
   [`pointcloud_map_loader`], [deleted], [Not composed under `mcl`. Stock Autoware runs it unconditionally with no disable argument, and a missing PCD *throws* and kills `map_container` — hence an AutoSDV-owned map component.],
   [`nav2_map_server`], [added], [Serves the occupancy grid over `GetMap`. Node name must stay `map_server` (the filter hardcodes `/map_server/map`), and it is a lifecycle node, so bring-up configures then activates with retries.],
-  [`autosdv_map_component`\ `.launch.xml`], [added], [Replaces stock `tier4_map_component`. Splits `map_container` into `with_pcd` / `no_pcd` variants selected by sibling `<group if>` — because `play_launch` ignores `if=` on `<composable_node>` (filed upstream, fixed in `play_launch_parser`).],
+  [`tier4_map_component`\ `.launch.xml`], [added], [Replaces stock `tier4_map_component`. Splits `map_container` into `with_pcd` / `no_pcd` variants selected by sibling `<group if>` — because `play_launch` ignores `if=` on `<composable_node>` (filed upstream, fixed in `play_launch_parser`).],
   [`lanelet2_map_loader`,\ `map_projection_loader`], [unchanged], [Both still required: the vector map is published only inside the projector-info callback, so `mcl` still needs `map_projector_info.yaml` even though the grid never reads it.],
   [`config/map/*.param.yaml`], [modified], [Previously dead — the stock include passed no arguments, so `/opt` configs loaded. Now actually wired.],
 
@@ -580,8 +580,8 @@ from `ekf_localizer` rightwards is identical.
   columns: (auto, auto, 1fr),
   align: (left, center, left),
   table.header([*File*], [*Change*], [*Detail*]),
-  [`autosdv.launch.yaml`,\ `logging_simulation.launch.yaml`], [modified], [`pose_source` default moved `ndt` → `cuda_ndt`; `pose_source_package` now defaults to the sentinel `auto`, resolved by a `let`. Previously `ndt` silently ran the CUDA plugin, and the documented workaround was impossible because `ros2 launch` rejects an empty argument value.],
-  [`autosdv_autoware.launch.xml`], [modified], [Includes the new map component; forwards `use_pointcloud_map` and `occupancy_grid_file`; retargets the height fitter.],
+  [`autosdv.launch.yaml`,\ `logging_simulator.launch.yaml`], [modified], [`pose_source` default moved `ndt` → `cuda_ndt`; `pose_source_package` now defaults to the sentinel `auto`, resolved by a `let`. Previously `ndt` silently ran the CUDA plugin, and the documented workaround was impossible because `ros2 launch` rejects an empty argument value.],
+  [`autoware.launch.xml`], [modified], [Includes the new map component; forwards `use_pointcloud_map` and `occupancy_grid_file`; retargets the height fitter.],
   [`just map check`], [added], [Validates a map directory against a `pose_source`, including a grid-versus-lanelet2 frame-extent comparison. It reports *cannot verify* rather than passing when the projection cannot be reproduced honestly.],
 )
 

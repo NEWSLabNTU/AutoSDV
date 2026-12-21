@@ -1,5 +1,6 @@
+# autoware_launch config/perception/obstacle_segmentation/ground_segmentation/ground_segmentation.param.yaml (1.5.0), AutoSDV: margin_max_z 1.0 and non_ground_height_threshold 0.10 for a 0.26 m tall car
 # autoware_launch 1.5.0's file with AutoSDV's changes marked; loaded by
-# autosdv_perception_component.launch.xml
+# tier4_perception_component.launch.xml
 /**:
   ros__parameters:
     additional_lidars: []

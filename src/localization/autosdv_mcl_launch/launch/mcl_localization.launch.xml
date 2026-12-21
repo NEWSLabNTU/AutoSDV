@@ -4,7 +4,7 @@
 
   Turns scripts/2dlidar/run-particle-filter.sh's node lineup (minus the
   nav2_map_server bring-up, which src/launcher/autosdv_launch's
-  autosdv_map_component.launch.xml already owns for pose_source:=mcl - see
+  tier4_map_component.launch.xml already owns for pose_source:=mcl - see
   Task 1) into a real launch file: pointcloud_to_laserscan -> scan_qos_bridge
   -> particle_filter, wheel_imu_odom (velocity+IMU -> /odom), and
   mcl_pose_relay (-> the Autoware pose-estimator contract topic).
@@ -179,7 +179,7 @@
        launch-prefix - confirmed empirically: the resolved process cmdline
        had no wrapper in front of it, and the ZeroDivisionError still
        occurred. Using <executable> instead (the same tool play_launch
-       already handles correctly for autosdv_map_component's own lifecycle
+       already handles correctly for tier4_map_component's own lifecycle
        bringup script) sidesteps the gap; the cost is that <executable>
        does not auto-apply the ambient push-ros-namespace the way <node>
        does, so this command applies it manually via -r __ns - see the

@@ -34,7 +34,7 @@ first two plugins. Regression testing uses COSS park rosbags with
 
 ```bash
 # Dump the launch graph to a JSON record (dry run, no nodes started)
-play_launch dump launch autosdv_launch logging_simulation.launch.yaml \
+play_launch dump launch autosdv_launch logging_simulator.launch.yaml \
   --output /tmp/scope_before.json
 
 # Print the full launch include tree
@@ -71,7 +71,7 @@ The regression procedure for each phase that changes launch wiring:
 just sim logging pose_source:=ndt
 
 # Or directly:
-play_launch launch autosdv_launch logging_simulation.launch.yaml \
+play_launch launch autosdv_launch logging_simulator.launch.yaml \
   pose_source:=ndt
 
 ros2 bag play rosbags/localization_test_20260205_084127 --clock
@@ -102,7 +102,7 @@ not break what works today.
 ### 1.1 Dump the current NDT launch scope
 
 ```bash
-play_launch dump launch autosdv_launch logging_simulation.launch.yaml \
+play_launch dump launch autosdv_launch logging_simulator.launch.yaml \
   pose_source:=ndt \
   --output tmp/scope_ndt_baseline.json
 
@@ -125,7 +125,7 @@ play_launch context tmp/scope_ndt_baseline.json --tree | grep localization
 ### 1.2 Dump the current CUDA NDT launch scope
 
 ```bash
-play_launch dump launch autosdv_launch logging_simulation.launch.yaml \
+play_launch dump launch autosdv_launch logging_simulator.launch.yaml \
   pose_source:=cuda_ndt \
   --output tmp/scope_cuda_ndt_baseline.json
 
@@ -285,7 +285,7 @@ Sets `ndt_enabled=true`, `yabloc_enabled=false`. Handles
 
 ### 3.4 Wire orchestrator to NDT plugin
 
-Update `autosdv_autoware.launch.xml` to include the new orchestrator
+Update `autoware.launch.xml` to include the new orchestrator
 instead of the old localization component:
 
 ```xml
@@ -303,12 +303,12 @@ instead of the old localization component:
 ```
 
 **Success criteria**:
-- [ ] `autosdv_autoware.launch.xml` builds and passes `ros2 launch --print-description`
+- [ ] `autoware.launch.xml` builds and passes `ros2 launch --print-description`
 
 ### 3.5 Scope inspection — NDT
 
 ```bash
-play_launch dump launch autosdv_launch logging_simulation.launch.yaml \
+play_launch dump launch autosdv_launch logging_simulator.launch.yaml \
   pose_source:=ndt \
   --output tmp/scope_ndt_after.json
 
@@ -386,7 +386,7 @@ Identical to `ndt_pose_estimator_launch/launch/pose_initializer.launch.xml`
 ### 4.4 Scope inspection — CUDA NDT
 
 ```bash
-play_launch dump launch autosdv_launch logging_simulation.launch.yaml \
+play_launch dump launch autosdv_launch logging_simulator.launch.yaml \
   pose_source:=cuda_ndt \
   --output tmp/scope_cuda_ndt_after.json
 
@@ -446,19 +446,19 @@ rmdir src/localization/cuda_ndt_matcher/src/cuda_ndt_matcher_launch/launch/util
 ### 5.2 Remove AutoSDV `tier4_localization_component.launch.xml` override
 
 The old override at `autosdv_launch/launch/components/tier4_localization_component.launch.xml`
-is no longer needed since `autosdv_autoware.launch.xml` now calls the
+is no longer needed since `autoware.launch.xml` now calls the
 orchestrator directly.
 
 ```bash
 git rm src/launcher/autosdv_launch/launch/components/tier4_localization_component.launch.xml
 ```
 
-Also remove the corresponding `<include>` from `autosdv_autoware.launch.xml`
+Also remove the corresponding `<include>` from `autoware.launch.xml`
 if any stale reference remains.
 
 **Success criteria**:
 - [ ] File removed from git
-- [ ] `autosdv_autoware.launch.xml` no longer references
+- [ ] `autoware.launch.xml` no longer references
   `tier4_localization_component.launch.xml`
 
 ### 5.3 Verify build after cleanup
@@ -481,7 +481,7 @@ Repeat Phase 3.6 and Phase 4.5 rosbag regression tests.
 ### 5.5 Scope inspection — confirm include tree
 
 ```bash
-play_launch dump launch autosdv_launch logging_simulation.launch.yaml \
+play_launch dump launch autosdv_launch logging_simulator.launch.yaml \
   pose_source:=ndt --output tmp/scope_ndt_final.json
 
 play_launch context tmp/scope_ndt_final.json --tree
@@ -489,8 +489,8 @@ play_launch context tmp/scope_ndt_final.json --tree
 
 Verify the tree shows clean structure:
 ```
-autosdv_launch/logging_simulation.launch.yaml
-└── autosdv_launch/autosdv_autoware.launch.xml
+autosdv_launch/logging_simulator.launch.yaml
+└── autosdv_launch/autoware.launch.xml
     └── autosdv_localization_launch/localization.launch.xml
         ├── ndt_pose_estimator_launch/pose_estimator.launch.xml
         │   ├── autosdv_localization_launch/common/util/pointcloud_downsample.launch.xml
@@ -550,13 +550,13 @@ For any phase, the canonical comparison procedure is:
 
 ```bash
 # 1. Dump before
-play_launch dump launch autosdv_launch logging_simulation.launch.yaml \
+play_launch dump launch autosdv_launch logging_simulator.launch.yaml \
   pose_source:=<X> --output tmp/scope_<X>_before.json
 
 # 2. Make changes
 
 # 3. Dump after
-play_launch dump launch autosdv_launch logging_simulation.launch.yaml \
+play_launch dump launch autosdv_launch logging_simulator.launch.yaml \
   pose_source:=<X> --output tmp/scope_<X>_after.json
 
 # 4. Compare include trees
@@ -572,8 +572,8 @@ play_launch context tmp/scope_<X>_after.json \
 Expected output of `--tree` for `pose_source:=ndt` after Phase 5:
 
 ```
-logging_simulation.launch.yaml [autosdv_launch]
-└─ autosdv_autoware.launch.xml [autosdv_launch]
+logging_simulator.launch.yaml [autosdv_launch]
+└─ autoware.launch.xml [autosdv_launch]
    ├─ ... (vehicle, sensing, map, planning, control)
    └─ localization.launch.xml [autosdv_localization_launch]
       ├─ pose_estimator.launch.xml [ndt_pose_estimator_launch]

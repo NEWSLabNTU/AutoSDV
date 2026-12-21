@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # scripts/2dlidar/record-sample-ndt-groundtruth.sh — Phase 3b Task 2 gate:
 # bring up the STOCK Autoware tutorial logging_simulator (not AutoSDV's
-# logging_simulation.launch.yaml, not play_launch) against the sample
+# logging_simulator.launch.yaml, not play_launch) against the sample
 # map/vehicle/sensor kit, replay the migrated Autoware sample rosbag, and
 # record NDT-localized ground truth (/localization/kinematic_state) plus the
 # decoded top-LiDAR pointcloud, IMU, velocity, and TF for later

@@ -146,8 +146,8 @@ Suites are defined in exactly one place, `sensing.launch.xml:20-75`.
 
 Branch deletions and wording: `sensing.launch.xml:8,14,29-35,45-51,61` ·
 `imu.launch.xml:3,41,45-52` · `autosdv.launch.yaml:68,84` ·
-`logging_simulation.launch.yaml:98,114` ·
-`autosdv_dead_reckoning_component.launch.xml:31` (wording only) ·
+`logging_simulator.launch.yaml:98,114` ·
+`dead_reckoning_component.launch.xml:31` (wording only) ·
 `config/localization/preset/README.md:19`
 
 Live defects if left: `monitor_topics.yaml:14` lists the MPU raw topic and the
@@ -253,7 +253,7 @@ Note the default suite already starts a ZED driver purely for its IMU under
 
 - The description-package copy of `sensor_kit_calibration.yaml` is **stale**: it
   has `vlp32c: yaw: 0.0` where the authoritative `individual_params` copy has
-  `-0.2210`. `autosdv_autoware.launch.xml:167` makes `individual_params` the live
+  `-0.2210`. `autoware.launch.xml:167` makes `individual_params` the live
   one.
 - Two `robot_state_publisher`s publish the ZED body frames (the vehicle URDF via
   `sensor_kit.xacro:158-167`, unconditionally regardless of `camera_model`, and

@@ -53,7 +53,7 @@ more than one pose source's `/pf/*` graph alive at once in this system.
   naturally `false` for `pose_source:=mcl`; no additional wiring was needed
   to keep the initializer from blocking on an unserved `ndt_align` service.
 - **`map_path`/`occupancy_grid_file` forwarding**: both
-  `autosdv.launch.yaml` and `logging_simulation.launch.yaml` hard-coded
+  `autosdv.launch.yaml` and `logging_simulator.launch.yaml` hard-coded
   `map_path` to `./data/COSS-map-planning` with no way to override it from
   the command line, and never forwarded `occupancy_grid_file` at all — a
   real gap independent of anything else in this report, found while trying
@@ -151,7 +151,7 @@ cells, 0 unknown) existed at the time that verdict was written; seeds
 Comparing two coarse-grid runs to each other and calling the grid
 "refuted" was an error — see §11.
 
-Hypothesis (unchanged): `autosdv_map_component.launch.xml`'s
+Hypothesis (unchanged): `tier4_map_component.launch.xml`'s
 `occupancy_grid_file` default (`occupancy_grid.yaml`, 0.2 m/cell, 11,960
 occupied cells, 4.7M *unknown* cells) is far coarser than Phase 4's grid.
 `range_libc` raycasts unknown cells as free — the failure mode

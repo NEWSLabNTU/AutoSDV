@@ -107,7 +107,7 @@ Engage. Autoware's velocity planner decides the speeds, as on the car, but
 with the planning caps raised for this run only: `max_vel` 4.17 -> 11.5 m/s and
 acceleration 1.0 -> 2.5 m/s^2 and normal deceleration 1.0 -> 1.5 m/s^2 (jerk 1.0 -> 5.0), from the package's
 `config/common.param.yaml`, a copy of upstream's `common.param.yaml`.
-`rc_sim.launch.xml` composes planning through autosdv_launch's `components/autosdv_planning_component.launch.xml`
+`rc_sim.launch.xml` composes planning through autosdv_launch's `components/tier4_planning_component.launch.xml`
 (upstream's component, copied, with `common_param_path` an argument), because
 `autoware.launch.xml` exposes no argument for it; the car loads the same component with
 upstream's `common.param.yaml`, so it keeps 4.17 and 1.0. So the run

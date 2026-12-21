@@ -94,7 +94,7 @@ defaults=("vehicle_id:=$VID" "map_path:=$MAP" "sensor_suite:=$suite"
           localization_preset:=indoor pose_source:=ndt use_gnss:=false planning_profile:=rc
           "rviz:=$RVIZ")
 launch=(play_launch launch --web-addr "${REPLAY_WEB_ADDR:-0.0.0.0:8081}"
-        autosdv_launch logging_simulation.launch.yaml)
+        autosdv_launch logging_simulator.launch.yaml)
 for d in "${defaults[@]}"; do
     overridden=false
     for a in "$@"; do [ "${a%%:=*}" = "${d%%:=*}" ] && overridden=true; done

@@ -326,7 +326,7 @@ Deviations from the plan:
 ### Task 8: Twin launch with our Autoware
 
 **Files:**
-- Modify: `src/launcher/autosdv_launch/launch/logging_simulation.launch.yaml`. Declare and
+- Modify: `src/launcher/autosdv_launch/launch/logging_simulator.launch.yaml`. Declare and
   forward `planning_profile` (default `stock`, unchanged behaviour).
 - Create in `src/simulation/autosdv_twin/`:
   - `launch/twin_autoware.launch.xml`: includes AutoSDV's logging simulation with

@@ -412,8 +412,8 @@ src/
 ├── launcher/autosdv_launch/
 │   ├── launch/                     # Main launch files
 │   │   ├── autosdv.launch.yaml     # Main launch (real hardware)
-│   │   ├── logging_simulation.launch.yaml  # Simulation/replay mode
-│   │   └── autosdv_autoware.launch.xml     # Autoware wrapper
+│   │   ├── logging_simulator.launch.yaml  # Simulation/replay mode
+│   │   └── autoware.launch.xml     # Autoware wrapper
 │   └── config/                     # Configuration files
 │       ├── perception/preset/      # Perception presets
 │       │   ├── lidar_only_preset.yaml
@@ -422,8 +422,8 @@ src/
 │       ├── localization/preset/    # Localization presets
 │       │   ├── default_preset.yaml
 │       │   └── eagleye_preset.yaml
-│       ├── control/                # Control parameters: control/autoware/ is what the main stack
-│       │                           #   loads (Autoware's + our changes); the rest, pursuit launches only
+│       ├── control/                # Control parameters at autoware_launch's paths (the main stack's);
+│       │                           #   control/waypoint_follower/ is the waypoint follower's only
 │       ├── localization/           # Localization parameters (NDT, EKF, etc.)
 │       └── perception/             # Perception parameters
 ├── localization/                   # Localization packages
@@ -675,10 +675,10 @@ have several TensorRTs installed and `dpkg` names the wrong one.
 
 ```bash
 # PREFERRED: play_launch supports multi-stage kill (SIGINT → SIGTERM → SIGKILL)
-play_launch launch autosdv_launch logging_simulation.launch.yaml
+play_launch launch autosdv_launch logging_simulator.launch.yaml
 
 # If you must use ros2 launch directly, kill by process group (PGID) to avoid orphans:
-ros2 launch autosdv_launch logging_simulation.launch.yaml &
+ros2 launch autosdv_launch logging_simulator.launch.yaml &
 LAUNCH_PID=$!
 # ... do testing ...
 kill -- -$(ps -o pgid= -p $LAUNCH_PID | tr -d ' ')  # Kill entire process group
@@ -687,9 +687,9 @@ kill -- -$(ps -o pgid= -p $LAUNCH_PID | tr -d ' ')  # Kill entire process group
 **Killing play_launch by PGID** (for scripts/background processes):
 ```bash
 # Start play_launch and capture PGID
-setsid bash -c "play_launch launch autosdv_launch logging_simulation.launch.yaml" &
+setsid bash -c "play_launch launch autosdv_launch logging_simulator.launch.yaml" &
 sleep 2
-PLAY_PID=$(pgrep -f "play_launch.*logging_simulation" | head -1)
+PLAY_PID=$(pgrep -f "play_launch.*logging_simulator" | head -1)
 PGID=$(ps -o pgid= -p $PLAY_PID | tr -d " ")
 echo $PGID > /tmp/sim_pgid.txt
 

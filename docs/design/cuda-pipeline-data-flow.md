@@ -164,7 +164,7 @@ can use this too.
 | localization CUDA filters | `src/sensing/cuda_pointcloud_filters` | C++/CUDA |
 | which localization chain runs | `tier4_localization_launch/launch/util/util.launch.xml` | launch |
 | the matcher | `cuda_ndt_matcher/src/{ndt_cuda,cuda_ffi,cuda_ndt_matcher}` | Rust |
-| top-level switches | `autosdv_launch/launch/{autosdv,logging_simulation}.launch.yaml` | launch |
+| top-level switches | `autosdv_launch/launch/{autosdv,logging_simulator}.launch.yaml` | launch |
 
 `cuda_pointcloud_filters` exists to fill two gaps upstream leaves. Autoware
 ships `CudaVoxelGridDownsampleFilterNode`, but no standalone CUDA crop box — the

@@ -22,7 +22,7 @@ default:
 # The waypoint stack (waypoint_follow.launch.xml: localization, gate, path_tracker, the
 # vehicle interface) with no route path publisher, so speed-steps is the only publisher of
 # /planning/trajectory and path_tracker follows it. Its graph is the waypoint graph
-# without the localization monitor's two checks (autosdv-waypoint-ground-truth.yaml):
+# without the localization monitor's two checks (waypoint-follower-ground-truth.yaml):
 # there is no route to measure the deviation from. So losing the ArUco marker fix is NOT
 # gated to an MRM here: localization is only checked for the kinematic_state rate, and a
 # long blind coast drives on odometry. Keep the run short (speed-steps' max_distance) and
@@ -42,7 +42,7 @@ vehicle VEHICLE_ID *ARGS:
         echo "calibration vehicle: autosdv_launch is not found (just build, then source the workspace)" >&2
         exit 1
     }
-    graph="$prefix/share/autosdv_launch/config/system/diagnostics/autosdv-waypoint-ground-truth.yaml"
+    graph="$prefix/share/autosdv_launch/config/system/diagnostics/waypoint-follower-ground-truth.yaml"
     [ -f "$graph" ] || { echo "calibration vehicle: $graph is missing" >&2; exit 1; }
     WAYPOINT_WEB_ADDR='{{ web_addr }}' exec just waypoint stack "$vid" launch_path_publisher:=false \
         "diagnostic_graph_aggregator_graph_path:=$graph" "$@"

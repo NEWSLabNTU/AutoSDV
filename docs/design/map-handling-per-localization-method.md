@@ -38,7 +38,7 @@ Three facts that shape everything below:
    never appears ⇒ planning never starts. This is why a projection file is still
    needed for `mcl`, even though the grid itself never consumes it.
 3. **AutoSDV's `config/map/*.param.yaml` are dead.** The include at
-   `autosdv_autoware.launch.xml:93` passes no arguments, so the stock configs
+   `autoware.launch.xml:93` passes no arguments, so the stock configs
    under `autoware_launch` are what actually load.
 
 Dropping the PCD also disturbs two things outside localization:
@@ -48,7 +48,7 @@ Dropping the PCD also disturbs two things outside localization:
 
   **Correction (Phase 5 Task 2):** an earlier draft of this document claimed the
   presets' `use_pointcloud_map` was never forwarded, since
-  `autosdv_autoware.launch.xml` passes only `data_path` and
+  `autoware.launch.xml` passes only `data_path` and
   `pointcloud_container_name` to the perception component. That did not
   reproduce — ROS 2's *global* launch configuration already carries the preset
   value through for the real entry points, so the value does take effect. The
@@ -91,7 +91,7 @@ slice the PCD you already have.
 This requires an AutoSDV-owned map component, because the stock one cannot skip
 the PCD. That is consistent with what the repo already does for localization
 (`src/localization/tier4_localization_launch` is already a fork). Concretely:
-`src/launcher/autosdv_launch/launch/components/autosdv_map_component.launch.xml`,
+`src/launcher/autosdv_launch/launch/components/tier4_map_component.launch.xml`,
 which conditionally includes the stock `map.launch.xml` pieces and adds a
 `nav2_map_server` for the grid, and which finally makes AutoSDV's
 `config/map/*.param.yaml` live instead of dead.
@@ -249,7 +249,7 @@ it gets loaded. A user who only ever runs NDT sees no change at all.
 
 ## 7. Work items, in dependency order
 
-1. **`autosdv_map_component.launch.xml`** — conditional PCD, conditional
+1. **`tier4_map_component.launch.xml`** — conditional PCD, conditional
    `nav2_map_server`, lanelet2 + projector always; wire AutoSDV's dead
    `config/map/*.param.yaml`. Unblocks everything else.
 2. **Forward `use_pointcloud_map`** from the perception preset (closes the

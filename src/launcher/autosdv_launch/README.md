@@ -22,11 +22,16 @@ autosdv_launch/
 └── autosdv_launch/    # Python package (if needed)
 ```
 
-## Configuration Files Source
+## A fork of autoware_launch
 
-Base configuration copied from: autoware_launch (version 0.40.0)
-Original location: autoware/src/launcher/autoware_launch/autoware_launch/config/
-Date copied: 2025-12-28
+`config/` and `launch/` mirror `autoware_launch` 1.5.0
+(`/opt/autoware/1.5.0/share/autoware_launch`) path for path, so nothing here
+needs `autoware_launch` at run time. Every file it ships is present: unchanged
+copies byte for byte, and each edited file carries a first-line header naming
+the upstream file and what AutoSDV changed. AutoSDV-only files sit beside them
+under descriptive names. `scripts/launch/diff-autoware-launch.sh --check-headers`
+lists IDENTICAL / MODIFIED / MISSING / AUTOSDV-ONLY files and fails on a
+missing upstream file or a modified file without its header.
 
 ## Configuration Customizations
 
@@ -59,8 +64,8 @@ All configuration files are in the `config/` directory. Below are AutoSDV-specif
 ### System Diagnostics & MRM (config/system/)
 
 - **diagnostics/**: only the `-mcl` graphs here are loaded
-  - `autosdv-mcl-main.yaml`, `localization-mcl.yaml` and `map-mcl.yaml` are used
-    when `pose_source:=mcl`; every other pose source reads autoware_launch's
+  - `mcl-main.yaml`, `localization-mcl.yaml` and `map-mcl.yaml` are used
+    when `pose_source:=mcl`; every other pose source reads the stock graphs (autoware_launch's, copied)
     graphs untouched.
   - The repository once carried edited copies of the stock graphs, including a
     `localization.yaml` with the accuracy check commented out. **Nothing loaded
@@ -78,12 +83,11 @@ All configuration files are in the `config/` directory. Below are AutoSDV-specif
 
 ## Updating Configurations
 
-When updating Autoware base version:
-1. Review changes in upstream autoware_launch/config/
-2. Merge relevant updates into this package's config/ directory
-3. Preserve AutoSDV-specific customizations documented above
-4. Test thoroughly with AutoSDV hardware
-5. Document changes in this README
+When the Autoware base version changes, run
+`scripts/launch/diff-autoware-launch.sh --check-headers` against the new
+installed `autoware_launch`: copy new upstream files in, re-apply each MODIFIED
+file's change (its header says what) to the new upstream copy, and replace
+IDENTICAL files outright.
 
 ## Related Documentation
 

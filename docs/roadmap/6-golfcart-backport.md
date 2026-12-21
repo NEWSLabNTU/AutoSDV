@@ -337,7 +337,7 @@ Both vehicle-independent, both worth taking with the bump:
   than the golf cart did: `pose_twist_estimator.launch.xml` declares
   `gnss_enabled` with an upstream default of `true`, and
   `localization.launch.xml` never forwarded it, so no caller could set it at
-  all. `use_gnss` itself reached `autosdv_autoware.launch.xml` only through
+  all. `use_gnss` itself reached `autoware.launch.xml` only through
   LaunchConfiguration leakage and was never declared there.
 
   Fixed across three files: `use_gnss` is declared and forwarded in the

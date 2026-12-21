@@ -81,7 +81,7 @@ The golf cart measured this one live: ERROR on 100% of 3,219 reports.
 ## 3. Autoware's `system_monitor` runs on stock defaults, which assume a desktop — FIXED 2026-10-19 (needs a relaunch to confirm)
 
 We do ship `config/system/system_monitor/*.param.yaml`, but
-`components/autosdv_system_component.launch.xml` passes
+`components/tier4_system_component.launch.xml` passes
 `$(find-pkg-share autoware_launch)/config/...` for every one of them, so **our
 copies are not what runs.** The stock parameters assume every network interface
 is up, an `hdd_reader` daemon, an NVML GPU and a CMOS battery. On a Jetson:
@@ -107,7 +107,7 @@ two more: `cpu_monitor`'s "CPU Thermal Throttling" is ERROR "No message was set"
 `voltage_monitor` reading is the Tegra RTC printing no `batt_status` line, not
 the coin cell. The installed `gpu_monitor` is the `unknown_gpu_monitor` build.
 
-**Fix.** `autosdv_system_component.launch.xml` passes `launch_system_monitor:=false`
+**Fix.** `tier4_system_component.launch.xml` passes `launch_system_monitor:=false`
 to `tier4_system_launch` and runs `components/jetson_system_monitor.launch.xml`
 instead (same namespace, container and node names), with our parameter files,
 refreshed from 1.5.0. It starts cpu, mem, net, ntp and process monitors;
@@ -362,7 +362,7 @@ by the thousand, no object, and the car drove into it. Two settings, both on eve
   (0.262 m here) plus `margin_max_z` (0), and its ground filter drops points below
   `non_ground_height_threshold` (0.20 m): only points between 0.20 and 0.262 m survived,
   two on the box. AutoSDV did carry its own `ground_segmentation.param.yaml`, a stale copy
-  of an older Autoware's, but `autosdv_perception_component.launch.xml` loaded
+  of an older Autoware's, but `tier4_perception_component.launch.xml` loaded
   autoware_launch's. The copy is now 1.5.0's file plus `margin_max_z: 1.0` (obstacles up to
   1.26 m) and `non_ground_height_threshold: 0.10` (5 cm wheels, 9 cm kerbs), and the
   component loads it.

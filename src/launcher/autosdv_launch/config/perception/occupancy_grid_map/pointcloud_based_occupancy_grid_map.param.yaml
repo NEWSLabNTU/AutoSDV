@@ -9,7 +9,7 @@
       max_height: 2.0
 
     # downsample input pointcloud
-    downsample_input_pointcloud: true
+    downsample_input_pointcloud: false
     downsample_voxel_size: 0.125 # [m]
 
     enable_single_frame_mode: false
@@ -35,3 +35,5 @@
 
     # debug parameters
     publish_processing_time_detail: false
+    processing_time_tolerance_ms: 50.0 # [ms]
+    processing_time_consecutive_excess_tolerance_ms: 1000.0 # [ms]

@@ -2,7 +2,7 @@
 
 Copies of four of Autoware's control files, byte for byte (Autoware 1.5.0,
 `autoware_launch/config/control/`, 2026-11-23), so a Lab 3 team can tune them in its
-fork; `/opt` is root-owned. Loaded by `launch/components/autosdv_control_component.launch.xml`
+fork; `/opt` is root-owned. Loaded by `launch/components/tier4_control_component.launch.xml`
 when `control_profile:=rc`, which follows `planning_profile` (so `lab3/run.sh`'s
 `planning_profile:=rc` selects them); `stock` loads `autoware_launch`'s files.
 

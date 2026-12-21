@@ -86,7 +86,7 @@ stop_stack() {
     sleep 5
     kill_pgid "$STACK_PGID" KILL
     # play_launch's own wrapper regularly survives a group signal
-    for pid in $(pgrep -f "play_launch.*logging_simulation" 2>/dev/null); do
+    for pid in $(pgrep -f "play_launch.*logging_simulator" 2>/dev/null); do
         kill -9 "$pid" 2>/dev/null
     done
     pkill -9 -f component_container 2>/dev/null
@@ -124,7 +124,7 @@ mkdir -p "$OUT"
 source "$REPO/scripts/env.sh"
 
 # ---- a previous stack would fight this one for topics --------------------
-for pid in $(pgrep -f "play_launch.*logging_simulation" 2>/dev/null); do
+for pid in $(pgrep -f "play_launch.*logging_simulator" 2>/dev/null); do
     kill_pgid "$(pgid_of "$pid")" TERM
 done
 sleep 5
@@ -156,14 +156,14 @@ PREV_LOG_DIR="$(readlink -f "$REPO/play_log/latest" 2>/dev/null || true)"
 # use_gnss:=false because this bag's fix is single point with ~20 m of scatter;
 # letting it auto-initialise puts the vehicle somewhere different every run.
 setsid bash -c "play_launch launch --web-addr 0.0.0.0:8081 \
-    autosdv_launch logging_simulation.launch.yaml \
+    autosdv_launch logging_simulator.launch.yaml \
     pose_source:=$POSE_SOURCE \
     map_path:=$MAP \
     use_gnss:=false \
     rviz:=$RVIZ" > "$OUT/launch.log" 2>&1 &
 
 sleep 5
-PLAY_PID=$(pgrep -f "play_launch.*logging_simulation" | head -1)
+PLAY_PID=$(pgrep -f "play_launch.*logging_simulator" | head -1)
 if [[ -z "$PLAY_PID" ]]; then
     say "play_launch did not start; see $OUT/launch.log"
     exit 1

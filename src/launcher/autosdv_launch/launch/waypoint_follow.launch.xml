@@ -18,15 +18,15 @@
     zed_aruco.launch.xml                     the ZED: rectified image + IMU only
     aruco_localization.launch.xml            marker map, AR-tag localizer, EKF,
                                              gyro odometer, start_pose_init
-    autosdv_pursuit_control_component        the gate, the operation mode
+    waypoint_follower_control_component      the gate, the operation mode
                                              manager, the selector; NOT
                                              trajectory_follower
-    autosdv_pursuit_system_component         the diagnostic graph, rate
+    waypoint_follower_system_component       the diagnostic graph, rate
                                              monitors, MRM handler
-    autosdv_pursuit_api_component            ADAPI operation_mode, mrm_request
+    waypoint_follower_api_component          ADAPI operation_mode, mrm_request
     waypoint_nodes.launch.xml                path publisher, path_tracker,
                                              localization_monitor
-    autosdv-waypoint-main.yaml               the graph: engage needs a marker
+    waypoint-follower-main.yaml              the graph: engage needs a marker
                                              fix; a 5 s blind coast or 0.8 m
                                              off the path is an MRM stop
 
@@ -128,7 +128,7 @@
   <arg name="path_param_file"
        default="$(find-pkg-share autosdv_waypoint_follower)/config/waypoint_path_publisher.param.yaml"/>
   <arg name="vehicle_cmd_gate_param_path"
-       default="$(find-pkg-share autoware_launch)/config/control/vehicle_cmd_gate/vehicle_cmd_gate.param.yaml"
+       default="$(find-pkg-share autosdv_launch)/config/control/vehicle_cmd_gate/vehicle_cmd_gate.param.yaml"
        description="loaded after autoware_launch's; the default is that file again (no change)"/>
   <arg name="output_emergency_cmd" default="/control/command/emergency_cmd"
        description="vehicle_cmd_gate's emergency verdict, which the actuator brakes on"/>
@@ -146,7 +146,7 @@
 
   <!-- ground_truth: the waypoint graph without the marker checks -->
   <arg name="diagnostic_graph_aggregator_graph_path"
-       default="$(eval &quot;'$(find-pkg-share autosdv_launch)/config/system/diagnostics/autosdv-waypoint-main.yaml' if $(var use_aruco) else '$(find-pkg-share autosdv_launch)/config/system/diagnostics/autosdv-waypoint-ground-truth.yaml'&quot;)"/>
+       default="$(eval &quot;'$(find-pkg-share autosdv_launch)/config/system/diagnostics/waypoint-follower-main.yaml' if $(var use_aruco) else '$(find-pkg-share autosdv_launch)/config/system/diagnostics/waypoint-follower-ground-truth.yaml'&quot;)"/>
   <arg name="component_state_monitor_topic_path"
        default="$(find-pkg-share autosdv_launch)/config/system/component_state_monitor/topics-waypoint.yaml"/>
 
@@ -213,14 +213,14 @@
   <include file="$(find-pkg-share autosdv_aruco_localization)/launch/zed_aruco.launch.xml" if="$(var launch_zed)"/>
 
   <let name="run_mode" value="$(eval &quot;'planning_simulation' if $(var hardware_sim) else 'online'&quot;)"/>
-  <include file="$(find-pkg-share autosdv_launch)/launch/components/autosdv_pursuit_system_component.launch.xml">
+  <include file="$(find-pkg-share autosdv_launch)/launch/components/waypoint_follower_system_component.launch.xml">
     <arg name="use_sim_time" value="$(var use_sim_time)"/>
     <arg name="run_mode" value="$(var run_mode)"/>
     <arg name="diagnostic_graph_aggregator_graph_path" value="$(var diagnostic_graph_aggregator_graph_path)"/>
     <arg name="component_state_monitor_topic_path" value="$(var component_state_monitor_topic_path)"/>
   </include>
 
-  <include file="$(find-pkg-share autosdv_launch)/launch/components/autosdv_pursuit_api_component.launch.xml"/>
+  <include file="$(find-pkg-share autosdv_launch)/launch/components/waypoint_follower_api_component.launch.xml"/>
 
   <!-- sim: the plant is the hardware, so no dry run -->
   <let name="vi_hardware" value="$(eval &quot;'sim' if $(var hardware_sim) else 'real'&quot;)"/>
@@ -279,7 +279,7 @@
     <arg name="use_sim_time" value="$(var use_sim_time)"/>
   </include>
 
-  <include file="$(find-pkg-share autosdv_launch)/launch/components/autosdv_pursuit_control_component.launch.xml">
+  <include file="$(find-pkg-share autosdv_launch)/launch/components/waypoint_follower_control_component.launch.xml">
     <arg name="vehicle_model" value="$(var vehicle_model)"/>
     <arg name="vehicle_id" value="$(var vehicle_id)"/>
     <arg name="use_sim_time" value="$(var use_sim_time)"/>

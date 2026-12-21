@@ -49,7 +49,7 @@ logging-sim backend='cpu':
     esac
     [ -n "${DISPLAY:-}" ] || args+=(rviz:=false)
     cmd=(play_launch launch --web-addr 0.0.0.0:8081
-         autosdv_launch logging_simulation.launch.yaml
+         autosdv_launch logging_simulator.launch.yaml
          map_path:="$PWD/{{ map }}" "${args[@]}")
     printf '\033[2m%s\033[0m\n' "${cmd[*]}"
     source scripts/env.sh

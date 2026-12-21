@@ -25,7 +25,7 @@ car only by editing our repository.
 
 Autoware already separates these, and AutoSDV already passes the three
 arguments through (`autosdv.launch.yaml`: `sensor_model`, `vehicle_model`;
-`autosdv_autoware.launch.xml`: `vehicle_id`). The proposal is to use them for
+`autoware.launch.xml`: `vehicle_id`). The proposal is to use them for
 what Autoware means by them, and to put nothing per-car anywhere else.
 
 ### 1. Model: what kind of sensor kit, what kind of vehicle (a package)

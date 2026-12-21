@@ -20,7 +20,7 @@ launch:
     description: "Enable simulation mode (disables PWM output to hardware)"
 
 # AutoSDV: map_path was hardcoded to ./data/COSS-map-planning below (not an
-# overridable arg) -- see logging_simulation.launch.yaml for the same fix
+# overridable arg) -- see logging_simulator.launch.yaml for the same fix
 # and rationale. Default unchanged.
 # AutoSDV: data_path was hardcoded to /opt/autoware/1.5.0/data, which the
 # Debian package owns as root. Every TensorRT node writes its compiled .engine
@@ -37,10 +37,10 @@ launch:
 - arg:
     name: map_path
     default: "./data/COSS-map-planning"
-    description: "Map directory path, forwarded to autosdv_map_component (Task 1); must contain occupancy_grid.yaml for pose_source:=mcl"
+    description: "Map directory path, forwarded to tier4_map_component (Task 1); must contain occupancy_grid.yaml for pose_source:=mcl"
 
 # AutoSDV: occupancy_grid_file was not forwarded from this top-level launch
-# either -- see logging_simulation.launch.yaml for the same fix and the
+# either -- see logging_simulator.launch.yaml for the same fix and the
 # Task 8 rationale.
 - arg:
     name: occupancy_grid_file
@@ -276,7 +276,7 @@ launch:
     description: "Launch perception module (object detection). When false, empty objects are published."
 
 # Health-check configuration. Empty resolves both from pose_source inside
-# autosdv_autoware.launch.xml; a lab launch that runs a different module set
+# autoware.launch.xml; a lab launch that runs a different module set
 # names its own.
 - arg:
     name: diagnostic_graph_aggregator_graph_path
@@ -303,7 +303,7 @@ launch:
     description: "true: RViz's Initialize with GNSS button runs the board pose initializer (launch it too)"
 
 - include:
-    file: "$(find-pkg-share autosdv_launch)/launch/autosdv_autoware.launch.xml"
+    file: "$(find-pkg-share autosdv_launch)/launch/autoware.launch.xml"
     arg:
     -
       name: adapi_initialize_by_board

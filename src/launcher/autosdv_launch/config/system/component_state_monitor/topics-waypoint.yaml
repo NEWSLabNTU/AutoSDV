@@ -1,5 +1,5 @@
 # Component state monitor topics for the waypoint lab (Lab 2).
-# Read by diagnostics/autosdv-waypoint-main.yaml. The coach-pursuit lab's set
+# Read by diagnostics/waypoint-follower-main.yaml. The coach-pursuit lab's set
 # (topics-pursuit.yaml) without its two coach entries: the trajectory, control,
 # vehicle, emergency and map->base_link checks, and kinematic_state, which the
 # EKF publishes here. Marker fixes are not a rate check: they arrive only

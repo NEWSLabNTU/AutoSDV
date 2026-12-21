@@ -353,7 +353,7 @@ subset and should be executed rather than rewritten.
 
 `just sim planning`, `just sim logging`, `just sim coss-park`, `just bag
 download`. Written against `play_launch launch autosdv_launch
-logging_simulation.launch.yaml` with `just sim` as the note, per phase 2's rule.
+logging_simulator.launch.yaml` with `just sim` as the note, per phase 2's rule.
 
 ### 3.2 Localization methods
 
@@ -470,7 +470,7 @@ Both are launch argument descriptions, and both are what a reader sees from
   `robin-w` joins `vlp32c` in the kit's DESKEWABLE list; only `cube1` is excluded,
   the Blickfeld driver publishing no per-point time at all.
 
-Fixed in `autosdv.launch.yaml` and `logging_simulation.launch.yaml`.
+Fixed in `autosdv.launch.yaml` and `logging_simulator.launch.yaml`.
 
 **Not fixed, because it is a submodule**:
 `autosdv_sensor_kit_launch/launch/sensing.launch.xml:12` still describes the same

@@ -14,7 +14,7 @@
     error_rate: 0.0
     timeout: 0.0
 
-# AutoSDV: pose_source:=mcl has no PCD map -- autosdv_map_component does not
+# AutoSDV: pose_source:=mcl has no PCD map -- tier4_map_component does not
 # start pointcloud_map_loader -- so the stock pointcloud_map entry above is
 # replaced by the 2-D occupancy grid that is this method's geometry map.
 # nav2_map_server publishes it latched on /map (transient_local, published

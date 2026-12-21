@@ -87,7 +87,7 @@ made in `src/launcher/autosdv_launch/config/system/diagnostics/localization.yaml
 - for every `pose_source` except `mcl`, `diagnostic_graph_aggregator_graph_path`
   resolves to **autoware_launch's** `autoware-main.yaml`, which includes
   **autoware_launch's** `localization.yaml`, where the accuracy link is present;
-- for `mcl` it resolves to this repository's `autosdv-mcl-main.yaml`, which
+- for `mcl` it resolves to this repository's `mcl-main.yaml`, which
   includes `localization-mcl.yaml` — and that file keeps the accuracy check too.
 
 So the check has been **live on every pose source** for as long as this section
@@ -173,14 +173,14 @@ ros2 topic echo /system/operation_mode/availability | grep autonomous
 
 ```
 src/launcher/autosdv_launch/config/system/diagnostics/
-├── autosdv-mcl-main.yaml      # loaded only when pose_source:=mcl
+├── mcl-main.yaml      # loaded only when pose_source:=mcl
 ├── localization-mcl.yaml      # included by the above
 └── map-mcl.yaml               # included by the above
 ```
 
 That is all of it. **AutoSDV overrides no MRM parameter.** The MRM handler and
 both stop operators run on autoware_launch's own files, because
-`autosdv_system_component.launch.xml` passes those paths as fixed `value=`
+`tier4_system_component.launch.xml` passes those paths as fixed `value=`
 attributes:
 
 ```xml

@@ -1,3 +1,4 @@
+# autoware_launch config/localization/ndt_scan_matcher/ndt_scan_matcher.param.yaml (1.5.0), AutoSDV: NVTL convergence gate 2.0 (stock 2.3), matching the CUDA matcher
 /**:
   ros__parameters:
     frame:

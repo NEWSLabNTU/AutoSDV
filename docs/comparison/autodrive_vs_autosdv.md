@@ -249,7 +249,7 @@ launch:
       file: "config/perception/preset/$(var perception_preset)_preset.yaml"
 
   - include:
-      file: "autosdv_autoware.launch.xml"
+      file: "autoware.launch.xml"
       if: "$(var launch_autoware)"
 ```
 

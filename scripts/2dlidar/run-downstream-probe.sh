@@ -58,7 +58,7 @@ echo "=== $METHOD: launching $(date -Iseconds) ==="
 setsid bash -c "
     set +u; source '$REPO_DIR/install/setup.bash'; set -u
     exec play_launch launch --web-addr 0.0.0.0:8081 \
-        autosdv_launch logging_simulation.launch.yaml rviz:=false \
+        autosdv_launch logging_simulator.launch.yaml rviz:=false \
         pose_source:=$METHOD map_path:='$MAP_PATH' \
         occupancy_grid_file:='$GRID' mcl_random_seed:=1 use_gnss:=false \
         vehicle_model:=sample_vehicle sensor_model:=sample_sensor_kit \
@@ -66,7 +66,7 @@ setsid bash -c "
         scan_source:=external
 " > "$LOG_DIR/launch_${METHOD}.log" 2>&1 &
 sleep 8
-LAUNCH_PID="$(pgrep -f 'play_launch launch.*logging_simulation' | head -1 || true)"
+LAUNCH_PID="$(pgrep -f 'play_launch launch.*logging_simulator' | head -1 || true)"
 PGID="$(ps -o pgid= -p "$LAUNCH_PID" | tr -d ' ')"
 echo "pgid=$PGID"
 

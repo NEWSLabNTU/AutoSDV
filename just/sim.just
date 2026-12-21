@@ -8,11 +8,11 @@ set working-directory := '..'
 default:
     @just --list sim
 
-# The planning simulator (autoware_launch's, stock planning files): no sensors, no
+# The planning simulator (autosdv_launch's fork of autoware_launch's, stock planning files): no sensors, no
 # localization, no GPU, no rosbag. The map defaults to COSS Park; name another with
 # map_path:=DIR. To drive a small loop with the RC car's planning files use
 # `just sim rc map:=DIR planning_profile:=rc` instead.
-# Further KEY:=VALUE arguments go to autoware_launch's planning_simulator.launch.xml.
+# Further KEY:=VALUE arguments go to autosdv_launch's planning_simulator.launch.xml.
 #
 #   just sim planning
 #   just sim planning map_path:=~/maps/indoor
@@ -34,7 +34,7 @@ planning *ARGS:
     # play_launch supervises rviz2: headless, a crash on startup is a restart loop
     [ -n "${DISPLAY:-}" ] || args+=(rviz:=false)
     cmd=(play_launch launch --web-addr 0.0.0.0:8081
-         autoware_launch planning_simulator.launch.xml
+         autosdv_launch planning_simulator.launch.xml
          "map_path:=$(realpath "$map")"
          vehicle_model:=autosdv_vehicle
          sensor_model:=autosdv_sensor_kit "${args[@]}")
@@ -75,7 +75,7 @@ logging ARGS="":
     args=({{ARGS}})
     [ -n "${DISPLAY:-}" ] || args+=(rviz:=false)
     exec play_launch launch --web-addr 0.0.0.0:8081 \
-        autosdv_launch logging_simulation.launch.yaml "${args[@]}"
+        autosdv_launch logging_simulator.launch.yaml "${args[@]}"
 
 # Requires the COSS recording; get it with `just coss download-rosbag`.
 # just --list shows only the LAST comment line, so the description goes here.

@@ -2,7 +2,20 @@
 # Compare autoware_launch's config/ and launch/ with ours (autosdv_launch).
 # Sections: IDENTICAL, MODIFIED, MISSING (in autoware_launch, absent here),
 # AUTOSDV-ONLY. Exit 1 if MISSING is non-empty.
+#
+#   --check-headers  also exit 1 if a MODIFIED file's first line is not the
+#                    fork header naming the upstream file:
+#     <!-- autoware_launch <rel path> (1.5.0), AutoSDV: <what changed> -->   (XML)
+#     # autoware_launch <rel path> (1.5.0), AutoSDV: <what changed>         (YAML, Python)
 set -u
+check_headers=0
+for a in "$@"; do
+  case "$a" in
+    --check-headers) check_headers=1 ;;
+    -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
+    *) echo "unknown argument: $a" >&2; exit 2 ;;
+  esac
+done
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ours="$root/src/launcher/autosdv_launch"
 
@@ -34,4 +47,20 @@ section IDENTICAL "${ident[@]}"
 section MODIFIED "${mod[@]}"
 section MISSING "${miss[@]}"
 section AUTOSDV-ONLY "${only[@]}"
-[ "${#miss[@]}" -eq 0 ]
+
+rc=0
+[ "${#miss[@]}" -eq 0 ] || rc=1
+if [ "$check_headers" -eq 1 ]; then
+  bad=()
+  for rel in "${mod[@]}"; do
+    first="$(head -n1 "$ours/$rel")"
+    case "$rel" in
+      *.xml) want="<!-- autoware_launch $rel (1.5.0), AutoSDV: " ; tail=" -->" ;;
+      *)     want="# autoware_launch $rel (1.5.0), AutoSDV: " ; tail="" ;;
+    esac
+    if [[ "$first" != "$want"?*"$tail" ]]; then bad+=("$rel"); fi
+  done
+  section "MODIFIED WITHOUT HEADER" "${bad[@]}"
+  [ "${#bad[@]}" -eq 0 ] || rc=1
+fi
+exit "$rc"

@@ -83,7 +83,7 @@ loaded into it via `<load_composable_node>`.
 
 ### AutoSDV Current State
 
-`autosdv_autoware.launch.xml` replaces `autoware.launch.xml`. It includes
+`autoware.launch.xml` replaces `autoware.launch.xml`. It includes
 `autosdv_launch/launch/components/tier4_localization_component.launch.xml`
 instead of the upstream version.
 
@@ -686,7 +686,7 @@ output instead of raw GNSS.
 
 ---
 
-## Part 6: Integration with `autosdv_autoware.launch.xml`
+## Part 6: Integration with `autoware.launch.xml`
 
 Replace the current localization group:
 
@@ -714,7 +714,7 @@ Replace the current localization group:
 
 `autosdv_launch` retains the `pose_source` and `twist_source` args it already
 exposes. No other changes needed in `autosdv.launch.yaml` or
-`logging_simulation.launch.yaml`.
+`logging_simulator.launch.yaml`.
 
 ---
 
@@ -726,7 +726,7 @@ exposes. No other changes needed in `autosdv.launch.yaml` or
 2. Implement `localization.launch.xml` with the full plugin dispatch
 3. Implement `common/` sub-launches extracted from `cuda_localization.launch.xml`
 4. Implement `twist_estimator/gyro_odom.launch.xml`
-5. Wire `autosdv_autoware.launch.xml` to the new orchestrator
+5. Wire `autoware.launch.xml` to the new orchestrator
 6. Verify `pose_source:=cuda_ndt` behavior is unchanged
 
 ### Phase 2 — Migrate NDT and CUDA NDT to plugins

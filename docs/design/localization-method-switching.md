@@ -35,11 +35,11 @@ Related: `docs/research/localization/2d_mcl_algorithm.md`,
 
 **Layer A — string equality in the top-level YAML.** `isaac` and `visual` are
 handled by `<group if>` blocks in `autosdv.launch.yaml` (L93-131) and
-`logging_simulation.launch.yaml` (L113-...). These groups *add* Isaac nodes as
+`logging_simulator.launch.yaml` (L113-...). These groups *add* Isaac nodes as
 siblings of the main include; they suppress nothing downstream.
 
 **Layer B — a computed package name, for everything NDT-shaped.** The value is
-forwarded down four files (`autosdv.launch.yaml` → `autosdv_autoware.launch.xml`
+forwarded down four files (`autosdv.launch.yaml` → `autoware.launch.xml`
 → `components/tier4_localization_component.launch.xml` →
 `tier4_localization_launch/launch/localization.launch.xml`) to the real selector,
 `pose_twist_estimator.launch.xml`:
@@ -76,7 +76,7 @@ Three consequences that are easy to miss:
 
 `pose_source_package` defaults to `cuda_ndt_matcher_launch` in **all four**
 files that declare it (`autosdv.launch.yaml:56`,
-`logging_simulation.launch.yaml:60`, `autosdv_autoware.launch.xml:33`,
+`logging_simulator.launch.yaml:60`, `autoware.launch.xml:33`,
 `components/tier4_localization_component.launch.xml:12`), and nothing anywhere
 derives it from `pose_source`. Since `ndt` and `cuda_ndt` are indistinguishable
 to the selector (§1), **both run the CUDA plugin**.

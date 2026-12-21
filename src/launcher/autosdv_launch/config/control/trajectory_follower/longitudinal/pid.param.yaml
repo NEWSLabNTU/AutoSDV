@@ -1,12 +1,20 @@
+# autoware_launch config/control/trajectory_follower/longitudinal/pid.param.yaml (1.5.0), AutoSDV: enable_keep_stopped_until_steer_convergence off (no steering sensor)
 /**:
   ros__parameters:
     delay_compensation_time: 0.1
 
     enable_smooth_stop: true
-    enable_overshoot_emergency: true
+    enable_overshoot_emergency: false
     enable_large_tracking_error_emergency: true
     enable_slope_compensation: true
-    enable_keep_stopped_until_steer_convergence: true
+    # AutoSDV: off. The vehicle has no steering sensor: /vehicle/status/steering_status is
+    # the command echoed back, so waiting for the steering to converge measures nothing.
+    # It also stalled the car: the wait includes MPC's own convergence (its command varying
+    # less than mpc_converged_threshold_rps, 0.01 rad, over 1 s), and MPC re-solving for a
+    # stopped car on a pose with NDT's few millimetres of noise varies by ~0.015 rad every
+    # 0.5 s. The PID then stayed STOPPED with a 0.25 m/s target for six minutes and more
+    # (Lab 3 TA simulation, 4 of 7 runs; ntu-sdv-course Lab3/issues/0007).
+    enable_keep_stopped_until_steer_convergence: false
 
     # state transition
     drive_state_stop_dist: 0.5
@@ -16,8 +24,6 @@
     stopped_state_entry_vel: 0.01
     stopped_state_entry_acc: 0.1
     emergency_state_overshoot_stop_dist: 1.5
-    emergency_state_traj_trans_dev: 3.0
-    emergency_state_traj_rot_dev: 0.7854
 
     # drive state
     kp: 1.0
@@ -75,7 +81,7 @@
 
     # slope compensation
     lpf_pitch_gain: 0.95
-    slope_source: "raw_pitch" # raw_pitch, trajectory_pitch or trajectory_adaptive
+    slope_source: "trajectory_goal_adaptive" # raw_pitch, trajectory_pitch, trajectory_adaptive or trajectory_goal_adaptive
     adaptive_trajectory_velocity_th: 1.0
     max_pitch_rad: 0.1
     min_pitch_rad: -0.1

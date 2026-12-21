@@ -89,7 +89,7 @@ changed): `behavior_path_planner.param.yaml` (path resolution, drivable area),
 
 - MPC: `/opt/.../control/trajectory_follower/lateral/mpc.param.yaml` (the main stack's;
   the copy under `config/control/trajectory_follower/` is for the pursuit launches).
-- Longitudinal PID: `src/launcher/autosdv_launch/config/control/autoware/longitudinal/pid.param.yaml`.
+- Longitudinal PID: `src/launcher/autosdv_launch/config/control/trajectory_follower/longitudinal/pid.param.yaml`.
 - Per car: `individual_params/config/<car>/autosdv_vehicle/speed_controller.param.yaml`
   and `actuator.param.yaml` (shared by the three teams on a car).
 

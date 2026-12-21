@@ -1,7 +1,7 @@
 # /autoware/map for pose_source:=mcl.
 #
 # The stock map.yaml requires BOTH the vector map and the PCD point-cloud map.
-# Under mcl there is no PCD -- autosdv_map_component deliberately does not start
+# Under mcl there is no PCD -- tier4_map_component deliberately does not start
 # pointcloud_map_loader, because a missing PCD kills map_container outright --
 # so /autoware/map/topic_rate_check/pointcloud_map can never pass and
 # /autoware/modes/autonomous can never become available. Measured: with an

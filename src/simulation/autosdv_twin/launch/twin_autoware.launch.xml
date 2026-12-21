@@ -21,7 +21,7 @@
   <!-- car A's matcher, AutoSDV's default; twin_pose_source:=ndt runs Autoware's -->
   <arg name="twin_pose_source" default="cuda_ndt"/>
 
-  <include file="$(find-pkg-share autosdv_launch)/launch/logging_simulation.launch.yaml">
+  <include file="$(find-pkg-share autosdv_launch)/launch/logging_simulator.launch.yaml">
     <arg name="map_path" value="$(var twin_map_path)"/>
     <arg name="vehicle_id" value="twin"/>
     <arg name="planning_profile" value="rc"/>

@@ -1,7 +1,7 @@
-<?xml version="1.0"?>
+<!-- autoware_launch launch/components/tier4_localization_component.launch.xml (1.5.0), AutoSDV: use_sim_time, use_gnss, pose_source mcl and cuda_ndt, NDT parameter files and the CUDA input chain as arguments -->
 <launch>
   <!-- AutoSDV: replayed data carries the bag's own (sim) timestamps, so every
-       node must read the clock from /clock. autosdv_autoware.launch.xml
+       node must read the clock from /clock. autoware.launch.xml
        forwarded use_sim_time to sensing, planning, control and the API but not
        to map, localization, perception or system, and the stock components
        default it to false. Those nodes then ran on wall time while their input

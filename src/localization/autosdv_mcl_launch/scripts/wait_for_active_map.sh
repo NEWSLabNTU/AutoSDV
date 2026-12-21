@@ -4,7 +4,7 @@
 # particle_filter's own GetMap client (particle_filter.py's get_omap) only
 # waits for the /map_server/map SERVICE to exist -- it does not check that
 # nav2_map_server has actually reached the ACTIVE lifecycle state. Under the
-# full stack, autosdv_map_component.launch.xml (Task 1) and this package's
+# full stack, tier4_map_component.launch.xml (Task 1) and this package's
 # mcl_localization.launch.xml are included as launch-tree siblings with no
 # ordering guarantee, so particle_filter routinely starts and calls GetMap
 # before nav2_map_server's own configure+activate retry script

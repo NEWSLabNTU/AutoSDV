@@ -43,7 +43,7 @@ Drive your vehicle slowly through the area you want to map while recording senso
 
 ```bash
 # Start AutoSDV sensors only (no localization/planning)
-ros2 launch autosdv_launch logging_simulation.launch.yaml \
+ros2 launch autosdv_launch logging_simulator.launch.yaml \
   sensor_suite:=robin_zed \
   launch_perception:=false \
   launch_planning:=false \
@@ -79,7 +79,7 @@ ros2 launch autosdv_launch lio_sam_mapping.launch.xml \
   save_pcd:=true
 
 # Terminal 2: Launch sensor drivers
-ros2 launch autosdv_launch logging_simulation.launch.yaml \
+ros2 launch autosdv_launch logging_simulator.launch.yaml \
   sensor_suite:=robin_zed \
   launch_perception:=false \
   launch_planning:=false \

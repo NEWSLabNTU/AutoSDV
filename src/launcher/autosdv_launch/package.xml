@@ -11,6 +11,20 @@
 
   <exec_depend>rclpy</exec_depend>
 
+  <!-- What autoware_launch's package.xml brought in and the forked launch/ tree
+       uses: autosdv_launch replaces autoware_launch at run time. -->
+  <exec_depend>autoware_global_parameter_loader</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>tier4_autoware_api_launch</exec_depend>
+  <exec_depend>tier4_control_launch</exec_depend>
+  <exec_depend>tier4_localization_launch</exec_depend>
+  <exec_depend>tier4_perception_launch</exec_depend>
+  <exec_depend>tier4_planning_launch</exec_depend>
+  <exec_depend>tier4_sensing_launch</exec_depend>
+  <exec_depend>tier4_simulator_launch</exec_depend>
+  <exec_depend>tier4_system_launch</exec_depend>
+  <exec_depend>tier4_vehicle_launch</exec_depend>
+
   <!-- 2D-LiDAR variant: scan synthesis, occupancy grid serving, and the
        AMCL cross-check used by the localization evaluation scripts. -->
   <exec_depend>pointcloud_to_laserscan</exec_depend>
@@ -26,7 +40,7 @@
   <!-- Dead-reckoned stand-in for localization, for running the control chain
        without a map: the odometry node lives in autosdv_mcl_launch and
        twist2accel differentiates its output into /localization/acceleration.
-       See autosdv_dead_reckoning_component.launch.xml. -->
+       See dead_reckoning_component.launch.xml. -->
   <exec_depend>autosdv_mcl_launch</exec_depend>
   <exec_depend>autoware_twist2accel</exec_depend>
 

@@ -43,7 +43,7 @@ nvidia-smi --query-gpu=memory.total,memory.used,memory.free --format=csv > "$OUT
 
 # --- 1. launch localization-only stack ------------------------------------
 setsid bash -c "play_launch launch --web-addr 0.0.0.0:8081 \
-    autosdv_launch logging_simulation.launch.yaml \
+    autosdv_launch logging_simulator.launch.yaml \
     pose_source:=${POSE_SOURCE:-cuda_ndt} \
     map_path:=$MAP \
     rviz:=false \
@@ -52,7 +52,7 @@ setsid bash -c "play_launch launch --web-addr 0.0.0.0:8081 \
     launch_control:=false" > "$OUT/launch.log" 2>&1 &
 
 sleep 5
-PLAY_PID=$(pgrep -f "play_launch.*logging_simulation" | head -1)
+PLAY_PID=$(pgrep -f "play_launch.*logging_simulator" | head -1)
 if [[ -z "$PLAY_PID" ]]; then
     echo "[harness] play_launch failed to start; see $OUT/launch.log" >&2
     exit 1

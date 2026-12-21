@@ -10,12 +10,12 @@ Only these two, and only for `pose_source:=mcl`:
 
 | File | Loaded when |
 |---|---|
-| `autosdv-mcl-main.yaml` | `pose_source:=mcl` (top-level graph) |
+| `mcl-main.yaml` | `pose_source:=mcl` (top-level graph) |
 | `map-mcl.yaml` | included by the above |
 | `localization-mcl.yaml` | included by the above |
 
 The waypoint stack (`waypoint_follow.launch.xml`) selects its own graph,
-`autosdv-waypoint-main.yaml` and the `*-waypoint.yaml` files it includes. (The
+`waypoint-follower-main.yaml` and the `*-waypoint.yaml` files it includes. (The
 coach-pursuit graph, `*-pursuit.yaml`, moved to the course repository with the
 launches that loaded it.)
 
@@ -33,7 +33,7 @@ live as-is would introduce new STALE checks. They are kept only because
 deleting config is a separate decision from fixing the health checks; treat
 them as historical.
 
-The dead-config situation existed because `autosdv_autoware.launch.xml`
+The dead-config situation existed because `autoware.launch.xml`
 included `tier4_system_component` with no arguments, so it resolved its own
 defaults. Two intended AutoSDV edits therefore never applied: disabling the
 localization accuracy check, and correcting the monitored trajectory topic to
@@ -47,7 +47,7 @@ unmeasured change to emergency behaviour.
 The stock graph encodes "localization means NDT against a PCD map":
 
 - `map.yaml` requires `/map/pointcloud_map`. Under `mcl` there is no PCD —
-  `autosdv_map_component` deliberately does not start `pointcloud_map_loader` —
+  `tier4_map_component` deliberately does not start `pointcloud_map_loader` —
   so the check can never pass.
 - `localization.yaml` sources `scan_matching_status` from `ndt_scan_matcher`,
   which does not exist under `mcl`, so it stays STALE forever.

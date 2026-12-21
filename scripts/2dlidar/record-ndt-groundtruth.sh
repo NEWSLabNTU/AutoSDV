@@ -10,7 +10,7 @@
 # attempt-by-attempt log) ---
 #
 # 1. `pose_source:=ndt` does NOT select upstream Autoware's ndt_scan_matcher.
-#    logging_simulation.launch.yaml defaults `pose_source_package` to
+#    logging_simulator.launch.yaml defaults `pose_source_package` to
 #    `cuda_ndt_matcher_launch` regardless of `pose_source`, so the node named
 #    `ndt_scan_matcher` in the graph is actually AutoSDV's own Rust
 #    `cuda_ndt_matcher` (src/localization/cuda_ndt_matcher). That's fine and
@@ -110,7 +110,7 @@ source "$REPO_DIR/install/setup.bash"
 set -u
 
 # --- Step 1: launch logging_simulation (localization-only: perception off) ---
-setsid play_launch launch autosdv_launch logging_simulation.launch.yaml \
+setsid play_launch launch autosdv_launch logging_simulator.launch.yaml \
     rviz:=false pose_source:=ndt launch_perception:=false \
     > "$LAUNCH_LOG" 2>&1 &
 LAUNCH_PID=$!

@@ -180,11 +180,11 @@ stop:
     }
     pgid=$(cat "{{ runs }}/PGID" 2>/dev/null || true)
     stop_group "$pgid" TERM
-    for pid in $(pgrep -f "play_launch.*logging_simulation" 2>/dev/null); do
+    for pid in $(pgrep -f "play_launch.*logging_simulator" 2>/dev/null); do
         stop_group "$(ps -o pgid= -p "$pid" 2>/dev/null | tr -d ' ')" TERM
     done
     sleep 6
-    for pid in $(pgrep -f "play_launch.*logging_simulation" 2>/dev/null); do
+    for pid in $(pgrep -f "play_launch.*logging_simulator" 2>/dev/null); do
         stop_group "$(ps -o pgid= -p "$pid" 2>/dev/null | tr -d ' ')" KILL
         kill -9 "$pid" 2>/dev/null
     done
@@ -193,9 +193,9 @@ stop:
     pkill -f velocity_scaler.py 2>/dev/null
     pkill -f "ros2 bag (play|record)" 2>/dev/null
     sleep 2
-    if pgrep -f "play_launch.*logging_simulation" >/dev/null; then
+    if pgrep -f "play_launch.*logging_simulator" >/dev/null; then
         echo "still alive:" >&2
-        pgrep -af "play_launch.*logging_simulation" >&2
+        pgrep -af "play_launch.*logging_simulator" >&2
         exit 1
     fi
     echo "stopped"

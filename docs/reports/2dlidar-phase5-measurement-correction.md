@@ -84,8 +84,8 @@ that; only relaunching between runs does.
 
 **Launch plumbing (`mcl_random_seed`).** A new argument, defaulting to `-1`
 so operational behaviour is unchanged, threaded from both entry launches
-(`autosdv.launch.yaml`, `logging_simulation.launch.yaml`) through
-`autosdv_autoware.launch.xml` → `tier4_localization_component.launch.xml` →
+(`autosdv.launch.yaml`, `logging_simulator.launch.yaml`) through
+`autoware.launch.xml` → `tier4_localization_component.launch.xml` →
 `localization.launch.xml` → `pose_twist_estimator.launch.xml` →
 `mcl_localization.launch.xml`, where it becomes
 `-p random_seed:=` on the `particle_filter` process. Verified end to end: the

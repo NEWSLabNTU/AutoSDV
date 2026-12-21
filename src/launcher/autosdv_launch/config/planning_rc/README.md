@@ -1,7 +1,7 @@
 # planning_profile:=rc
 
 Autoware's planning files, changed where the RC car (and the classroom it drives in)
-needs them. Loaded by `launch/components/autosdv_planning_component.launch.xml` when
+needs them. Loaded by `launch/components/tier4_planning_component.launch.xml` when
 `planning_profile:=rc`; the default `stock` loads `autoware_launch`'s files unchanged.
 Each file here is a copy of upstream's (Autoware 1.5.0) with the changed lines marked
 `AutoSDV rc:`. Re-copy after an Autoware upgrade.
@@ -26,7 +26,7 @@ otherwise, which is root-owned. Their values are upstream's on purpose: nothing 
 pre-tuned. `docs/guides/lab3-tuning.md` says what each parameter does. Control's four
 are in `../control_rc/`.
 
-Selected with `planning_profile:=rc` (autosdv.launch.yaml, logging_simulation.launch.yaml).
+Selected with `planning_profile:=rc` (autosdv.launch.yaml, logging_simulator.launch.yaml).
 
 **One goal per lap.** With these, a single 2D Goal Pose just behind the start drives the whole
 loop (RC simulator, 2026-11-16: 96.2 m in 122 s). The goal must lie in the lanelet *before* the

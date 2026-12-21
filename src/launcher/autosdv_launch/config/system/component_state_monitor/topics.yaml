@@ -1,5 +1,6 @@
+# autoware_launch config/system/component_state_monitor/topics.yaml (1.5.0), AutoSDV: traffic light recognition row removed (the platform runs none)
 # Component state monitor topics for every pose_source except mcl, loaded by
-# autosdv_autoware.launch.xml. autoware_launch 1.5.0's topics.yaml byte for
+# autoware.launch.xml. autoware_launch 1.5.0's topics.yaml byte for
 # byte, except where marked AutoSDV; re-copy when the Autoware version changes.
 - module: map
   mode: [online, logging_simulation, planning_simulation]

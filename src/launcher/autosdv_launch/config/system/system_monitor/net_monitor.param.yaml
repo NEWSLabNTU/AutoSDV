@@ -1,3 +1,4 @@
+# autoware_launch config/system/system_monitor/net_monitor.param.yaml (1.5.0), AutoSDV: devices lo and eno1 only (stock: every interface)
 /**:
   ros__parameters:
     # AutoSDV: autoware_launch 1.5.0's file, except for `devices`. The stock

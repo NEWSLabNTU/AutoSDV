@@ -170,7 +170,7 @@ That is `cuda_ndt_matcher`, after a launch given `pose_source:=ndt`.
 assignment, so the recipe's parameter receives the literal text:
 
     just sim logging ARGS="pose_source:=ndt"
-      ->  logging_simulation.launch.yaml ARGS=pose_source:=ndt
+      ->  logging_simulator.launch.yaml ARGS=pose_source:=ndt
 
 play_launch is handed `ARGS=pose_source:=ndt`, which is not a launch argument
 it can use, so `pose_source` keeps its default of `cuda_ndt`. The correct

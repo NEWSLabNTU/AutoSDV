@@ -1,3 +1,4 @@
+# autoware_launch config/localization/ndt_scan_matcher/pointcloud_preprocessor/random_downsample_filter.param.yaml (1.5.0), AutoSDV: sample_num 2000 (stock 1500)
 /**:
   ros__parameters:
     # AutoSDV: Random downsampling limits final point count for NDT

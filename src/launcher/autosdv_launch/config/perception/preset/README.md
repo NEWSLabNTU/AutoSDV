@@ -81,7 +81,7 @@ Specify the preset when launching AutoSDV:
 just launch "perception_preset:=<preset_name>"
 
 # Logging simulation mode
-ros2 launch autosdv_launch logging_simulation.launch.yaml perception_preset:=<preset_name>
+ros2 launch autosdv_launch logging_simulator.launch.yaml perception_preset:=<preset_name>
 ```
 
 ## Creating Custom Presets

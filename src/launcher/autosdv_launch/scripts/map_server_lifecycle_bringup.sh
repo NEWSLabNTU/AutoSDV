@@ -7,7 +7,7 @@
 # init / service advertisement, so retry each transition with a short sleep
 # between attempts -- same pattern as scripts/2dlidar/check-map-load.sh.
 #
-# Invoked from autosdv_map_component.launch.xml as a plain node/executable
+# Invoked from tier4_map_component.launch.xml as a plain node/executable
 # alongside the map_server node it brings up.
 set -u
 

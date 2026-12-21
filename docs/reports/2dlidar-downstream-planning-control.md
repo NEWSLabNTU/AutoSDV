@@ -45,7 +45,7 @@ Autoware gates autonomous mode on a diagnostic graph. Two of its checks are
 unsatisfiable under `mcl` by construction, independent of pose quality:
 
 - `/autoware/map` is `AND(vector_map, pointcloud_map)`. Under `mcl` there is no
-  PCD, because `autosdv_map_component` deliberately does not start
+  PCD, because `tier4_map_component` deliberately does not start
   `pointcloud_map_loader` (a missing PCD kills `map_container` outright), so
   `/autoware/map/topic_rate_check/pointcloud_map` can never pass.
 - `/autoware/localization/scan_matching_status` is sourced from the
@@ -65,10 +65,10 @@ non-`mcl` method keeps the stock files byte for byte.
   (`nav_msgs/OccupancyGrid`, latched). Rates stay `0.0`: like the stock map
   entries this is a presence check, not a rate check.
 - `diagnostics/localization-mcl.yaml` — drops the `ndt_scan_matcher` check.
-- `diagnostics/autosdv-mcl-main.yaml` — composes the graph, including the five
+- `diagnostics/mcl-main.yaml` — composes the graph, including the five
   method-independent modules from the installed `autoware_launch` rather than
   copying them, so it cannot drift.
-- `launch/components/autosdv_system_component.launch.xml` — fork of
+- `launch/components/tier4_system_component.launch.xml` — fork of
   `tier4_system_component`, differing only in that it lets the caller choose
   the `component_state_monitor` topic list, which upstream hardcodes.
 
@@ -188,7 +188,7 @@ replay `sample-rosbag-migrated` (the original carries pre-1.5.0
 
 ### 5.3 Vehicle and sensor models must match the bag
 
-`logging_simulation.launch.yaml` hardcoded `vehicle_model: autosdv_vehicle` and
+`logging_simulator.launch.yaml` hardcoded `vehicle_model: autosdv_vehicle` and
 `sensor_model: autosdv_sensor_kit`. The pairing rule is COSS bags with the
 AutoSDV vehicle, the Autoware sample rosbag with `sample_vehicle` +
 `sample_sensor_kit`. Mismatching them is not benign: the obstacle crop box spans

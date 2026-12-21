@@ -9,7 +9,7 @@ initial gear.
 
 It must be the ONLY publisher on its topic. A launch that uses it moves
 vehicle_cmd_gate's gear output off /control/command/gear_cmd
-(output_gear_cmd, autosdv_pursuit_control_component) and points this node at it; never publish alongside
+(output_gear_cmd, waypoint_follower_control_component) and points this node at it; never publish alongside
 shift_decider on /control/shift_decider/gear_cmd, where the two would fight.
 
 The real AutoSDV actuator ignores gear; never launch this on the car.

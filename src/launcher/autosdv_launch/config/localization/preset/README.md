@@ -83,7 +83,7 @@ Specify the preset when launching AutoSDV:
 just launch "localization_preset:=<preset_name>"
 
 # Logging simulation mode
-ros2 launch autosdv_launch logging_simulation.launch.yaml localization_preset:=<preset_name>
+ros2 launch autosdv_launch logging_simulator.launch.yaml localization_preset:=<preset_name>
 ```
 
 ## Twist Source Comparison

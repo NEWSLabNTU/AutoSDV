@@ -149,14 +149,14 @@ for SEED in $SEEDS; do
     setsid bash -c "
         set +u; source '$REPO_DIR/install/setup.bash'; set -u
         exec play_launch launch --web-addr 0.0.0.0:8081 \
-            autosdv_launch logging_simulation.launch.yaml rviz:=false \
+            autosdv_launch logging_simulator.launch.yaml rviz:=false \
             pose_source:=mcl map_path:='$MAP_PATH' \
             occupancy_grid_file:='$OCCUPANCY_GRID_FILE' \
             mcl_random_seed:=$SEED use_gnss:=false \
             scan_source:=$([ "$SCAN_MODE" = "ring" ] && echo external || echo test_pointcloud)
     " > "$LAUNCH_LOG" 2>&1 &
     sleep 8
-    LAUNCH_PID="$(pgrep -f 'play_launch launch.*logging_simulation' | head -1 || true)"
+    LAUNCH_PID="$(pgrep -f 'play_launch launch.*logging_simulator' | head -1 || true)"
     if [ -z "$LAUNCH_PID" ]; then
         fail_seed "$SEED" "launch did not start"
         continue

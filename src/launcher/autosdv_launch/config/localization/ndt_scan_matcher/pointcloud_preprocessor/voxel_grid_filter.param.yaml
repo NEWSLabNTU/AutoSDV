@@ -1,3 +1,4 @@
+# autoware_launch config/localization/ndt_scan_matcher/pointcloud_preprocessor/voxel_grid_filter.param.yaml (1.5.0), AutoSDV: voxel size 0.5 m (stock 3.0)
 /**:
   ros__parameters:
     # AutoSDV: Voxel downsampling before random downsample
