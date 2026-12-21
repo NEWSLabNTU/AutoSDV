@@ -206,11 +206,11 @@ actuator.param.yaml` over `actuator.yaml`); `--help` lists the overrides.
 
 **Keyboard Controls:**
 - `w/s`: Increase/Decrease motor PWM
-- `q`: Emergency stop (motor PWM = the car's `init_pwm`)
-- `a/d`: Left/Right steering
-- `c`: Center steering
-- `q`: Quit
+- `q`: Emergency stop (brake sequence if moving forward, then the car's `init_pwm`)
+- `a/d`: Left/Right steering (`a` raises the steering PWM toward `max_steer`, which is left)
+- `e`: Center steering (the car's `init_steer`)
 - `h`: Show help
+- `Ctrl-C`: Quit
 
 ### 6. `trajectory_player`
 Open-loop replay of a timed speed and steering profile from `trajectories/`

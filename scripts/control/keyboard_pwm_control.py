@@ -100,7 +100,7 @@ class KeyboardPWMControl:
         print('  w/s : Increase/Decrease motor PWM')
         print('  q   : Emergency stop (with brake sequence if moving forward)')
         print('Steering Control:')
-        print('  a/d : Right/Left steering (reversed)')
+        print('  a/d : Left/Right steering (higher PWM = left)')
         print(f'  e   : Center steering (PWM = {self.CENTER_STEER})')
         print('Other:')
         print('  h   : Show this help')
@@ -180,7 +180,7 @@ class KeyboardPWMControl:
                 self.motor_pwm = self.STOP_PWM
             changed = True
 
-        # Steering control (reversed: a=right, d=left)
+        # Steering control: a raises the PWM toward max_steer (left), d lowers it (right)
         elif key == 'a' or key == 'A':
             self.steering_pwm = min(self.steering_pwm + self.steering_step, self.MAX_STEER_PWM)
             changed = True
