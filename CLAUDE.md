@@ -326,7 +326,7 @@ just map check-lanelet <map_dir>         # lanelet2 loop, speed limits (--direct
 just map lanelet-speed <map_dir>         # list/set per-lanelet speed limits
 just map replay car_b <map_dir> <bag>    # logging sim + localization_preset:=indoor pose_source:=ndt, then localization_report
 just sim rc map:=<map_dir> planning_profile:=rc   # drive the map's loop in the RC simulator
-just launch vehicle_id:=car_b map_path:=<map_dir> localization_preset:=indoor pose_source:=ndt use_ntrip:=false
+just launch "vehicle_id:=car_b map_path:=<map_dir> localization_preset:=indoor pose_source:=ndt use_ntrip:=false"
 ```
 Package `src/map/autosdv_map_tools`; the indoor NDT and filter files are
 `autosdv_launch/config/localization/indoor/`, selected by `localization_preset:=indoor`.
