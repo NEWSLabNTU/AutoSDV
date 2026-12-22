@@ -170,35 +170,26 @@ bench-nvtl-probe frames="6":
 stop:
     #!/usr/bin/env bash
     set -o pipefail
-    # Kill the process group, not the PID: killing play_launch alone orphans the
-    # component containers, which keep holding topics and block the next run.
-    # The launcher wrapper itself often survives the group signal, so sweep for
-    # stragglers afterwards rather than trusting one kill.
-    stop_group() {
-        local pgid="$1" sig="$2"
-        [[ -n "$pgid" ]] && kill "-$sig" -- "-$pgid" 2>/dev/null
-    }
-    pgid=$(cat "{{ runs }}/PGID" 2>/dev/null || true)
-    stop_group "$pgid" TERM
-    for pid in $(pgrep -f "play_launch.*logging_simulator" 2>/dev/null); do
-        stop_group "$(ps -o pgid= -p "$pid" 2>/dev/null | tr -d ' ')" TERM
-    done
-    sleep 6
-    for pid in $(pgrep -f "play_launch.*logging_simulator" 2>/dev/null); do
-        stop_group "$(ps -o pgid= -p "$pid" 2>/dev/null | tr -d ' ')" KILL
-        kill -9 "$pid" 2>/dev/null
-    done
-    pkill -9 -f component_container 2>/dev/null
-    pkill -9 -f rviz2 2>/dev/null
-    pkill -f velocity_scaler.py 2>/dev/null
-    pkill -f "ros2 bag (play|record)" 2>/dev/null
-    sleep 2
-    if pgrep -f "play_launch.*logging_simulator" >/dev/null; then
+    # The run's stack only: run-coss-ndt.sh setsid's it and writes the session id
+    # to PGID. Killing by session reaches the component containers and the
+    # launcher wrapper too, and nothing that belongs to another stack, checkout
+    # or user on this host (no pattern matching on process names).
+    sid=$(cat "{{ runs }}/PGID" 2>/dev/null || true)
+    if [[ -z "$sid" ]] || ! pgrep -s "$sid" >/dev/null; then
+        echo "no demo stack running"
+        exit 0
+    fi
+    kill -TERM -- "-$sid" 2>/dev/null
+    for _ in $(seq 10); do pgrep -s "$sid" >/dev/null || break; sleep 1; done
+    kill -KILL -- "-$sid" 2>/dev/null
+    pkill -KILL -s "$sid" 2>/dev/null
+    sleep 1
+    if pgrep -s "$sid" >/dev/null; then
         echo "still alive:" >&2
-        pgrep -af "play_launch.*logging_simulator" >&2
+        ps -o pid,args -s "$sid" >&2
         exit 1
     fi
-    echo "stopped"
+    echo "demo stack stopped (session $sid)"
 
 # Metrics for a run (default: the most recent)
 report run_dir="":

@@ -48,7 +48,6 @@ DEMO="$REPO/demo/scripts"
 BAG_DURATION=157      # the recording is 157 s: parked 115.7 s, then a 41 s drive
 MAP_LOAD_WAIT_MAX=240 # ceiling on the wait for the 4.9 M-point PCD
 MAP_SETTLE=25         # fallback settle time for matchers that announce nothing
-SEED_DELAY=8          # into playback, so scans and /clock are flowing
 
 say() { printf '\033[1;36m[demo]\033[0m %s\n' "$*"; }
 
@@ -71,7 +70,6 @@ stop_helpers() {
     for pgid in "${CLEANUP_PGIDS[@]:-}"; do kill_pgid "$pgid" INT; done
     sleep 2
     for pgid in "${CLEANUP_PGIDS[@]:-}"; do kill_pgid "$pgid" KILL; done
-    pkill -f "$DEMO/velocity_scaler.py" 2>/dev/null
     # The tegrastats sampler is tracked by PID, not PGID: see the note where it
     # is started. Its window must close with this run or the power figures
     # silently average over whatever ran next.
@@ -80,17 +78,16 @@ stop_helpers() {
     return 0
 }
 
+# Only what this run started: the stack is its own session (setsid), so its id
+# names every process in it, including a child that moved to its own process
+# group. Never a pattern match: `pkill -f component_container` also killed other
+# users' stacks and other checkouts' runs on a shared host.
 stop_stack() {
     [[ -z "$STACK_PGID" ]] && return 0
     kill_pgid "$STACK_PGID" TERM
-    sleep 5
+    for _ in 1 2 3 4 5; do pgrep -s "$STACK_PGID" >/dev/null || break; sleep 1; done
     kill_pgid "$STACK_PGID" KILL
-    # play_launch's own wrapper regularly survives a group signal
-    for pid in $(pgrep -f "play_launch.*logging_simulator" 2>/dev/null); do
-        kill -9 "$pid" 2>/dev/null
-    done
-    pkill -9 -f component_container 2>/dev/null
-    pkill -9 -f rviz2 2>/dev/null
+    pkill -KILL -s "$STACK_PGID" 2>/dev/null
     return 0
 }
 
@@ -123,15 +120,20 @@ mkdir -p "$OUT"
 # bag. See scripts/env.sh and defect 5 in docs/known-config-defects.md.
 source "$REPO/scripts/env.sh"
 
-# ---- a previous stack would fight this one for topics --------------------
-for pid in $(pgrep -f "play_launch.*logging_simulator" 2>/dev/null); do
-    kill_pgid "$(pgid_of "$pid")" TERM
-done
-sleep 5
-pkill -9 -f component_container 2>/dev/null
-pkill -9 -f rviz2 2>/dev/null
-pkill -f velocity_scaler.py 2>/dev/null
-sleep 2
+# ---- a previous demo would fight this one for topics ---------------------
+# Stop the stack the last run of this checkout left up (its session id is in
+# tmp/demo-runs/PGID, as for `just demo stop`), and nothing else. Another
+# logging simulation on this ROS domain is someone else's: name it and go on.
+PREV_PGID="$(cat "$REPO/tmp/demo-runs/PGID" 2>/dev/null || true)"
+if [[ -n "$PREV_PGID" ]] && pgrep -s "$PREV_PGID" >/dev/null; then
+    say "stopping the previous demo stack (session $PREV_PGID)"
+    STACK_PGID="$PREV_PGID" stop_stack
+fi
+others="$(pgrep -af "play_launch.*logging_simulator" 2>/dev/null || true)"
+if [[ -n "$others" ]]; then
+    say "warning: another logging simulation is running (not stopped; on the same ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0} it shares topics):"
+    printf '%s\n' "$others" | sed 's/^/[demo]   /'
+fi
 
 say "output   $OUT"
 say "pose_source=$POSE_SOURCE  use_gpu=$NDT_USE_GPU  rviz=$RVIZ  scale=${SCALE:-off}  seed_pose=$SEED_POSE  rate=$RATE"
@@ -161,14 +163,14 @@ setsid bash -c "play_launch launch --web-addr 0.0.0.0:8081 \
     map_path:=$MAP \
     use_gnss:=false \
     rviz:=$RVIZ" > "$OUT/launch.log" 2>&1 &
-
+# A background job of a script is not a group leader, so setsid runs in place:
+# $! is the new session's leader, and its pid is the session and group id.
+STACK_PGID=$!
 sleep 5
-PLAY_PID=$(pgrep -f "play_launch.*logging_simulator" | head -1)
-if [[ -z "$PLAY_PID" ]]; then
+if ! kill -0 "$STACK_PGID" 2>/dev/null; then
     say "play_launch did not start; see $OUT/launch.log"
     exit 1
 fi
-STACK_PGID=$(pgid_of "$PLAY_PID")
 echo "$STACK_PGID" > "$OUT/pgid.txt"
 echo "$STACK_PGID" > "$REPO/tmp/demo-runs/PGID"
 say "stack pgid=$STACK_PGID  (just demo stop)"
@@ -226,7 +228,7 @@ sleep 3
 PLAY_REMAP=()
 if [[ -n "$SCALE" ]]; then
     SCALE="$SCALE" setsid python3 "$DEMO/velocity_scaler.py" > "$OUT/scaler.log" 2>&1 &
-    register "$(pgid_of $!)"
+    register "$!"
     PLAY_REMAP=(--remap /vehicle/status/velocity_status:=/vehicle/status/velocity_status_raw)
     sleep 2
 fi
@@ -234,7 +236,7 @@ fi
 setsid ros2 bag record -o "$OUT/bag" \
     --regex "(/localization/.*|/initialpose.*|/vehicle/status/.*|/diagnostics|/tf|/tf_static)" \
     > "$OUT/record.log" 2>&1 &
-REC_PGID=$(pgid_of $!)
+REC_PGID=$!
 register "$REC_PGID"
 
 # On Tegra, play_launch's per-node gpu_utilization_percent and
@@ -257,9 +259,11 @@ fi
 sleep 3
 
 if [[ "$SEED_POSE" == "true" ]]; then
-    ( sleep "$SEED_DELAY"; python3 "$DEMO/seed_initialpose.py" > "$OUT/seed.log" 2>&1 ) &
-    register "$(pgid_of $!)"
-    say "initial pose will be seeded ${SEED_DELAY}s into playback"
+    # It waits for /clock and NDT's first input cloud itself, then publishes
+    # until the localization is INITIALIZED: no fixed delay to lose a race with.
+    setsid python3 "$DEMO/seed_initialpose.py" > "$OUT/seed.log" 2>&1 &
+    register "$!"
+    say "initial pose will be seeded once NDT has a cloud"
 else
     say "no pose seeding: set it yourself with RViz's 2D Pose Estimate"
 fi
@@ -267,12 +271,16 @@ fi
 # ---- 3. replay -----------------------------------------------------------
 # Foreground, so Ctrl-C reaches it directly and the traps above do the rest.
 say "replaying ${BAG_DURATION}s: parked ~115s, then a 41s drive"
-ros2 bag play "$BAG" --clock -r "$RATE" "${PLAY_REMAP[@]}" > "$OUT/play.log" 2>&1
+# A deep read-ahead queue: with the default (1000 messages) the player starved
+# ("Message queue starved") on a shared, nearly full disk, delayed the drive's
+# scans, and NDT lost track mid-drive (track NVTL ~2.0 instead of 2.78). The
+# whole recording is 2.8 GB, so queueing all of it is the memory ceiling.
+ros2 bag play "$BAG" --clock -r "$RATE" --read-ahead-queue-size 100000 "${PLAY_REMAP[@]}" > "$OUT/play.log" 2>&1
 
 sleep 3
 kill_pgid "$REC_PGID" INT       # let rosbag2 close the file cleanly
 sleep 6
-pkill -f "$DEMO/velocity_scaler.py" 2>/dev/null
+stop_helpers
 
 command -v nvidia-smi >/dev/null && \
     nvidia-smi --query-gpu=memory.total,memory.free --format=csv > "$OUT/gpu_after.txt"
