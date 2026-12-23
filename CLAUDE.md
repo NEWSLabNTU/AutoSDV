@@ -86,7 +86,7 @@ echo $JETPACK_VERSION    # 6.2
 | Branch | Version | Channel |
 |--------|---------|---------|
 | `main` | `X.Y.Z` (stable) | `stable` |
-| `develop` | `X.Y.Z-dev` | `development` |
+| `develop` | none of its own: the last release's `X.Y.Z` with `prerelease: dev` | `development` |
 | `release/X.Y` | `X.Y.Z-rc.N` | `stable` |
 
 `main` is the stable branch; day-to-day work goes to `develop`. Feature

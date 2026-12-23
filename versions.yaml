@@ -12,9 +12,12 @@
 # AutoSDV Project Version
 # =============================================================================
 autosdv:
+  # On main and a release tag: that release. On develop: the last release develop
+  # grows from. develop never takes a release number of its own; a release branch
+  # sets one when it is cut.
   version: "0.2.0"
-  prerelease: ""          # "" on a release branch; "dev" on develop; "rc.N" on release/X.Y
-  channel: "stable"       # development | stable
+  prerelease: "dev"       # "" on main and a release branch; "dev" on develop; "rc.N" on release/X.Y
+  channel: "development"  # development | stable
 
 # =============================================================================
 # Autoware Base
