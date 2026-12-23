@@ -1,6 +1,10 @@
 /**:
   ros__parameters:
     allow_unsupported_version: true             # flag to load unsupported format_version anyway. If true, just prints warning.
-    center_line_resolution: 5.0                 # [m]
+    # [m] 0.5, not Autoware's 5.0: a 5 m chord turns a small car's U-turn bulb or tight
+    # corner into a few straight segments, and the planned path cuts it, the body up to
+    # 0.6 m outside the lanelet with no warning (measured in just sim rc on a 0.77 m bulb;
+    # 0.15 m at 0.5). tier4_map_component sets this file with a <let>: edit it here.
+    center_line_resolution: 0.5
     use_waypoints: true                         # "centerline" in the Lanelet2 map will be used as a "waypoints" tag.
     lanelet2_map_path: $(var lanelet2_map_path) # The lanelet2 map path

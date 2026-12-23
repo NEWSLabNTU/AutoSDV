@@ -3,7 +3,11 @@
   ros__parameters:
     avoidance:
       resample_interval_for_planning: 0.3               # [m] FOR DEVELOPER
-      resample_interval_for_output: 4.0                 # [m] FOR DEVELOPER
+      # [m] 0.5, not Autoware's 4.0: avoidance registers a target tens of metres ahead and
+      # outputs its path at this interval over every curve before it; at 4 m the planning
+      # validator rejects a 1 m lane's curves ("yaw angle varies too fast") and the car
+      # ends in an MRM long before the obstacle.
+      resample_interval_for_output: 0.5
 
       # drivable lane setting. this module is able to use not only current lane but also right/left lane
       # if the current lane(=lanelet::Lanelet) and the right/left lane share the boundary(=lanelet::Linestring) in HDMap.
