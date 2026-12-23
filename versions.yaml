@@ -13,8 +13,8 @@
 # =============================================================================
 autosdv:
   version: "0.2.0"
-  prerelease: "dev"       # "" on a release branch; "dev" on develop; "rc.N" on release/X.Y
-  channel: "development"  # development | stable
+  prerelease: ""          # "" on a release branch; "dev" on develop; "rc.N" on release/X.Y
+  channel: "stable"       # development | stable
 
 # =============================================================================
 # Autoware Base
