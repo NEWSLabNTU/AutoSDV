@@ -39,6 +39,12 @@ preflight *ARGS:
     source scripts/env.sh && \
     python3 ./scripts/testing/drive/preflight.py {{ ARGS }}
 
+# Trace sensor inputs through NDT and the EKF (read-only, --window N)
+localization-check *ARGS:
+    #!/usr/bin/env bash
+    source scripts/env.sh && \
+    python3 ./scripts/testing/drive/localization_check.py {{ ARGS }}
+
 # Launch only the ZED camera node, for testing the camera alone
 zed:
     #!/usr/bin/env bash
