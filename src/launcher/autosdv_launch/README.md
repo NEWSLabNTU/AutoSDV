@@ -22,6 +22,39 @@ autosdv_launch/
 └── autosdv_launch/    # Python package (if needed)
 ```
 
+## Field RViz layouts
+
+Use these optional top-down views to compare the orange downsampled LiDAR scan
+with the white point cloud map. Both start at the map origin, show the Lanelet2
+boundaries and vehicle axes, and request 12 frames per second. The grid spacing
+is 2 m. Pan and zoom to the test area if it is away from the origin.
+
+| Layout | When to use it | Tools and panels |
+| --- | --- | --- |
+| [field_localization.rviz](rviz/field_localization.rviz) | Check scan alignment before planning | 2D Pose Estimate, standard RViz plugins only |
+| [field_driving.rviz](rviz/field_driving.rviz) | Inspect a planned route | Also shows the route, trajectory, 2D Goal Pose and Autoware state panel |
+
+To start one viewer alongside a running stack, source the built workspace and run
+
+```bash
+layouts="$(ros2 pkg prefix --share autosdv_launch)/rviz"
+rviz2 -d "$layouts/field_localization.rviz"
+```
+
+For a replay, append `--ros-args -p use_sim_time:=true` when the player publishes
+`/clock`. To use the driving layout in the RViz window opened by
+`autosdv.launch.yaml`, append these arguments to your existing launch command
+
+```bash
+rviz:=true rviz_config:="$(ros2 pkg prefix --share autosdv_launch)/rviz/field_driving.rviz"
+```
+
+The map can appear before initialization. The vehicle axes and live scan need
+a transform from the vehicle to `map`. Planning-only simulations may have no
+live scan. Both layouts render the full static point cloud, which can dominate
+rendering time on large maps. For a view with that display off by default,
+use [lightweight.rviz](rviz/lightweight.rviz).
+
 ## A fork of autoware_launch
 
 `config/` and `launch/` mirror `autoware_launch` 1.5.0

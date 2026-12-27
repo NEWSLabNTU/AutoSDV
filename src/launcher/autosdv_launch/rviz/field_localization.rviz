@@ -1,0 +1,108 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Global Options:
+    Fixed Frame: map
+    Background Color: 23; 56; 82
+    Frame Rate: 12
+  Class: ''
+  Enabled: true
+  Value: true
+  Displays:
+    - Name: Grid - 2 m
+      Class: rviz_default_plugins/Grid
+      Enabled: true
+      Value: true
+      Color: 109; 163; 214
+      Alpha: 0.65
+      Plane: XY
+      Cell Size: 2
+      Plane Cell Count: 30
+      Reference Frame: map
+      Line Style:
+        Value: Lines
+        Line Width: 0.03
+    - Name: Point cloud map
+      Class: rviz_default_plugins/PointCloud2
+      Enabled: true
+      Value: true
+      Color: 245; 252; 255
+      Alpha: 1.0
+      Selectable: false
+      Style: Points
+      Topic:
+        Value: /map/pointcloud_map
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        Depth: 1
+        History Policy: Keep Last
+      Size (Pixels): 2
+      Position Transformer: XYZ
+      Color Transformer: FlatColor
+      Decay Time: 0
+    - Name: Lanelets
+      Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Value: true
+      Topic:
+        Value: /map/vector_map_marker
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        Depth: 1
+        History Policy: Keep Last
+    - Class: rviz_default_plugins/Axes
+      Name: Vehicle axes
+      Enabled: true
+      Value: true
+      Reference Frame: base_link
+      Length: 0.8
+      Radius: 0.065
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Downsampled LiDAR
+      Enabled: true
+      Value: true
+      Selectable: false
+      Style: Points
+      Size (Pixels): 4
+      Alpha: 1.0
+      Color: 255; 158; 45
+      Color Transformer: FlatColor
+      Position Transformer: XYZ
+      Decay Time: 0
+      Topic:
+        Value: /localization/util/downsample/pointcloud
+        Depth: 1
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Filter size: 5
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/SetInitialPose
+      Covariance x: 0.25
+      Covariance y: 0.25
+      Covariance yaw: 0.06853891909122467
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /initialpose
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Current View
+      Target Frame: map
+      Scale: 10
+      X: 0
+      Y: 0
+      Angle: 0
+      Near Clip Distance: 0.01
+Window Geometry:
+  Width: 980
+  Height: 720
+  X: 24
+  Y: 24
