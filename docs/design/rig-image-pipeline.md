@@ -3,8 +3,8 @@
 2026-12-28. **The agreed design.** How the six images of the three ZED X Minis get from the
 cameras to the localizer, recorded and live, and in what order to build what is missing. Most of it
 exists; section 2 says what doesn't, and section 10 what is still open.
-The charts are in [`assets/rig-image-pipeline/charts.typ`](assets/rig-image-pipeline/charts.typ) (the build command is in
-its first lines).
+The charts are in [`assets/rig-image-pipeline/charts.typ`](assets/rig-image-pipeline/charts.typ), the two pipeline drawings in
+sections 3 and 4 in [`pipelines.py`](assets/rig-image-pipeline/pipelines.py) (the build commands are in their first lines).
 
 The code is in [rig_localization](https://github.com/NEWSLabNTU/rig_localization), planned as a submodule of this repository; class and
 program names below are from there. Drives and checks: [roadmap 17](../roadmap/17-rig-localization.md).
@@ -71,6 +71,10 @@ frame, divided by 1/60 s and rounded, is added to the count. Even counts are tak
 
 ## 3. Record
 
+**As it runs today,** one lane per device, every transfer numbered:
+
+![Recording: devices and transfers](assets/rig-image-pipeline/record.svg)
+
 1. The ZED SDK writes one SVO2 file per camera: H.265, both lenses in one picture, IMU at 200 Hz,
    calibration. About 16 MB/s together.
 2. `ros2 bag` writes the lidar, the wheel speed and the car's reports. No image passes through ROS.
@@ -86,6 +90,10 @@ cap the automatic exposure (`AUTO_EXPOSURE_TIME_RANGE`); 5 ms is a starting valu
 corridor's light.
 
 ## 4. Replay
+
+**As it runs today,** from the packed file to the position:
+
+![Replay: devices and transfers](assets/rig-image-pipeline/replay.svg)
 
 - **For localization:** the bag's SVO2 files, through the SDK, in the localizer. The SDK decodes on the
   video decoder and rectifies on the GPU, as it does live.
