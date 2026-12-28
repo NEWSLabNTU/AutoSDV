@@ -13,6 +13,7 @@ Background research and technology surveys
 
 Architecture and integration design documents
 
+- [The camera rig's image pipeline](design/rig-image-pipeline.md) - from three ZED X Minis to the localizer, recorded and live
 
 ## 📋 Roadmaps
 
@@ -23,6 +24,7 @@ Implementation status and timelines
 - [Backport Verification](roadmap/7-backport-verification.md) - 📋 Proposed (what to run, in what order, to see it working)
 - [Book Revision (v0.2 release)](roadmap/8-book-revision.md) - ✅ Phases 0-4 done, EN + zh-TW; **tag held** pending roadmap 10
 - [Book: Tutorial Restructure](roadmap/10-book-tutorial-restructure.md) - 🚧 **Active** (concepts + tutorial written; rebased onto upstream; cuts book tag `0.2-1`)
+- [Camera Localization with the Three-ZED Rig](roadmap/17-rig-localization.md) - 🚧 **Active** (M1: recording)
 - [Isaac VSLAM](roadmap/1-isaac_vslam.md) - 🗄️ Retired (shipped, then removed; see the note in the file)
 - [Visual Global Localization](roadmap/2-visual_global_localization.md) - 🗄️ Retired (removed with Isaac; kept as the record)
 - [AR Tag Integration](roadmap/3-ar_tag_integration/) - 🗄️ Retired (its phases 4-6 depend on Isaac VSLAM twist, and `pose_source:=artag` was never implemented; kept as the record)
