@@ -97,6 +97,8 @@
   <!-- aruco_loc_check.launch.xml, aruco_survey_align.launch.xml, waypoint_follow*.launch.xml -->
   <exec_depend>autosdv_aruco_localization</exec_depend>
   <exec_depend>autosdv_speed_limit</exec_depend>
+  <!-- rig_compare.launch.xml also needs rigloc_localizer and rigloc_launch (the rig_localization
+       submodule, private): not declared, so a checkout without it still builds -->
 
   <test_depend>ament_cmake_pytest</test_depend>
   <test_depend>ament_copyright</test_depend>

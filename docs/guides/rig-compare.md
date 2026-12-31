@@ -1,0 +1,67 @@
+# The camera tracker beside NDT
+
+`just rig compare` shows two localizations of the car at the same time, in one RViz window: the
+three-camera tracker's path (green) and CUDA NDT's (red), on the map. Nothing in it moves the
+car: drive with the transmitter.
+
+## Build
+
+The tracker is the submodule `src/localization/external/rig_localization` (private). It needs the
+ZED SDK, a CUDA toolkit and NVIDIA's cuVSLAM library:
+
+```bash
+git submodule update --init src/localization/external/rig_localization
+src/localization/external/rig_localization/scripts/fetch_cuvslam.sh   # once per checkout
+just build
+```
+
+Without cuVSLAM the packages skip themselves, and `just rig compare` says that the tracker is not built.
+
+## Run
+
+```bash
+just rig compare car_c MAP_DIR RIG_PARAMS
+just rig compare car_c MAP_DIR RIG_PARAMS out_dir:=$PWD/tmp/run1   # keep the tracker's logs
+```
+
+`MAP_DIR` holds `pointcloud_map.pcd`, `lanelet2_map.osm` and the projector file. `RIG_PARAMS` is the
+car's parameter file for `rigloc_localizer`: its cameras and their mounting, the resolution, whose
+IMU to use (the submodule's `docs/rig-car-manual.md`, sections 2, 4 and 6).
+
+1. Start it with the car **standing**. The tracker begins after about 10 s, 2 s of them standing still.
+2. In RViz, "2D Pose Estimate": click the car's position and drag in its direction. It is refused
+   while the car moves, or before the tracker has begun.
+3. When the red arrow lies right on the map, drive. The text above the car gives the gap between the
+   two, with `(aligning)` until the car is 8 m from its start: the tracker does not know the map, so
+   its path is laid onto NDT's over the first 8 m, and the gap means something only after that.
+
+A wrong start pose: stop and give it again. Both paths start over.
+
+The gap is not the tracker's error: NDT has its own, and on a map with long plain walls it can stand
+some decimetres off along the corridor until the car moves.
+
+## What runs
+
+`rig_compare.launch.xml` is `autosdv.launch.yaml` with the map and the indoor localization, without
+planning, control, actuator and the sensor kit. The kit opens a ZED, for its pictures or for its IMU alone,
+and only one program can have a camera open. So the launch starts the lidar and the wheel speed
+itself, and the tracker passes one camera's IMU on to Autoware, with the gyro's bias taken off as
+measured at that start. The tracker's own motion estimate does not go to Autoware: NDT and the
+tracker share the IMU and the wheel speed, nothing else.
+
+| Argument | Default | |
+|---|---|---|
+| `images_hz` | 2.0 | the cameras' pictures in RViz, per second; 0 saves the copies |
+| `out_dir` | none | the tracker's logs |
+| `lidar_model` | robin-w | |
+| `rviz`, `viewer_display` | set by the recipe | RViz opens where the terminal's `DISPLAY` is |
+| `viewer_prefix` | none | `"viewer_prefix:=vglrun -d egl"` on a VNC desktop |
+
+## When it does not work
+
+| | |
+|---|---|
+| The start pose is refused | the car moved, or there is no wheel speed (`ros2 topic hz /vehicle/status/velocity_status`) |
+| Only "rig: no NDT" | no start pose yet, or no lidar |
+| No green path | `/diagnostics`, `rigloc_localizer`: a camera that does not open (it is tried again every few seconds), or a standstill that is not seen |
+| The cameras do not open | another program has them: a recording, `just tool zed`, another launch |

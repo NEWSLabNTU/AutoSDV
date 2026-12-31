@@ -33,6 +33,8 @@ mod aruco-map 'just/aruco_map.just'
 mod waypoint 'just/waypoint.just'
 # Field calibration: the car without a planner, speed steps, motor fit, braking and detector reports
 mod calibration 'just/calibration.just'
+# The three-camera tracker beside NDT, live in RViz
+mod rig 'just/rig.just'
 # RC override arbiter firmware (XIAO RP2350): host tests, build, flash
 mod arbiter 'just/arbiter.just'
 # Car A's digital twin on Isaac Sim (roadmap 15)

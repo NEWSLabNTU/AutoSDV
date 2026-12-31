@@ -1,0 +1,110 @@
+<?xml version="1.0"?>
+<!--
+  The three-camera tracker beside NDT, live, both paths in one RViz
+  (`just rig compare VEHICLE_ID MAP_DIR RIG_PARAMS`). Drive with the transmitter: nothing
+  here moves the car (no planning, no control, no actuator).
+
+    lidar -> CUDA NDT + EKF (indoor preset)               -> NDT's path (red)
+    three ZED X Minis -> rigloc_localizer                 -> the tracker's path (green)
+    the tracker's IMU camera, wheel speed -> gyro_odometer -> the EKF's motion
+
+  autosdv.launch.yaml with sensing, perception, planning, control and system off, and in the
+  place of sensing only what this needs, because the sensor kit opens a ZED (for its images, or
+  for its IMU alone) and only one program can have a camera open:
+
+    lidar.launch.xml                 the lidar's driver and filters
+    velocity_report                  the wheel speed, without the actuator
+    vehicle_velocity_converter       the EKF's speed, and pose_initializer's stop check
+    rigloc_localizer                 the cameras; imu_out_topic gives Autoware the IMU, without
+                                     the gyro's bias (measured standing at every start: no
+                                     imu_corrector, whose offsets are fixed numbers)
+
+  NDT does not depend on the tracker: the tracker's twist goes nowhere. They share the IMU and
+  the wheel.
+
+  Start with the car standing: the tracker and the IMU begin after 2 s of it, and NDT's start
+  pose ("2D Pose Estimate" in RViz) is refused while the car moves. Guide: docs/guides/rig-compare.md.
+-->
+<launch>
+  <arg name="vehicle_id"
+       description="REQUIRED: car_a, car_b or car_c (individual_params/config/VEHICLE_ID)"/>
+  <arg name="map_path" description="REQUIRED: the map directory (pointcloud_map.pcd, lanelet2_map.osm, projector)"/>
+  <arg name="rig_params" description="REQUIRED: the car's rigloc_localizer parameters (its cameras, rig YAML, config_file)"/>
+  <arg name="lidar_model" default="robin-w"/>
+  <arg name="images_hz" default="2.0" description="the cameras' pictures in RViz, per second; 0: none"/>
+  <arg name="out_dir" default="" description="the tracker's logs of the run; empty: none"/>
+  <arg name="rviz" default="true"/>
+  <arg name="viewer_display" default="$(env DISPLAY '')" description="the X display RViz opens on"/>
+  <arg name="viewer_prefix" default="" description="before rviz2, e.g. 'vglrun -d egl' on a VNC desktop"/>
+  <arg name="data_path"
+       default="$(env AUTOSDV_DATA_PATH $(find-pkg-share autosdv_launch)/../../../../data/autoware_data)"
+       description="Autoware's model directory (just setup-autoware-data writes it)"/>
+
+  <!-- The cameras must never see a DISPLAY nor VirtualGL's faker (scripts/camera_display.sh) -->
+  <unset_env name="DISPLAY"/>
+  <unset_env name="LD_PRELOAD"/>
+
+  <let name="launch_vehicle_interface" value="false"/>
+  <group scoped="true">
+    <let name="rviz" value="false"/>
+    <include file="$(find-pkg-share autosdv_launch)/launch/autosdv.launch.yaml">
+      <arg name="vehicle_id" value="$(var vehicle_id)"/>
+      <arg name="map_path" value="$(var map_path)"/>
+      <arg name="data_path" value="$(var data_path)"/>
+      <arg name="localization_preset" value="indoor"/>
+      <arg name="pose_source" value="cuda_ndt"/>
+      <arg name="twist_source" value="gyro_odom"/>
+      <arg name="use_gnss" value="false"/>
+      <arg name="use_ntrip" value="false"/>
+      <arg name="is_simulation" value="true"/>
+      <arg name="launch_sensing" value="false"/>
+      <arg name="launch_perception" value="false"/>
+      <arg name="launch_empty_objects_publisher" value="false"/>
+      <arg name="launch_planning" value="false"/>
+      <arg name="launch_control" value="false"/>
+      <arg name="launch_system" value="false"/>
+      <arg name="launch_system_monitor" value="false"/>
+      <arg name="use_speed_limit" value="false"/>
+    </include>
+  </group>
+
+  <group>
+    <push-ros-namespace namespace="sensing"/>
+    <include file="$(find-pkg-share autosdv_sensor_kit_launch)/launch/lidar.launch.xml">
+      <arg name="lidar_model" value="$(var lidar_model)"/>
+      <arg name="vehicle_id" value="$(var vehicle_id)"/>
+      <arg name="pointcloud_container_name" value="/pointcloud_container"/>
+    </include>
+  </group>
+
+  <node pkg="autosdv_vehicle_interface" exec="velocity_report" name="velocity_report_node" output="screen">
+    <param from="$(find-pkg-share autosdv_vehicle_interface)/params/velocity_report.yaml"/>
+    <param name="hardware" value="real"/>
+    <remap from="~/output/velocity_status" to="/vehicle/status/velocity_status"/>
+  </node>
+  <include file="$(find-pkg-share autoware_vehicle_velocity_converter)/launch/vehicle_velocity_converter.launch.xml">
+    <arg name="input_vehicle_velocity_topic" value="/vehicle/status/velocity_status"/>
+    <arg name="output_twist_with_covariance" value="/sensing/vehicle_velocity_converter/twist_with_covariance"/>
+  </include>
+
+  <!-- Restarted when a camera does not open -->
+  <node pkg="rigloc_localizer" exec="rigloc_localizer_node" name="rigloc_localizer" output="screen"
+        respawn="true" respawn_delay="2">
+    <param from="$(find-pkg-share rigloc_launch)/config/rig.param.yaml"/>
+    <param from="$(var rig_params)"/>
+    <param name="imu_out_topic" value="/sensing/imu/imu_data"/>
+    <param name="debug_images_hz" value="$(var images_hz)"/>
+    <param name="out_dir" value="$(var out_dir)"/>
+  </node>
+
+  <!-- scoped: an include's arguments stay set after it, and rviz is read below -->
+  <group scoped="true">
+    <include file="$(find-pkg-share rigloc_launch)/launch/rig_viz.launch.xml">
+      <arg name="rviz" value="false"/>
+    </include>
+  </group>
+  <node pkg="rviz2" exec="rviz2" name="rig_rviz" launch-prefix="$(var viewer_prefix)" if="$(var rviz)"
+        args="-d $(find-pkg-share rigloc_launch)/rviz/rig.rviz">
+    <env name="DISPLAY" value="$(var viewer_display)"/>
+  </node>
+</launch>

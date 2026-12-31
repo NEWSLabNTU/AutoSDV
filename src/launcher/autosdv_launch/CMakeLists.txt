@@ -13,6 +13,7 @@ if(BUILD_TESTING)
   ament_lint_auto_find_test_dependencies()
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_vehicle_param test/test_vehicle_param.py)
+  ament_add_pytest_test(test_rig_compare test/test_rig_compare.py TIMEOUT 120)
 endif()
 
 ament_auto_package(

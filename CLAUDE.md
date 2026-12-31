@@ -251,7 +251,7 @@ just --list             # Show all available commands
 
 Grouped commands live in justfile modules under `just/`, so the top-level list
 stays short: `arbiter`, `aruco-map`, `bag`, `calibration`, `control`, `coss`, `map`,
-`sim`, `tool`, `twin`, `waypoint`, plus `demo` in `demo/`.
+`rig`, `sim`, `tool`, `twin`, `waypoint`, plus `demo` in `demo/`.
 `just <module>` lists that module's recipes, and both spellings work —
 `just bag play` and `just bag::play`.
 
@@ -1062,6 +1062,7 @@ recipes that no longer exist.
 | [docs/guides/zed_camera.md](docs/guides/zed_camera.md) | ZED setup, troubleshooting |
 | [docs/guides/bag-to-pointcloud-map.md](docs/guides/bag-to-pointcloud-map.md) | Recording to GLIM point cloud map (`just bag record`, `just bag map`): setup, driving, checks, failures |
 | [docs/guides/aruco-map.md](docs/guides/aruco-map.md) | ArUco board survey and localization (`just aruco-map`): commands, frame, outputs |
+| [docs/guides/rig-compare.md](docs/guides/rig-compare.md) | The three-camera tracker's path beside NDT's, live in RViz (`just rig compare`): build, start, reading the gap |
 | [docs/guides/lidar_integration.md](docs/guides/lidar_integration.md) | Robin-W, Velodyne, TensorRT |
 | [docs/guides/control_testing.md](docs/guides/control_testing.md) | Control system testing procedures |
 | [docs/guides/mrm_configuration.md](docs/guides/mrm_configuration.md) | MRM (emergency stop) configuration |
