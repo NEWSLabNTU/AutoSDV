@@ -58,11 +58,11 @@ def panel(y,h,c,fc,head,how,when,rows):
     for i,(n,now,what) in enumerate(rows):
         yy=y+h-3.4-i*4.1
         a.text(58,yy,n,fontsize=11.5,family='DejaVu Sans Mono',va='center'); a.text(88,yy,now,fontsize=11.5,weight='bold',va='center'); a.text(112,yy,what,fontsize=11,va='center')
-panel(79.5,27,B,'#eef3ff','1  Command line','just rig compare  name:=value ...\n\nvehicle_id, map_path and rig_params have\ntheir defaults in rig.local.env','for this run only',[
+panel(79.5,27,B,'#eef3ff','1  Command line','just rig compare  name:=value ...\n\nvehicle_id, map_path, rig_params and\nruns_dir have defaults in rig.local.env','for this run only',[
  ('map_path:=','the corridor map','the folder with the map'),
  ('rig_params:=','the HD1080 file','the camera file (box 2)'),
  ('images_hz:=','2.0','camera pictures per second in RViz; 0 = none'),
- ('out_dir:=','none','a folder for the tracker\'s logs'),
+ ('out_dir:=','new dated folder','the tracker\'s logs; in runs_dir (rig.local.env)'),
  ('cuda_ndt_param_file:=','indoor preset','another NDT file; the scan filters\' files: box 3'),
  ('lidar_model:=','robin-w','vlp16, vlp32c or cube1 on another car')])
 panel(44,32.5,G,'#ebf8ee','2  Camera file','edit the file rig_params names, or copy it\nand give the copy with rig_params:=','from the next start',[

@@ -20,9 +20,9 @@ Without cuVSLAM the packages skip themselves, and `just rig compare` says that t
 ## Run
 
 ```bash
-cp rig.local.env.example rig.local.env      # once: then set the car, the map and the camera file in it
+cp rig.local.env.example rig.local.env      # once: then set the car, the map, the camera file and runs_dir in it
 just rig compare
-just rig compare out_dir:=$PWD/tmp/run1     # keep the tracker's logs
+just rig compare out_dir:=$PWD/tmp/run1     # the tracker's logs there
 just rig compare map_path:=OTHER_MAP_DIR    # something else for this run
 just rig compare car_c MAP_DIR RIG_PARAMS   # all three by hand
 ```
@@ -57,7 +57,7 @@ tracker share the IMU and the wheel speed, nothing else.
 | Argument | Default | |
 |---|---|---|
 | `images_hz` | 2.0 | the cameras' pictures in RViz, per second; 0 saves the copies |
-| `out_dir` | none | the tracker's logs |
+| `out_dir` | a new dated folder in `runs_dir` | the tracker's logs, no pictures; `out_dir:=` saves none |
 | `lidar_model` | robin-w | |
 | `rviz`, `viewer_display` | set by the recipe | RViz opens where the terminal's `DISPLAY` is |
 | `viewer_prefix` | none | `"viewer_prefix:=vglrun -d egl"` on a VNC desktop |
