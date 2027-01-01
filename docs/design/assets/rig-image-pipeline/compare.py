@@ -58,14 +58,14 @@ def panel(y,h,c,fc,head,how,when,rows):
     for i,(n,now,what) in enumerate(rows):
         yy=y+h-3.4-i*4.1
         a.text(58,yy,n,fontsize=11.5,family='DejaVu Sans Mono',va='center'); a.text(88,yy,now,fontsize=11.5,weight='bold',va='center'); a.text(112,yy,what,fontsize=11,va='center')
-panel(79.5,27,B,'#eef3ff','1  Command line','add  name:=value  at the end of\njust rig compare CAR MAP_DIR RIG_PARAMS','for this run only',[
- ('MAP_DIR','the corridor map','the folder with the map'),
- ('RIG_PARAMS','the HD1080 file','the camera file (box 2)'),
+panel(79.5,27,B,'#eef3ff','1  Command line','just rig compare  name:=value ...\n\nvehicle_id, map_path and rig_params have\ntheir defaults in rig.local.env','for this run only',[
+ ('map_path:=','the corridor map','the folder with the map'),
+ ('rig_params:=','the HD1080 file','the camera file (box 2)'),
  ('images_hz:=','2.0','camera pictures per second in RViz; 0 = none'),
  ('out_dir:=','none','a folder for the tracker\'s logs'),
  ('cuda_ndt_param_file:=','indoor preset','another NDT file; the scan filters\' files: box 3'),
  ('lidar_model:=','robin-w','vlp16, vlp32c or cube1 on another car')])
-panel(44,32.5,G,'#ebf8ee','2  Camera file','edit RIG_PARAMS, or copy it and\ngive the copy on the command line','from the next start',[
+panel(44,32.5,G,'#ebf8ee','2  Camera file','edit the file rig_params names, or copy it\nand give the copy with rig_params:=','from the next start',[
  ('zed_resolution:','HD1080','SVGA is lighter; HD1200 is not tried yet'),
  ('zed_fps:','60','30 needs config_file with "every": 3 (60 has 6)'),
  ('multicam:','performance','precision: slower, uses more cameras fully'),

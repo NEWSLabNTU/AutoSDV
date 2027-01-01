@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <!--
   The three-camera tracker beside NDT, live, both paths in one RViz
-  (`just rig compare VEHICLE_ID MAP_DIR RIG_PARAMS`). Drive with the transmitter: nothing
+  (`just rig compare`). Drive with the transmitter: nothing
   here moves the car (no planning, no control, no actuator).
 
     lidar -> CUDA NDT + EKF (indoor preset)               -> NDT's path (red)

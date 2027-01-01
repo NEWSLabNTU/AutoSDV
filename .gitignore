@@ -60,3 +60,6 @@ setup/.markers/
 
 # Race stack venv (setup/scripts/install-race-stack.sh)
 .venv-race/
+
+# this machine's defaults for `just rig compare`
+/rig.local.env

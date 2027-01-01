@@ -20,10 +20,15 @@ Without cuVSLAM the packages skip themselves, and `just rig compare` says that t
 ## Run
 
 ```bash
-just rig compare car_c MAP_DIR RIG_PARAMS
-just rig compare car_c MAP_DIR RIG_PARAMS out_dir:=$PWD/tmp/run1   # keep the tracker's logs
+cp rig.local.env.example rig.local.env      # once: then set the car, the map and the camera file in it
+just rig compare
+just rig compare out_dir:=$PWD/tmp/run1     # keep the tracker's logs
+just rig compare map_path:=OTHER_MAP_DIR    # something else for this run
+just rig compare car_c MAP_DIR RIG_PARAMS   # all three by hand
 ```
 
+`rig.local.env` is git-ignored: the map and the camera file are one site's and one car's, and stay
+outside the repository. A default car is allowed here only because nothing in this launch drives.
 `MAP_DIR` holds `pointcloud_map.pcd`, `lanelet2_map.osm` and the projector file. `RIG_PARAMS` is the
 car's parameter file for `rigloc_localizer`: its cameras and their mounting, the resolution, whose
 IMU to use (the submodule's `docs/rig-car-manual.md`, sections 2, 4 and 6).
@@ -66,7 +71,7 @@ pictures in RViz:
 
 ```bash
 cp RIG_PARAMS my_rig.param.yaml      # then edit zed_resolution, multicam, ...
-just rig compare car_c MAP_DIR my_rig.param.yaml images_hz:=0
+just rig compare rig_params:=my_rig.param.yaml images_hz:=0
 ```
 
 `zed_fps` and `"every"` in the file that `config_file` names go together: `zed_fps` divided by `every` is the

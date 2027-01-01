@@ -12,16 +12,34 @@ rig_web_addr := env_var_or_default('RIG_WEB_ADDR', '0.0.0.0:8081')
 default:
     @just --list rig
 
-#   just rig compare car_c ~/maps/corridor ~/rig.param.yaml
-#   just rig compare car_c ~/maps/corridor ~/rig.param.yaml images_hz:=0 out_dir:=$PWD/tmp/run1
-# RIG_PARAMS is the car's rigloc_localizer parameter file (cameras, mounting, resolution); further
-# arguments go to rig_compare.launch.xml. Nothing drives the car: use the transmitter.
+#   just rig compare                                      # this machine's rig.local.env
+#   just rig compare map_path:=$HOME/maps/hall images_hz:=0    # with something else for this run
+#   just rig compare car_c ~/maps/corridor ~/rig.param.yaml    # all three by hand
+# rig.local.env in the repo root (git-ignored; rig.local.env.example) holds this machine's vehicle_id,
+# map_path and rig_params (the car's rigloc_localizer parameter file: cameras, mounting, resolution).
+# A car id may be a default here because this launch has no actuator: nothing in it drives the car, use
+# the transmitter. Further arguments go to rig_compare.launch.xml.
 # The camera tracker's path beside NDT's, live, in RViz
 [positional-arguments]
-compare VEHICLE_ID MAP_DIR RIG_PARAMS *ARGS:
+compare *ARGS:
     #!/usr/bin/env bash
-    case "$1$2$3" in *:=*) echo "usage: just rig compare VEHICLE_ID MAP_DIR RIG_PARAMS [KEY:=VALUE ...]" >&2; exit 2 ;; esac
-    vid=$1; map=$(realpath -- "$2"); params=$(realpath -- "$3"); shift 3
+    usage() { echo "error: $1" >&2; echo "usage: just rig compare [VEHICLE_ID MAP_DIR RIG_PARAMS] [NAME:=VALUE ...]; defaults: rig.local.env (see rig.local.env.example)" >&2; exit 2; }
+    vehicle_id= map_path= rig_params=
+    [ -f rig.local.env ] && source ./rig.local.env
+    if [ $# -gt 0 ] && [[ $1 != *:=* ]]; then
+        { [ $# -ge 3 ] && [[ $2$3 != *:=* ]]; } || usage "without a name, give all three: VEHICLE_ID MAP_DIR RIG_PARAMS"
+        vehicle_id=$1 map_path=$2 rig_params=$3; shift 3
+    fi
+    rest=()
+    for a in "$@"; do case "$a" in
+        vehicle_id:=*) vehicle_id=${a#*:=} ;;
+        map_path:=*) map_path=${a#*:=} ;;
+        rig_params:=*) rig_params=${a#*:=} ;;
+        *:=*) rest+=("$a") ;;
+        *) usage "not NAME:=VALUE: $a" ;;
+    esac; done
+    for n in vehicle_id map_path rig_params; do [ -n "${!n}" ] || usage "no $n"; done
+    vid=$vehicle_id; map=$(realpath -m -- "${map_path/#\~\//$HOME/}"); params=$(realpath -m -- "${rig_params/#\~\//$HOME/}")
     [ -f "$map/pointcloud_map.pcd" ] || { echo "error: no $map/pointcloud_map.pcd" >&2; exit 2; }
     [ -f "$params" ] || { echo "error: no parameter file $params" >&2; exit 2; }
     # The cameras never get a DISPLAY (camera_display.sh says why); RViz gets it back.
@@ -32,6 +50,6 @@ compare VEHICLE_ID MAP_DIR RIG_PARAMS *ARGS:
     ros2 pkg prefix rigloc_localizer >/dev/null 2>&1 && [ -x "$(ros2 pkg prefix rigloc_localizer)/lib/rigloc_localizer/rigloc_localizer_node" ] || {
         echo "error: the tracker is not built (docs/guides/rig-compare.md, Build)" >&2; exit 2; }
     cmd=(play_launch launch --web-addr '{{ rig_web_addr }}' autosdv_launch rig_compare.launch.xml
-         "vehicle_id:=$vid" "map_path:=$map" "rig_params:=$params" "rviz:=$rviz" "viewer_display:=$VIEWER_DISPLAY" "$@")
+         "vehicle_id:=$vid" "map_path:=$map" "rig_params:=$params" "rviz:=$rviz" "viewer_display:=$VIEWER_DISPLAY" "${rest[@]}")
     printf '\033[2m%s\033[0m\n' "${cmd[*]}"
     exec "${cmd[@]}"
