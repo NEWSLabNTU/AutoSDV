@@ -22,7 +22,8 @@ Without cuVSLAM the packages skip themselves, and `just rig compare` says that t
 ```bash
 cp rig.local.env.example rig.local.env      # once: then set the car, the map, the camera file and runs_dir in it
 just rig compare
-just rig compare out_dir:=$PWD/tmp/run1     # the tracker's logs there
+just rig compare record:=true               # also the video and the raw lidar, for replays
+just rig compare out_dir:=$PWD/tmp/run1     # save the run there
 just rig compare map_path:=OTHER_MAP_DIR    # something else for this run
 just rig compare car_c MAP_DIR RIG_PARAMS   # all three by hand
 ```
@@ -45,6 +46,48 @@ A wrong start pose: stop and give it again. Both paths start over.
 The gap is not the tracker's error: NDT has its own, and on a map with long plain walls it can stand
 some decimetres off along the corridor until the car moves.
 
+## Record a drive, change something, replay it
+
+![Record once, replay as often as you like](../design/assets/rig-image-pipeline/compare-replay.svg)
+
+```bash
+just rig compare record:=true               # drive; Ctrl+C, and wait until it has ended
+just rig replay                             # the newest recorded run, through the code as it is built now
+just rig replay RUN_DIR rig_params:=my_rig.param.yaml                  # the tracker with other settings
+just rig replay RUN_DIR tracker:=live cuda_ndt_param_file:=my_ndt.yaml # NDT with other settings; no video is read
+just rig replay RUN_DIR tracker:=RUN_DIR/replays/DATE                  # the tracker's poses of an earlier replay
+```
+
+A recorded path is a result; to see what a change does, the sensors' data has to go through the changed code
+again. So `record:=true` saves the cameras' video, the raw lidar, the wheel speed and the IMU. After a change
+in C++ code run `just build` first.
+
+`just rig replay` runs the tracker on the video first (a little faster than the drive was), and then, with RViz and at
+the drive's speed, NDT on the lidar beside the tracker's new path. At the end it prints, in metres:
+
+| Line | Tells |
+|---|---|
+| tracker - NDT, the drive | the gap as it was live |
+| tracker - NDT, this replay | the gap now: did the change help? |
+| tracker, this replay - the drive | what the change did to the tracker |
+| NDT, this replay - the drive | what it did to NDT |
+
+`RUN_DIR/replays/DATE` has the same as `summary.txt` and `summary.json`, `paths.png` (both paths and the gap over time, the
+drive pale, the replay dark) and the poses as CSV files.
+
+- **A replay without any change is not exactly the drive.** Live, the tracker drops image sets when it is late; a
+  replay drops none. Car standing, 45 s, two replays (2027-01-02): the tracker 1 mm off, NDT 6 mm at most. Replay
+  once without a change, and take that as the noise. Not yet tried with a drive that has video.
+- **NDT starts where the drive's NDT started,** at the last start pose, without its search. The search draws random samples: one
+  of three replays of the same recording landed 8.4 m away. So a replay doesn't test the start search.
+- **The cameras' pictures are not shown in a replay.**
+- **The map, the car and the camera file** are the recorded run's (`RUN_DIR/config`), unless you give others. The
+  estimator's settings are read from the file that `config_file` names, as it is now.
+- **Disk:** about 2.5 GB a minute. `just rig compare` says how many minutes there is room for; with less than 10 GB left the
+  recordings end, and the rest goes on.
+- **After a power cut** the bag is good up to the last seconds, and `just rig replay` makes its index. The tracker's own
+  logs are written only when it ends. Whether the video can still be read then is not tested.
+
 ## What runs
 
 `rig_compare.launch.xml` is `autosdv.launch.yaml` with the map and the indoor localization, without
@@ -57,7 +100,8 @@ tracker share the IMU and the wheel speed, nothing else.
 | Argument | Default | |
 |---|---|---|
 | `images_hz` | 2.0 | the cameras' pictures in RViz, per second; 0 saves the copies |
-| `out_dir` | a new dated folder in `runs_dir` | the tracker's logs, no pictures; `out_dir:=` saves none |
+| `out_dir` | a new dated folder in `runs_dir` | the tracker's logs, and both paths, the wheel speed and the IMU as a bag (`lidar/`); `out_dir:=` saves none |
+| `record` | false | true: also the cameras' video (`cameras/`) and the raw lidar |
 | `lidar_model` | robin-w | |
 | `rviz`, `viewer_display` | set by the recipe | RViz opens where the terminal's `DISPLAY` is |
 | `viewer_prefix` | none | `"viewer_prefix:=vglrun -d egl"` on a VNC desktop |

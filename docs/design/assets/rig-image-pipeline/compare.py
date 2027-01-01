@@ -1,4 +1,5 @@
-# Draws compare.svg (what `just rig compare` runs) and compare-settings.svg (its settings) next to this file.
+# Draws compare.svg (what `just rig compare` runs), compare-settings.svg (its settings) and compare-replay.svg
+# (`just rig replay`) next to this file.
 # python3 docs/design/assets/rig-image-pipeline/compare.py
 import os, matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -49,20 +50,21 @@ arr([(100,3.2),(166,3.2),(166,30)],'map to display',(150,4.9))
 f.savefig(os.path.join(OUT,'compare.svg'),bbox_inches='tight',metadata={'Date':None})
 
 # ---- the settings
-f,a=plt.subplots(figsize=(17,11.6)); a.set_xlim(0,170); a.set_ylim(0,116); a.axis('off')
-a.text(85,113,'just rig compare: the settings, and where to change them',ha='center',fontsize=19,weight='bold')
-a.text(85,109.3,'bold: what it is now',ha='center',fontsize=12,color=K)
+f,a=plt.subplots(figsize=(17,11.6)); a.set_xlim(0,170); a.set_ylim(0,119); a.axis('off')
+a.text(85,117,'just rig compare: the settings, and where to change them',ha='center',fontsize=19,weight='bold')
+a.text(85,113,'bold: what it is now',ha='center',fontsize=12,color=K)
 def panel(y,h,c,fc,head,how,when,rows):
     a.add_patch(FancyBboxPatch((1,y),168,h,boxstyle='round,pad=0,rounding_size=1',fc=fc,ec=c,lw=2,zorder=0))
     a.text(4,y+h-3.2,head,fontsize=14.5,weight='bold',color=c,va='center'); a.text(4,y+h-7,how,fontsize=11,va='top',linespacing=1.5); a.text(4,y+2.6,when,fontsize=11,weight='bold',color=c,va='center')
     for i,(n,now,what) in enumerate(rows):
         yy=y+h-3.4-i*4.1
         a.text(58,yy,n,fontsize=11.5,family='DejaVu Sans Mono',va='center'); a.text(88,yy,now,fontsize=11.5,weight='bold',va='center'); a.text(112,yy,what,fontsize=11,va='center')
-panel(79.5,27,B,'#eef3ff','1  Command line','just rig compare  name:=value ...\n\nvehicle_id, map_path, rig_params and\nruns_dir have defaults in rig.local.env','for this run only',[
+panel(79.5,31,B,'#eef3ff','1  Command line','just rig compare  name:=value ...\n\nvehicle_id, map_path, rig_params and\nruns_dir have defaults in rig.local.env','for this run only',[
  ('map_path:=','the corridor map','the folder with the map'),
  ('rig_params:=','the HD1080 file','the camera file (box 2)'),
  ('images_hz:=','2.0','camera pictures per second in RViz; 0 = none'),
- ('out_dir:=','new dated folder','the tracker\'s logs; in runs_dir (rig.local.env)'),
+ ('out_dir:=','new dated folder','logs and paths; in runs_dir (rig.local.env)'),
+ ('record:=','false','true: also video and lidar, for just rig replay'),
  ('cuda_ndt_param_file:=','indoor preset','another NDT file; the scan filters\' files: box 3'),
  ('lidar_model:=','robin-w','vlp16, vlp32c or cube1 on another car')])
 panel(44,32.5,G,'#ebf8ee','2  Camera file','edit the file rig_params names, or copy it\nand give the copy with rig_params:=','from the next start',[
@@ -83,3 +85,19 @@ panel(1,14,K,'#f5f5f5','4  RViz','Panels > Add New Panel > Displays','at once; l
  ('Rig path, NDT path','green, red','tick, colour, line width'),
  ('Cameras','on','tick; for less load use images_hz:=0')])
 f.savefig(os.path.join(OUT,'compare-settings.svg'),bbox_inches='tight',metadata={'Date':None})
+
+# ---- record and replay
+f,a=plt.subplots(figsize=(17,8)); a.set_xlim(0,170); a.set_ylim(0,80); a.axis('off')
+a.text(85,77,'Record a drive once, replay it after every change',ha='center',fontsize=19,weight='bold')
+for x,w,c,fc,t in ((1,38,B,'#eef3ff','just rig compare record:=true'),(47,26,K,'#f5f5f5','RUN_DIR'),(81,88,G,'#f2faf4','just rig replay')):
+    a.add_patch(FancyBboxPatch((x,8),w,64,boxstyle='round,pad=0,rounding_size=1',fc=fc,ec=c,lw=2,zorder=0)); a.text(x+w/2,68.5,t,ha='center',va='center',fontsize=11.5,weight='bold',color=c)
+box(5,50,30,12,'3 ZED X Mini'); box(5,31,30,13,'Robin-W lidar,','wheel speed, rear IMU,\nyour start pose'); box(5,13,30,12,'Both live paths','tracker and NDT')
+box(50,50,20,12,'cameras/','H.265 video'); box(50,31,20,13,'lidar/','ROS bag, raw data'); box(50,13,20,12,'lidar/','ROS bag, results')
+box(86,50,30,12,'1  Camera tracker','your changed code or settings',fc='#dcf5e1',ec=G,lw=2.4); box(86,31,30,13,'2  CUDA NDT + EKF','your changed code or settings',fc='#ffdfdc',ec=R,lw=2.4)
+box(86,13,30,12,'3  Comparison','this replay against the drive')
+box(133,38,31,18,'RViz','both new paths,\nat the drive\'s speed',fc='#dfe9ff',ec=B,lw=2.4); box(133,13,31,12,'replays/DATE','paths.png, summary.txt')
+for y in (56,37.5,19): arr([(35,y),(50,y)]); arr([(70,y),(86,y)])
+arr([(116,56),(123,56),(123,50),(133,50)],c=G,lw=3); arr([(116,37.5),(123,37.5),(123,43),(133,43)],c=R,lw=3)
+arr([(119.5,56),(119.5,21.5),(116,21.5)],c=G); arr([(101,31),(101,25)],c=R); arr([(116,17),(133,17)])
+a.text(85,3.5,'Changed NDT only? Add tracker:=live, and step 1 is skipped.',ha='center',fontsize=12.5,color=K)
+f.savefig(os.path.join(OUT,'compare-replay.svg'),bbox_inches='tight',metadata={'Date':None})

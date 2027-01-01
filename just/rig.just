@@ -17,7 +17,8 @@ default:
 #   just rig compare car_c ~/maps/corridor ~/rig.param.yaml    # all three by hand
 # rig.local.env in the repo root (git-ignored; rig.local.env.example) holds this machine's vehicle_id,
 # map_path and rig_params (the car's rigloc_localizer parameter file: cameras, mounting, resolution),
-# and runs_dir: each run's tracker logs go to a new dated folder in it (out_dir:=DIR: there; out_dir:= : none).
+# and runs_dir: each run's tracker logs and both paths go to a new dated folder in it (out_dir:=DIR: there; out_dir:= : none).
+# record:=true adds the cameras' video and the raw lidar, about 2.5 GB a minute: `just rig replay` needs them.
 # A car id may be a default here because this launch has no actuator: nothing in it drives the car, use
 # the transmitter. Further arguments go to rig_compare.launch.xml.
 # The camera tracker's path beside NDT's, live, in RViz
@@ -47,9 +48,17 @@ compare *ARGS:
     [ -f "$params" ] || { echo "error: no parameter file $params" >&2; exit 2; }
     if [ -n "$out_dir" ]; then
         out_dir=$(realpath -m -- "${out_dir/#\~\//$HOME/}"); rest+=("out_dir:=$out_dir")
-        echo "the tracker's logs: $out_dir"
+        [ ! -e "$out_dir/lidar" ] || { echo "error: $out_dir holds a run already" >&2; exit 2; }
+        # what a replay needs to know of this run
+        mkdir -p "$out_dir/config" && cp -- "$params" "$out_dir/config/rig.param.yaml" || exit 2
+        printf '%s=%q\n' vehicle_id "$vid" map_path "$map" autosdv "$(git describe --always --dirty)" \
+            rig_localization "$(git -C src/localization/external/rig_localization describe --always --dirty)" > "$out_dir/config/run.env"
+        echo "this run is saved in: $out_dir"
+        [[ " ${rest[*]} " != *" record:=true "* ]] || df -BG --output=avail "$out_dir" | awk 'NR==2 {m = ($1 - 10) / 2.5; if (m < 0) m = 0
+            printf "with video and lidar: room for about %d minutes, then the recording ends by itself (10 GB stay free)\n", m}'
     else
-        echo "the tracker's logs are not saved (no runs_dir in rig.local.env, no out_dir:=)"
+        [[ " ${rest[*]} " != *" record:=true "* ]] || { echo "error: record:=true needs a folder (runs_dir in rig.local.env, or out_dir:=)" >&2; exit 2; }
+        echo "this run is not saved (no runs_dir in rig.local.env, no out_dir:=)"
     fi
     # The cameras never get a DISPLAY (camera_display.sh says why); RViz gets it back.
     source scripts/camera_display.sh
@@ -61,4 +70,62 @@ compare *ARGS:
     cmd=(play_launch launch --web-addr '{{ rig_web_addr }}' autosdv_launch rig_compare.launch.xml
          "vehicle_id:=$vid" "map_path:=$map" "rig_params:=$params" "rviz:=$rviz" "viewer_display:=$VIEWER_DISPLAY" "${rest[@]}")
     printf '\033[2m%s\033[0m\n' "${cmd[*]}"
+    exec "${cmd[@]}"
+
+#   just rig replay                                     # the newest recorded run in runs_dir
+#   just rig replay RUN_DIR rig_params:=my.param.yaml   # the tracker with other settings
+#   just rig replay RUN_DIR tracker:=live cuda_ndt_param_file:=FILE   # only NDT again
+# First the camera tracker runs on the recorded video (as it is built now), then NDT runs on the recorded lidar,
+# live in RViz beside the tracker's new path. The results go to RUN_DIR/replays/DATE: paths.png, summary.json.
+# tracker:=live takes the poses of the drive, tracker:=DIR those of an earlier replay: no video is read.
+# Defaults: the map, the car and the camera file of the recording. rate:=2 plays faster, rviz:=false without a window.
+# A run recorded with `just rig compare record:=true` again, through the code as it is now
+[positional-arguments]
+replay *ARGS:
+    #!/usr/bin/env bash
+    runs_dir= run= tracker= rviz= rest=()
+    [ -f rig.local.env ] && source ./rig.local.env
+    if [ $# -gt 0 ] && [[ $1 != *:=* ]]; then run=$1; shift; fi
+    [ -n "$run" ] || { run=$(ls -d "$runs_dir"/*/cameras 2>/dev/null | xargs -rd '\n' ls -dt | head -1); run=${run%/cameras}; }
+    [ -n "$run" ] || { echo "error: no run recorded with record:=true in runs_dir; usage: just rig replay [RUN_DIR] [NAME:=VALUE ...]" >&2; exit 2; }
+    run=$(realpath -m -- "${run/#\~\//$HOME/}")
+    [ -f "$run/config/run.env" ] && [ -d "$run/lidar" ] || { echo "error: $run is not a run of just rig compare" >&2; exit 2; }
+    source "$run/config/run.env"
+    params=$run/config/rig.param.yaml
+    for a in "$@"; do case "$a" in
+        vehicle_id:=*) vehicle_id=${a#*:=} ;;
+        map_path:=*) map_path=${a#*:=} ;;
+        rig_params:=*) params=${a#*:=} ;;
+        tracker:=*) tracker=${a#*:=} ;;
+        rviz:=*) rviz=${a#*:=} ;;
+        *:=*) rest+=("$a") ;;
+        *) echo "error: not NAME:=VALUE: $a" >&2; exit 2 ;;
+    esac; done
+    map=$(realpath -m -- "${map_path/#\~\//$HOME/}"); params=$(realpath -m -- "${params/#\~\//$HOME/}")
+    [ -f "$map/pointcloud_map.pcd" ] || { echo "error: no $map/pointcloud_map.pcd" >&2; exit 2; }
+    [ -f "$params" ] || { echo "error: no parameter file $params" >&2; exit 2; }
+    out=$run/replays/$(date +%Y-%m-%d_%H-%M-%S)
+    source scripts/camera_display.sh
+    camera_display
+    [ -n "$rviz" ] || { rviz=false; [ -n "$VIEWER_DISPLAY" ] && rviz=true; }
+    source scripts/env.sh
+    [ -f "$run/lidar/metadata.yaml" ] || { echo "the bag was cut off: making its index"; ros2 bag reindex -s mcap "$run/lidar" || exit 1; }
+    mkdir -p "$out"
+    case "$tracker" in
+        live) csv= ;;
+        "") [ -d "$run/cameras" ] || { echo "error: no video in $run (record:=true); tracker:=live replays NDT alone, if the lidar is there" >&2; exit 2; }
+            echo "the camera tracker on the recorded video (about as long as the drive) ..."
+            python3 src/localization/external/rig_localization/scripts/rig_replay.py "$run" "$out/tracker" --svo2 "$run/cameras" --params "$params" > "$out/tracker.log" 2>&1 \
+                || { tail -n 15 "$out/tracker.log" >&2; echo "error: the tracker's replay failed: $out/tracker.log" >&2; exit 1; }
+            csv=$out/tracker/estimates.csv ;;
+        *) csv=$(realpath -m -- "${tracker/#\~\//$HOME/}"); [ -f "$csv/tracker/estimates.csv" ] && csv=$csv/tracker; csv=$csv/estimates.csv
+           [ -f "$csv" ] || { echo "error: no $csv" >&2; exit 2; } ;;
+    esac
+    echo "the results: $out"
+    cmd=(play_launch launch --web-addr '{{ rig_web_addr }}' autosdv_launch rig_compare.launch.xml
+         "vehicle_id:=$vehicle_id" "map_path:=$map" "replay:=$run" "tracker_csv:=$csv" "out_dir:=$out"
+         "rviz:=$rviz" "viewer_display:=$VIEWER_DISPLAY" "${rest[@]}")
+    printf '\033[2m%s\033[0m\n' "${cmd[*]}"
+    # play_launch keeps the nodes' output in play_log: show the result here when it is there
+    ( while kill -0 $$ 2>/dev/null; do [ -f "$out/summary.txt" ] && { cat "$out/summary.txt"; break; }; sleep 1; done ) &
     exec "${cmd[@]}"

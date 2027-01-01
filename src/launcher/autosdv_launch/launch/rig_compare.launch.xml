@@ -24,15 +24,25 @@
 
   Start with the car standing: the tracker and the IMU begin after 2 s of it, and NDT's start
   pose ("2D Pose Estimate" in RViz) is refused while the car moves. Guide: docs/guides/rig-compare.md.
+
+  With an out_dir both paths, the gap, the wheel speed and the IMU are recorded (out_dir/lidar, a ROS bag);
+  record:=true adds the raw lidar cloud and the cameras' video (out_dir/cameras), which is what a replay needs.
+  replay:=RUN (`just rig replay`) is the same launch on such a recording, with the simulated clock: the
+  bag in place of the lidar, the wheel and the IMU, and rig_replay_drive.py in place of the tracker.
 -->
 <launch>
   <arg name="vehicle_id"
        description="REQUIRED: car_a, car_b or car_c (individual_params/config/VEHICLE_ID)"/>
   <arg name="map_path" description="REQUIRED: the map directory (pointcloud_map.pcd, lanelet2_map.osm, projector)"/>
-  <arg name="rig_params" description="REQUIRED: the car's rigloc_localizer parameters (its cameras, rig YAML, config_file)"/>
+  <arg name="rig_params" default="" description="REQUIRED unless replay: the car's rigloc_localizer parameters (its cameras, rig YAML, config_file)"/>
   <arg name="lidar_model" default="robin-w"/>
   <arg name="images_hz" default="2.0" description="the cameras' pictures in RViz, per second; 0: none"/>
-  <arg name="out_dir" default="" description="the tracker's logs of the run; empty: none"/>
+  <arg name="out_dir" default="" description="the run's tracker logs and recorded paths; empty: none"/>
+  <arg name="record" default="false" description="with out_dir: also the cameras' video and the raw lidar, for replays (about 2.5 GB a minute)"/>
+  <arg name="record_min_free_gb" default="10.0" description="the recordings end when less is left on the disk"/>
+  <arg name="replay" default="" description="a run recorded with record:=true: replay it; results go to out_dir"/>
+  <arg name="tracker_csv" default="" description="replay: the tracker's poses (rig_replay.py's estimates.csv); empty: those of the drive"/>
+  <arg name="rate" default="1.0" description="replay: times real time"/>
   <arg name="rviz" default="true"/>
   <arg name="viewer_display" default="$(env DISPLAY '')" description="the X display RViz opens on"/>
   <arg name="viewer_prefix" default="" description="before rviz2, e.g. 'vglrun -d egl' on a VNC desktop"/>
@@ -45,6 +55,11 @@
   <unset_env name="LD_PRELOAD"/>
 
   <let name="launch_vehicle_interface" value="false"/>
+  <let name="live" value="$(eval &quot;'$(var replay)' == ''&quot;)"/>
+  <let name="replaying" value="$(eval &quot;'$(var replay)' != ''&quot;)"/>
+  <let name="save" value="$(eval &quot;'$(var replay)' == '' and '$(var out_dir)' != ''&quot;)"/>
+  <let name="raw" value="$(eval &quot;'$(var replay)' == '' and '$(var out_dir)' != '' and '$(var record)'.lower() == 'true'&quot;)"/>
+  <set_parameter name="use_sim_time" value="$(var replaying)"/>
   <group scoped="true">
     <let name="rviz" value="false"/>
     <include file="$(find-pkg-share autosdv_launch)/launch/autosdv.launch.yaml">
@@ -57,6 +72,7 @@
       <arg name="use_gnss" value="false"/>
       <arg name="use_ntrip" value="false"/>
       <arg name="is_simulation" value="true"/>
+      <arg name="use_sim_time" value="$(var replaying)"/>
       <arg name="launch_sensing" value="false"/>
       <arg name="launch_perception" value="false"/>
       <arg name="launch_empty_objects_publisher" value="false"/>
@@ -72,12 +88,13 @@
     <push-ros-namespace namespace="sensing"/>
     <include file="$(find-pkg-share autosdv_sensor_kit_launch)/launch/lidar.launch.xml">
       <arg name="lidar_model" value="$(var lidar_model)"/>
+      <arg name="launch_driver" value="$(var live)"/>
       <arg name="vehicle_id" value="$(var vehicle_id)"/>
       <arg name="pointcloud_container_name" value="/pointcloud_container"/>
     </include>
   </group>
 
-  <node pkg="autosdv_vehicle_interface" exec="velocity_report" name="velocity_report_node" output="screen">
+  <node pkg="autosdv_vehicle_interface" exec="velocity_report" name="velocity_report_node" output="screen" if="$(var live)">
     <param from="$(find-pkg-share autosdv_vehicle_interface)/params/velocity_report.yaml"/>
     <param name="hardware" value="real"/>
     <remap from="~/output/velocity_status" to="/vehicle/status/velocity_status"/>
@@ -87,14 +104,33 @@
     <arg name="output_twist_with_covariance" value="/sensing/vehicle_velocity_converter/twist_with_covariance"/>
   </include>
 
-  <!-- Restarted when a camera does not open -->
+  <!-- Restarted when a camera does not open; a video directory of the earlier try is renamed first -->
+  <let name="video" value=""/>
+  <let name="video" value="$(var out_dir)/cameras" if="$(var raw)"/>
+  <let name="aside" value=""/>
+  <let name="aside" value="$(find-pkg-prefix rigloc_launch)/lib/rigloc_launch/rig_aside.sh $(var video)" if="$(var raw)"/>
   <node pkg="rigloc_localizer" exec="rigloc_localizer_node" name="rigloc_localizer" output="screen"
-        respawn="true" respawn_delay="2">
+        launch-prefix="$(var aside)" respawn="true" respawn_delay="2" if="$(var live)">
     <param from="$(find-pkg-share rigloc_launch)/config/rig.param.yaml"/>
     <param from="$(var rig_params)"/>
     <param name="imu_out_topic" value="/sensing/imu/imu_data"/>
     <param name="debug_images_hz" value="$(var images_hz)"/>
     <param name="out_dir" value="$(var out_dir)"/>
+    <param name="record_dir" value="$(var video)"/>
+    <param name="record_min_free_gb" value="$(var record_min_free_gb)"/>
+  </node>
+
+  <!-- Written as it comes, so a power cut loses seconds; the tracker's own logs are written at its end -->
+  <let name="cloud" value=""/>
+  <let name="cloud" value="/sensing/lidar/iv_points" if="$(var raw)"/>
+  <node pkg="rigloc_launch" exec="rig_record_topics.py" name="rig_record_topics" output="screen" if="$(var save)"
+        args="$(var out_dir)/lidar $(var record_min_free_gb) /rigloc/odom /rigloc/viz/error /localization/pose_estimator/pose_with_covariance /localization/pose_estimator/nearest_voxel_transformation_likelihood /localization/kinematic_state /initialpose /vehicle/status/velocity_status /sensing/imu/imu_data $(var cloud)"/>
+
+  <node pkg="rigloc_launch" exec="rig_replay_drive.py" name="rig_replay_drive" output="screen" if="$(var replaying)">
+    <param name="bag" value="$(var replay)/lidar"/>
+    <param name="out_dir" value="$(var out_dir)"/>
+    <param name="tracker_csv" value="$(var tracker_csv)"/>
+    <param name="rate" value="$(var rate)"/>
   </node>
 
   <!-- scoped: an include's arguments stay set after it, and rviz is read below -->
@@ -105,6 +141,8 @@
   </group>
   <node pkg="rviz2" exec="rviz2" name="rig_rviz" launch-prefix="$(var viewer_prefix)" if="$(var rviz)"
         args="-d $(find-pkg-share rigloc_launch)/rviz/rig.rviz">
+    <!-- never the simulated clock: RViz resets when it starts, and loses the map, which is sent once -->
+    <param name="use_sim_time" value="false"/>
     <env name="DISPLAY" value="$(var viewer_display)"/>
   </node>
 </launch>
