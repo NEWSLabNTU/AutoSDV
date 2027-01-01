@@ -57,6 +57,22 @@ tracker share the IMU and the wheel speed, nothing else.
 | `rviz`, `viewer_display` | set by the recipe | RViz opens where the terminal's `DISPLAY` is |
 | `viewer_prefix` | none | `"viewer_prefix:=vglrun -d egl"` on a VNC desktop |
 
+## Settings
+
+![The settings and where to change them](../design/assets/rig-image-pipeline/compare-settings.svg)
+
+The values in bold are car C's setup of 2027-01-01. An example, with a copy of the camera file and no
+pictures in RViz:
+
+```bash
+cp RIG_PARAMS my_rig.param.yaml      # then edit zed_resolution, multicam, ...
+just rig compare car_c MAP_DIR my_rig.param.yaml images_hz:=0
+```
+
+`zed_fps` and `"every"` in the file that `config_file` names go together: `zed_fps` divided by `every` is the
+tracker's poses per second, and the setup is made for 10. RViz opens without its display list: Panels > Add New
+Panel > Displays.
+
 ## When it does not work
 
 | | |

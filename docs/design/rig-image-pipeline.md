@@ -129,6 +129,22 @@ only works inside one process.
   loss, live runs can drop sets, and a wheel speed can arrive late. How much this changes is to be
   measured, by replaying a live run.
 
+### Live beside NDT (`just rig compare`)
+
+![What just rig compare runs](assets/rig-image-pipeline/compare.svg)
+
+One launch file, `rig_compare.launch.xml`, runs the tracker and NDT at the same time and draws both paths
+in one RViz (2027-01-01, HD1080 at 60 fps; so far with the car standing, not yet driven).
+
+- **What the two share:** the rear camera's gyro and the wheel speed, nothing else. The tracker doesn't use
+  the map, and its motion estimate doesn't go to Autoware. An error in the gyro or the wheel speed moves
+  both paths, so the gap between them may not show it.
+- **Why the tracker passes the IMU on:** it holds the cameras (principle 2), so Autoware can't open one.
+- **Not recorded:** this launch keeps neither pictures nor lidar; `out_dir` keeps only the tracker's logs.
+
+How to run it and every setting: [the guide](../guides/rig-compare.md). Both drawings are made by
+[`compare.py`](assets/rig-image-pipeline/compare.py).
+
 ## 6. Which rate for 3 m/s
 
 ![Distance between two frame sets at 3 m/s](assets/rig-image-pipeline/chart-3.svg)
