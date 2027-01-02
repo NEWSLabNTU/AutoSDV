@@ -99,5 +99,5 @@ box(133,38,31,18,'RViz','both new paths,\nat the drive\'s speed',fc='#dfe9ff',ec
 for y in (56,37.5,19): arr([(35,y),(50,y)]); arr([(70,y),(86,y)])
 arr([(116,56),(123,56),(123,50),(133,50)],c=G,lw=3); arr([(116,37.5),(123,37.5),(123,43),(133,43)],c=R,lw=3)
 arr([(119.5,56),(119.5,21.5),(116,21.5)],c=G); arr([(101,31),(101,25)],c=R); arr([(116,17),(133,17)])
-a.text(85,3.5,'Changed NDT only? Add tracker:=live, and step 1 is skipped.',ha='center',fontsize=12.5,color=K)
+a.text(85,3.5,'together:=true: steps 1 and 2 run at the same time, with the cameras\' pictures.   Changed NDT only? tracker:=live skips step 1.',ha='center',fontsize=12.5,color=K)
 f.savefig(os.path.join(OUT,'compare-replay.svg'),bbox_inches='tight',metadata={'Date':None})

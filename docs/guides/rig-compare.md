@@ -53,6 +53,7 @@ some decimetres off along the corridor until the car moves.
 ```bash
 just rig compare                            # drive; Ctrl+C, and wait until it has ended
 just rig replay                             # the newest recorded run, through the code as it is built now
+just rig replay together:=true              # tracker and NDT at once, with the cameras' pictures, as in the car
 just rig replay RUN_DIR rig_params:=my_rig.param.yaml                  # the tracker with other settings
 just rig replay RUN_DIR tracker:=live cuda_ndt_param_file:=my_ndt.yaml # NDT with other settings; no video is read
 just rig replay RUN_DIR tracker:=RUN_DIR/replays/DATE                  # the tracker's poses of an earlier replay
@@ -62,6 +63,16 @@ A recorded path is a result; to see what a change does, the sensors' data has to
 again. So `just rig compare` saves the cameras' video, the raw lidar, the wheel speed and the IMU, unless
 you give `record:=false`. After a change
 in C++ code run `just build` first.
+
+There are two ways to replay:
+
+| | `just rig replay` | `just rig replay together:=true` |
+|---|---|---|
+| The tracker | first, alone, then NDT | beside NDT, as in the car |
+| RViz opens | after the tracker has finished | at once |
+| The cameras' pictures | no | yes (`images_hz:=0`: no) |
+| Images dropped | none | when the computer is too busy; the end says how many |
+| Best for | did the change help? | watching, and the load of both together |
 
 `just rig replay` runs the tracker on the video first (a little faster than the drive was), and then, with RViz and at
 the drive's speed, NDT on the lidar beside the tracker's new path. At the end it prints, in metres:
@@ -81,7 +92,8 @@ drive pale, the replay dark) and the poses as CSV files.
   once without a change, and take that as the noise. Not yet tried with a drive that has video.
 - **NDT starts where the drive's NDT started,** at the last start pose, without its search. The search draws random samples: one
   of three replays of the same recording landed 8.4 m away. So a replay doesn't test the start search.
-- **The cameras' pictures are not shown in a replay.**
+- **`together:=true`, car standing, 37 s (2027-01-02):** 10 of 2,335 image sets dropped (live: 66), nearly all before the
+  tracker had begun; its poses came 0.01 s after their images' time (median), 0.05 s at most. NDT's IMU is the recorded one, also here.
 - **The map, the car and the camera file** are the recorded run's (`RUN_DIR/config`), unless you give others. The
   estimator's settings are read from the file that `config_file` names, as it is now.
 - **Disk:** about 2.5 GB a minute. `just rig compare` says how many minutes there is room for; with less than 10 GB left the

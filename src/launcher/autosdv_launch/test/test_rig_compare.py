@@ -110,3 +110,13 @@ def test_a_replay_opens_no_sensor(tmp_path):
     assert one(nodes, 'rig_replay_drive.py')[1]['use_sim_time'] is True
     assert one(nodes, 'rig_viz.py')[1]['use_sim_time'] is True
     assert one(nodes, 'rviz2')[1]['use_sim_time'] is False
+
+
+def test_a_replay_with_the_tracker_beside_ndt(tmp_path):
+    """The tracker reads the recorded video on the bag's clock; the IMU for NDT is the bag's."""
+    nodes = resolve(tmp_path, 'replay:=/runs/a', 'out_dir:=/runs/a/replays/b', 'together:=true')
+    assert one(nodes, 'rig_replay_drive.py')[1]['tracker_runs'] is True
+    _, params = one(nodes, 'rigloc_localizer_node')
+    assert params['svo_dir'] == '/runs/a/cameras' and params['use_sim_time'] is True
+    assert params['out_dir'] == '/runs/a/replays/b/tracker'
+    assert 'imu_out_topic' not in params and 'record_dir' not in params

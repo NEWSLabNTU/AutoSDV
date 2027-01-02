@@ -29,7 +29,8 @@
   a ROS bag), and the cameras' video (out_dir/cameras). record:=false leaves out the cloud and the video, and then
   the run can't be replayed.
   replay:=RUN (`just rig replay`) is the same launch on such a recording, with the simulated clock: the
-  bag in place of the lidar, the wheel and the IMU, and rig_replay_drive.py in place of the tracker.
+  bag in place of the lidar, the wheel and the IMU, and rig_replay_drive.py in place of the tracker. With together
+  the tracker runs too, on the recorded video, as in the car; the IMU for Autoware is still the bag's.
 -->
 <launch>
   <arg name="vehicle_id"
@@ -43,6 +44,7 @@
   <arg name="record_min_free_gb" default="10.0" description="the recordings end when less is left on the disk"/>
   <arg name="replay" default="" description="a recorded run: replay it; results go to out_dir"/>
   <arg name="tracker_csv" default="" description="replay: the tracker's poses (rig_replay.py's estimates.csv); empty: those of the drive"/>
+  <arg name="together" default="false" description="replay: the tracker runs beside NDT, on the recorded video (out_dir/wheel.csv: the wheel speed for it)"/>
   <arg name="rate" default="1.0" description="replay: times real time"/>
   <arg name="rviz" default="true"/>
   <arg name="viewer_display" default="$(env DISPLAY '')" description="the X display RViz opens on"/>
@@ -60,6 +62,7 @@
   <let name="replaying" value="$(eval &quot;'$(var replay)' != ''&quot;)"/>
   <let name="save" value="$(eval &quot;'$(var replay)' == '' and '$(var out_dir)' != ''&quot;)"/>
   <let name="raw" value="$(eval &quot;'$(var replay)' == '' and '$(var out_dir)' != '' and '$(var record)'.lower() == 'true'&quot;)"/>
+  <let name="together_on" value="$(eval &quot;'$(var replay)' != '' and '$(var together)'.lower() == 'true'&quot;)"/>
   <set_parameter name="use_sim_time" value="$(var replaying)"/>
   <group scoped="true">
     <let name="rviz" value="false"/>
@@ -121,6 +124,17 @@
     <param name="record_min_free_gb" value="$(var record_min_free_gb)"/>
   </node>
 
+  <node pkg="rigloc_localizer" exec="rigloc_localizer_node" name="rigloc_localizer" output="screen"
+        launch-prefix="$(find-pkg-prefix rigloc_launch)/lib/rigloc_launch/rig_fast_malloc.sh" if="$(var together_on)">
+    <param from="$(find-pkg-share rigloc_launch)/config/rig.param.yaml"/>
+    <param from="$(var rig_params)"/>
+    <param name="svo_dir" value="$(var replay)/cameras"/>
+    <param name="svo_wheel" value="$(var out_dir)/wheel.csv"/>
+    <param name="rig_yaml" value="$(var replay)/cameras/rig.yaml"/>
+    <param name="debug_images_hz" value="$(var images_hz)"/>
+    <param name="out_dir" value="$(var out_dir)/tracker"/>
+  </node>
+
   <!-- Written as it comes, so a power cut loses seconds; the tracker's own logs are written at its end -->
   <let name="cloud" value=""/>
   <let name="cloud" value="/sensing/lidar/iv_points" if="$(var raw)"/>
@@ -131,6 +145,7 @@
     <param name="bag" value="$(var replay)/lidar"/>
     <param name="out_dir" value="$(var out_dir)"/>
     <param name="tracker_csv" value="$(var tracker_csv)"/>
+    <param name="tracker_runs" value="$(var together_on)"/>
     <param name="rate" value="$(var rate)"/>
   </node>
 

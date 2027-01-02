@@ -78,16 +78,18 @@ compare *ARGS:
 
 #   just rig replay                                     # the newest recorded run in runs_dir
 #   just rig replay RUN_DIR rig_params:=my.param.yaml   # the tracker with other settings
+#   just rig replay together:=true                      # tracker and NDT at once, with the cameras' pictures, as in the car
 #   just rig replay RUN_DIR tracker:=live cuda_ndt_param_file:=FILE   # only NDT again
 # First the camera tracker runs on the recorded video (as it is built now), then NDT runs on the recorded lidar,
 # live in RViz beside the tracker's new path. The results go to RUN_DIR/replays/DATE: paths.png, summary.json.
+# together:=true runs the tracker beside NDT instead, at the drive's speed: no wait, but a busy computer can drop images.
 # tracker:=live takes the poses of the drive, tracker:=DIR those of an earlier replay: no video is read.
 # Defaults: the map, the car and the camera file of the recording. rate:=2 plays faster, rviz:=false without a window.
 # A run recorded with `just rig compare` again, through the code as it is now
 [positional-arguments]
 replay *ARGS:
     #!/usr/bin/env bash
-    runs_dir= run= tracker= rviz= rest=()
+    runs_dir= run= tracker= rviz= together=false rest=()
     [ -f rig.local.env ] && source ./rig.local.env
     if [ $# -gt 0 ] && [[ $1 != *:=* ]]; then run=$1; shift; fi
     [ -n "$run" ] || { run=$(ls -d "$runs_dir"/*/cameras 2>/dev/null | xargs -rd '\n' ls -dt | head -1); run=${run%/cameras}; }
@@ -102,12 +104,15 @@ replay *ARGS:
         rig_params:=*) params=${a#*:=} ;;
         tracker:=*) tracker=${a#*:=} ;;
         rviz:=*) rviz=${a#*:=} ;;
+        together:=true|together:=false) together=${a#*:=} ;;
+        together:=*) echo "error: together is true or false: $a" >&2; exit 2 ;;
         *:=*) rest+=("$a") ;;
         *) echo "error: not NAME:=VALUE: $a" >&2; exit 2 ;;
     esac; done
     map=$(realpath -m -- "${map_path/#\~\//$HOME/}"); params=$(realpath -m -- "${params/#\~\//$HOME/}")
     [ -f "$map/pointcloud_map.pcd" ] || { echo "error: no $map/pointcloud_map.pcd" >&2; exit 2; }
     [ -f "$params" ] || { echo "error: no parameter file $params" >&2; exit 2; }
+    [ $together = false ] || [ -z "$tracker" ] || { echo "error: together:=true runs the tracker: not with tracker:=" >&2; exit 2; }
     out=$run/replays/$(date +%Y-%m-%d_%H-%M-%S)
     source scripts/camera_display.sh
     camera_display
@@ -118,16 +123,20 @@ replay *ARGS:
     case "$tracker" in
         live) csv= ;;
         "") [ -d "$run/cameras" ] || { echo "error: no video in $run (record:=false?); tracker:=live replays NDT alone, if the lidar is there" >&2; exit 2; }
+          if [ $together = true ]; then
+            csv=; python3 src/localization/external/rig_localization/scripts/rig_replay.py "$run" "$out/wheel.csv" --wheel-only || exit 1
+          else
             echo "the camera tracker on the recorded video (about as long as the drive) ..."
             python3 src/localization/external/rig_localization/scripts/rig_replay.py "$run" "$out/tracker" --svo2 "$run/cameras" --params "$params" > "$out/tracker.log" 2>&1 \
                 || { tail -n 15 "$out/tracker.log" >&2; echo "error: the tracker's replay failed: $out/tracker.log" >&2; exit 1; }
-            csv=$out/tracker/estimates.csv ;;
+            csv=$out/tracker/estimates.csv
+          fi ;;
         *) csv=$(realpath -m -- "${tracker/#\~\//$HOME/}"); [ -f "$csv/tracker/estimates.csv" ] && csv=$csv/tracker; csv=$csv/estimates.csv
            [ -f "$csv" ] || { echo "error: no $csv" >&2; exit 2; } ;;
     esac
     echo "the results: $out"
     cmd=(play_launch launch --web-addr '{{ rig_web_addr }}' autosdv_launch rig_compare.launch.xml
-         "vehicle_id:=$vehicle_id" "map_path:=$map" "replay:=$run" "tracker_csv:=$csv" "out_dir:=$out"
+         "vehicle_id:=$vehicle_id" "map_path:=$map" "replay:=$run" "rig_params:=$params" "together:=$together" "tracker_csv:=$csv" "out_dir:=$out"
          "rviz:=$rviz" "viewer_display:=$VIEWER_DISPLAY" "${rest[@]}")
     printf '\033[2m%s\033[0m\n' "${cmd[*]}"
     # play_launch keeps the nodes' output in play_log: show the result here when it is there
