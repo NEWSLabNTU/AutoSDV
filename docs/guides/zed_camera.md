@@ -152,13 +152,40 @@ Or in logs (`journalctl -u zed_x_daemon`):
 [ZED-X Daemon] Received invalid message: "ZEDX#0#0#FROZEN"
 ```
 
-**Recovery**:
+### Recover a ZED X or ZED X Mini on a physical vehicle
+
+For a GMSL2 camera, follow [Stereolabs' recovery guidance](https://support.stereolabs.com/articles/6047814290-how-can-i-recover-my-camera-without-unplugging-it).
+Park the vehicle and stop Autoware and all camera clients before restarting.
+A restart affects all cameras on the service. The script checks for common
+clients and explicit busy states, but cannot identify every SDK client.
+
+Run the first check from the repository root on the vehicle’s onboard computer.
+
 ```bash
-sudo service zed_x_daemon restart
-sleep 25  # Wait for driver reconfiguration
+camera=scripts/hardware/camera/restart-zed-daemons.sh
+"$camera" --check-only
 ```
 
-**Note**: Restarting `nvargus-daemon` alone is NOT sufficient.
+For a frozen camera, run `"$camera"` to restart `zed_x_daemon` once. Use
+`"$camera" --with-argus` to explicitly request the previous two-service
+sequence, which restarts the shared NVIDIA Argus service first. Only the
+restart commands use sudo.
+
+On a multi-camera vehicle, add `--serial NUMBER` to any command to require a
+particular device, especially if it disappeared before recovery. The serial
+number only affects verification. The restart still affects all cameras.
+
+The script checks both services and polls
+[`ZED_Explorer --all`](https://support.stereolabs.com/articles/8431598864-how-can-i-get-the-serial-number-of-my-camera)
+for up to 30 seconds after a restart. It requires at least one available GMSL2
+camera and checks that every previously listed serial has returned. Exit 0
+means enumeration succeeded. Verify image or IMU data separately after
+relaunching the stack. Exit 1 indicates a failed check or recovery, and
+exit 2 indicates invalid arguments.
+
+If recovery fails, check the service logs below. Power down the onboard computer and
+camera hardware before inspecting or reconnecting GMSL2 cables. USB models
+use a different recovery procedure in the Stereolabs article.
 
 ### IMU reaches the topic but not `/sensing/imu/imu_data` (QoS)
 
