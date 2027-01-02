@@ -636,8 +636,8 @@ z
     </g>
    </g>
    <g id="text_2">
-    <!-- just rig compare record:=true -->
-    <g style="fill: #2b5fc4" transform="translate(21.81457 74.084359)scale(0.115 -0.115)">
+    <!-- just rig compare -->
+    <g style="fill: #2b5fc4" transform="translate(65.556797 74.084359)scale(0.115 -0.115)">
      <defs>
       <path id="DejaVuSans-Bold-6a" d="M 538 3500 
 L 1656 3500 
@@ -744,32 +744,6 @@ Q 3081 3584 3359 3409
 Q 3638 3234 3781 2919 
 z
 " transform="scale(0.015625)"/>
-      <path id="DejaVuSans-Bold-3a" d="M 716 3500 
-L 1844 3500 
-L 1844 2291 
-L 716 2291 
-L 716 3500 
-z
-M 716 1209 
-L 1844 1209 
-L 1844 0 
-L 716 0 
-L 716 1209 
-z
-" transform="scale(0.015625)"/>
-      <path id="DejaVuSans-Bold-3d" d="M 678 3084 
-L 4684 3084 
-L 4684 2350 
-L 678 2350 
-L 678 3084 
-z
-M 678 1663 
-L 4684 1663 
-L 4684 922 
-L 678 922 
-L 678 1663 
-z
-" transform="scale(0.015625)"/>
      </defs>
      <use xlink:href="#DejaVuSans-Bold-6a"/>
      <use xlink:href="#DejaVuSans-Bold-75" x="34.277344"/>
@@ -787,19 +761,6 @@ z
      <use xlink:href="#DejaVuSans-Bold-61" x="741.357422"/>
      <use xlink:href="#DejaVuSans-Bold-72" x="808.837891"/>
      <use xlink:href="#DejaVuSans-Bold-65" x="858.154297"/>
-     <use xlink:href="#DejaVuSans-Bold-20" x="925.976562"/>
-     <use xlink:href="#DejaVuSans-Bold-72" x="960.791016"/>
-     <use xlink:href="#DejaVuSans-Bold-65" x="1010.107422"/>
-     <use xlink:href="#DejaVuSans-Bold-63" x="1077.929688"/>
-     <use xlink:href="#DejaVuSans-Bold-6f" x="1137.207031"/>
-     <use xlink:href="#DejaVuSans-Bold-72" x="1205.908203"/>
-     <use xlink:href="#DejaVuSans-Bold-64" x="1255.224609"/>
-     <use xlink:href="#DejaVuSans-Bold-3a" x="1326.806641"/>
-     <use xlink:href="#DejaVuSans-Bold-3d" x="1366.796875"/>
-     <use xlink:href="#DejaVuSans-Bold-74" x="1450.585938"/>
-     <use xlink:href="#DejaVuSans-Bold-72" x="1498.388672"/>
-     <use xlink:href="#DejaVuSans-Bold-75" x="1547.705078"/>
-     <use xlink:href="#DejaVuSans-Bold-65" x="1618.896484"/>
     </g>
    </g>
    <g id="text_3">

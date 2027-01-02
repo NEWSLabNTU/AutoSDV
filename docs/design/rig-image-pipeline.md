@@ -140,7 +140,7 @@ in one RViz (2027-01-01, HD1080 at 60 fps; so far with the car standing, not yet
   the map, and its motion estimate doesn't go to Autoware. An error in the gyro or the wheel speed moves
   both paths, so the gap between them may not show it.
 - **Why the tracker passes the IMU on:** it holds the cameras (principle 2), so Autoware can't open one.
-- **Recorded:** always the tracker's logs and both paths; with `record:=true` also the cameras' video and the raw lidar.
+- **Recorded:** the tracker's logs, both paths, the cameras' video and the raw lidar (`record:=false`: without the last two).
   `just rig replay` runs such a drive through the code as it is now, and compares the result with the drive:
 
 ![Record once, replay as often as you like](assets/rig-image-pipeline/compare-replay.svg)

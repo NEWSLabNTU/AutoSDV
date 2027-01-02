@@ -25,8 +25,9 @@
   Start with the car standing: the tracker and the IMU begin after 2 s of it, and NDT's start
   pose ("2D Pose Estimate" in RViz) is refused while the car moves. Guide: docs/guides/rig-compare.md.
 
-  With an out_dir both paths, the gap, the wheel speed and the IMU are recorded (out_dir/lidar, a ROS bag);
-  record:=true adds the raw lidar cloud and the cameras' video (out_dir/cameras), which is what a replay needs.
+  With an out_dir both paths, the gap, the wheel speed, the IMU and the raw lidar cloud are recorded (out_dir/lidar,
+  a ROS bag), and the cameras' video (out_dir/cameras). record:=false leaves out the cloud and the video, and then
+  the run can't be replayed.
   replay:=RUN (`just rig replay`) is the same launch on such a recording, with the simulated clock: the
   bag in place of the lidar, the wheel and the IMU, and rig_replay_drive.py in place of the tracker.
 -->
@@ -38,9 +39,9 @@
   <arg name="lidar_model" default="robin-w"/>
   <arg name="images_hz" default="2.0" description="the cameras' pictures in RViz, per second; 0: none"/>
   <arg name="out_dir" default="" description="the run's tracker logs and recorded paths; empty: none"/>
-  <arg name="record" default="false" description="with out_dir: also the cameras' video and the raw lidar, for replays (about 2.5 GB a minute)"/>
+  <arg name="record" default="true" description="with out_dir: also the cameras' video and the raw lidar, for replays (about 2.5 GB a minute)"/>
   <arg name="record_min_free_gb" default="10.0" description="the recordings end when less is left on the disk"/>
-  <arg name="replay" default="" description="a run recorded with record:=true: replay it; results go to out_dir"/>
+  <arg name="replay" default="" description="a recorded run: replay it; results go to out_dir"/>
   <arg name="tracker_csv" default="" description="replay: the tracker's poses (rig_replay.py's estimates.csv); empty: those of the drive"/>
   <arg name="rate" default="1.0" description="replay: times real time"/>
   <arg name="rviz" default="true"/>

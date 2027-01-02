@@ -21,8 +21,8 @@ Without cuVSLAM the packages skip themselves, and `just rig compare` says that t
 
 ```bash
 cp rig.local.env.example rig.local.env      # once: then set the car, the map, the camera file and runs_dir in it
-just rig compare
-just rig compare record:=true               # also the video and the raw lidar, for replays
+just rig compare                            # records the run too, about 2.5 GB a minute
+just rig compare record:=false              # only the logs and both paths; such a run can't be replayed
 just rig compare out_dir:=$PWD/tmp/run1     # save the run there
 just rig compare map_path:=OTHER_MAP_DIR    # something else for this run
 just rig compare car_c MAP_DIR RIG_PARAMS   # all three by hand
@@ -51,7 +51,7 @@ some decimetres off along the corridor until the car moves.
 ![Record once, replay as often as you like](../design/assets/rig-image-pipeline/compare-replay.svg)
 
 ```bash
-just rig compare record:=true               # drive; Ctrl+C, and wait until it has ended
+just rig compare                            # drive; Ctrl+C, and wait until it has ended
 just rig replay                             # the newest recorded run, through the code as it is built now
 just rig replay RUN_DIR rig_params:=my_rig.param.yaml                  # the tracker with other settings
 just rig replay RUN_DIR tracker:=live cuda_ndt_param_file:=my_ndt.yaml # NDT with other settings; no video is read
@@ -59,7 +59,8 @@ just rig replay RUN_DIR tracker:=RUN_DIR/replays/DATE                  # the tra
 ```
 
 A recorded path is a result; to see what a change does, the sensors' data has to go through the changed code
-again. So `record:=true` saves the cameras' video, the raw lidar, the wheel speed and the IMU. After a change
+again. So `just rig compare` saves the cameras' video, the raw lidar, the wheel speed and the IMU, unless
+you give `record:=false`. After a change
 in C++ code run `just build` first.
 
 `just rig replay` runs the tracker on the video first (a little faster than the drive was), and then, with RViz and at
@@ -101,7 +102,7 @@ tracker share the IMU and the wheel speed, nothing else.
 |---|---|---|
 | `images_hz` | 2.0 | the cameras' pictures in RViz, per second; 0 saves the copies |
 | `out_dir` | a new dated folder in `runs_dir` | the tracker's logs, and both paths, the wheel speed and the IMU as a bag (`lidar/`); `out_dir:=` saves none |
-| `record` | false | true: also the cameras' video (`cameras/`) and the raw lidar |
+| `record` | true | also the cameras' video (`cameras/`) and the raw lidar; false: a small folder, no replay |
 | `lidar_model` | robin-w | |
 | `rviz`, `viewer_display` | set by the recipe | RViz opens where the terminal's `DISPLAY` is |
 | `viewer_prefix` | none | `"viewer_prefix:=vglrun -d egl"` on a VNC desktop |

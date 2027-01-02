@@ -64,7 +64,7 @@ panel(79.5,31,B,'#eef3ff','1  Command line','just rig compare  name:=value ...\n
  ('rig_params:=','the HD1080 file','the camera file (box 2)'),
  ('images_hz:=','2.0','camera pictures per second in RViz; 0 = none'),
  ('out_dir:=','new dated folder','logs and paths; in runs_dir (rig.local.env)'),
- ('record:=','false','true: also video and lidar, for just rig replay'),
+ ('record:=','true','false: no video or raw lidar, so no just rig replay'),
  ('cuda_ndt_param_file:=','indoor preset','another NDT file; the scan filters\' files: box 3'),
  ('lidar_model:=','robin-w','vlp16, vlp32c or cube1 on another car')])
 panel(44,32.5,G,'#ebf8ee','2  Camera file','edit the file rig_params names, or copy it\nand give the copy with rig_params:=','from the next start',[
@@ -89,7 +89,7 @@ f.savefig(os.path.join(OUT,'compare-settings.svg'),bbox_inches='tight',metadata=
 # ---- record and replay
 f,a=plt.subplots(figsize=(17,8)); a.set_xlim(0,170); a.set_ylim(0,80); a.axis('off')
 a.text(85,77,'Record a drive once, replay it after every change',ha='center',fontsize=19,weight='bold')
-for x,w,c,fc,t in ((1,38,B,'#eef3ff','just rig compare record:=true'),(47,26,K,'#f5f5f5','RUN_DIR'),(81,88,G,'#f2faf4','just rig replay')):
+for x,w,c,fc,t in ((1,38,B,'#eef3ff','just rig compare'),(47,26,K,'#f5f5f5','RUN_DIR'),(81,88,G,'#f2faf4','just rig replay')):
     a.add_patch(FancyBboxPatch((x,8),w,64,boxstyle='round,pad=0,rounding_size=1',fc=fc,ec=c,lw=2,zorder=0)); a.text(x+w/2,68.5,t,ha='center',va='center',fontsize=11.5,weight='bold',color=c)
 box(5,50,30,12,'3 ZED X Mini'); box(5,31,30,13,'Robin-W lidar,','wheel speed, rear IMU,\nyour start pose'); box(5,13,30,12,'Both live paths','tracker and NDT')
 box(50,50,20,12,'cameras/','H.265 video'); box(50,31,20,13,'lidar/','ROS bag, raw data'); box(50,13,20,12,'lidar/','ROS bag, results')

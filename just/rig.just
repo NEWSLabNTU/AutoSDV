@@ -17,8 +17,9 @@ default:
 #   just rig compare car_c ~/maps/corridor ~/rig.param.yaml    # all three by hand
 # rig.local.env in the repo root (git-ignored; rig.local.env.example) holds this machine's vehicle_id,
 # map_path and rig_params (the car's rigloc_localizer parameter file: cameras, mounting, resolution),
-# and runs_dir: each run's tracker logs and both paths go to a new dated folder in it (out_dir:=DIR: there; out_dir:= : none).
-# record:=true adds the cameras' video and the raw lidar, about 2.5 GB a minute: `just rig replay` needs them.
+# and runs_dir: each run is recorded into a new dated folder in it (out_dir:=DIR: there; out_dir:= : nothing is saved).
+# That is about 2.5 GB a minute. record:=false saves only the logs and both paths, without the cameras' video and
+# the raw lidar, which `just rig replay` needs.
 # A car id may be a default here because this launch has no actuator: nothing in it drives the car, use
 # the transmitter. Further arguments go to rig_compare.launch.xml.
 # The camera tracker's path beside NDT's, live, in RViz
@@ -33,8 +34,10 @@ compare *ARGS:
         vehicle_id=$1 map_path=$2 rig_params=$3; shift 3
     fi
     out_dir=${runs_dir:+$runs_dir/$(date +%Y-%m-%d_%H-%M-%S)}
-    rest=()
+    rest=() record=true
     for a in "$@"; do case "$a" in
+        record:=true|record:=false) record=${a#*:=}; rest+=("$a") ;;
+        record:=*) usage "record is true or false: $a" ;;
         vehicle_id:=*) vehicle_id=${a#*:=} ;;
         map_path:=*) map_path=${a#*:=} ;;
         rig_params:=*) rig_params=${a#*:=} ;;
@@ -54,8 +57,9 @@ compare *ARGS:
         printf '%s=%q\n' vehicle_id "$vid" map_path "$map" autosdv "$(git describe --always --dirty)" \
             rig_localization "$(git -C src/localization/external/rig_localization describe --always --dirty)" > "$out_dir/config/run.env"
         echo "this run is saved in: $out_dir"
-        [[ " ${rest[*]} " != *" record:=true "* ]] || df -BG --output=avail "$out_dir" | awk 'NR==2 {m = ($1 - 10) / 2.5; if (m < 0) m = 0
-            printf "with video and lidar: room for about %d minutes, then the recording ends by itself (10 GB stay free)\n", m}'
+        if [ "$record" = false ]; then echo "without video and raw lidar: just rig replay can't use this run"
+        else df -BG --output=avail "$out_dir" | awk 'NR==2 {m = ($1 - 10) / 2.5; if (m < 0) m = 0
+            printf "with video and lidar: room for about %d minutes, then the recording ends by itself (10 GB stay free)\n", m}'; fi
     else
         [[ " ${rest[*]} " != *" record:=true "* ]] || { echo "error: record:=true needs a folder (runs_dir in rig.local.env, or out_dir:=)" >&2; exit 2; }
         echo "this run is not saved (no runs_dir in rig.local.env, no out_dir:=)"
@@ -79,7 +83,7 @@ compare *ARGS:
 # live in RViz beside the tracker's new path. The results go to RUN_DIR/replays/DATE: paths.png, summary.json.
 # tracker:=live takes the poses of the drive, tracker:=DIR those of an earlier replay: no video is read.
 # Defaults: the map, the car and the camera file of the recording. rate:=2 plays faster, rviz:=false without a window.
-# A run recorded with `just rig compare record:=true` again, through the code as it is now
+# A run recorded with `just rig compare` again, through the code as it is now
 [positional-arguments]
 replay *ARGS:
     #!/usr/bin/env bash
@@ -87,7 +91,7 @@ replay *ARGS:
     [ -f rig.local.env ] && source ./rig.local.env
     if [ $# -gt 0 ] && [[ $1 != *:=* ]]; then run=$1; shift; fi
     [ -n "$run" ] || { run=$(ls -d "$runs_dir"/*/cameras 2>/dev/null | xargs -rd '\n' ls -dt | head -1); run=${run%/cameras}; }
-    [ -n "$run" ] || { echo "error: no run recorded with record:=true in runs_dir; usage: just rig replay [RUN_DIR] [NAME:=VALUE ...]" >&2; exit 2; }
+    [ -n "$run" ] || { echo "error: no run with video in runs_dir; usage: just rig replay [RUN_DIR] [NAME:=VALUE ...]" >&2; exit 2; }
     run=$(realpath -m -- "${run/#\~\//$HOME/}")
     [ -f "$run/config/run.env" ] && [ -d "$run/lidar" ] || { echo "error: $run is not a run of just rig compare" >&2; exit 2; }
     source "$run/config/run.env"
@@ -113,7 +117,7 @@ replay *ARGS:
     mkdir -p "$out"
     case "$tracker" in
         live) csv= ;;
-        "") [ -d "$run/cameras" ] || { echo "error: no video in $run (record:=true); tracker:=live replays NDT alone, if the lidar is there" >&2; exit 2; }
+        "") [ -d "$run/cameras" ] || { echo "error: no video in $run (record:=false?); tracker:=live replays NDT alone, if the lidar is there" >&2; exit 2; }
             echo "the camera tracker on the recorded video (about as long as the drive) ..."
             python3 src/localization/external/rig_localization/scripts/rig_replay.py "$run" "$out/tracker" --svo2 "$run/cameras" --params "$params" > "$out/tracker.log" 2>&1 \
                 || { tail -n 15 "$out/tracker.log" >&2; echo "error: the tracker's replay failed: $out/tracker.log" >&2; exit 1; }

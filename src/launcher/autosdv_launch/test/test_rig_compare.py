@@ -89,10 +89,10 @@ def test_nothing_is_recorded_without_a_folder(nodes):
     assert one(nodes, 'rigloc_localizer_node')[1]['record_dir'] == ''
 
 
-@pytest.mark.parametrize('raw', [False, True])
-def test_what_is_recorded(tmp_path, raw):
-    """The paths always; the raw lidar and the video only with record:=true."""
-    nodes = resolve(tmp_path, 'out_dir:=/runs/a', f'record:={str(raw).lower()}')
+@pytest.mark.parametrize('args, raw', [((), True), (('record:=false',), False)])
+def test_what_is_recorded(tmp_path, args, raw):
+    """All of it by default; no raw lidar and no video with record:=false."""
+    nodes = resolve(tmp_path, 'out_dir:=/runs/a', *args)
     topics = one(nodes, 'rig_record_topics.py')[0]['args']
     assert topics[0] == '/runs/a/lidar' and '/rigloc/odom' in topics and '/initialpose' in topics
     assert ('/sensing/lidar/iv_points' in topics) == raw
