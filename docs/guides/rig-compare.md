@@ -92,8 +92,8 @@ drive pale, the replay dark) and the poses as CSV files.
   once without a change, and take that as the noise. Not yet tried with a drive that has video.
 - **NDT starts where the drive's NDT started,** at the last start pose, without its search. The search draws random samples: one
   of three replays of the same recording landed 8.4 m away. So a replay doesn't test the start search.
-- **`together:=true`, car standing, 37 s (2027-01-02):** 10 of 2,335 image sets dropped (live: 66), nearly all before the
-  tracker had begun; its poses came 0.01 s after their images' time (median), 0.05 s at most. NDT's IMU is the recorded one, also here.
+- **`together:=true`, car standing, 37 s (2027-01-02):** 1 image set dropped while tracking (live: 2); the
+  tracker's poses came 0.01 s after their images' time (median), 0.05 s at most. NDT's IMU is the recorded one, also here.
 - **The map, the car and the camera file** are the recorded run's (`RUN_DIR/config`), unless you give others. The
   estimator's settings are read from the file that `config_file` names, as it is now.
 - **Disk:** about 2.5 GB a minute. `just rig compare` says how many minutes there is room for; with less than 10 GB left the
